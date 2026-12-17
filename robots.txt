@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://nadejka2307-svg.github.io/museum-gymn14/sitemap.xml
