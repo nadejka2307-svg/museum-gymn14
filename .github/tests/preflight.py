@@ -13,7 +13,7 @@ from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
-from links import check_links
+from links import check_catalog, check_links
 
 
 PREFIX = "/museum-gymn14/"
@@ -235,6 +235,55 @@ def gallery(page):
         expect(find("#section-page-view")).to_be_visible()
 
 
+def reading_layout(page, base):
+    """Проверяем реальный размер текста и границы элементов после загрузки шрифтов."""
+    original = page.viewport_size
+    for width, height in [(320, 640), (568, 268), (1024, 768), (1366, 768)]:
+        page.set_viewport_size({"width": width, "height": height})
+        for route, selector in [
+            ("", "#hero-description"),
+            ("section/1", "#sec-paragraphs p"),
+            ("archive/arc-cert-bobrov", "#archive-item-desc"),
+            ("vitrine/vit-radio", "#vitrine-item-desc"),
+            ("memorial/hero-bobrov", ".hero-fs-bio"),
+        ]:
+            page.goto(base + "#/" + route)
+            expect(page.locator(selector).first).to_be_visible()
+            page.evaluate("document.fonts.ready")
+            problems = page.evaluate("""selector => {
+                const errors = [];
+                if (document.documentElement.scrollWidth > innerWidth) errors.push('горизонтальная прокрутка');
+                for (const el of document.querySelectorAll(selector)) {
+                    const css = getComputedStyle(el);
+                    const size = parseFloat(css.fontSize);
+                    if (size < 16 || parseFloat(css.lineHeight) < size * 1.45)
+                        errors.push([selector, css.fontSize, css.lineHeight]);
+                }
+                for (const el of document.querySelectorAll(selector + ', .record-link, [data-copy-hash]')) {
+                    if (!el.getClientRects().length) continue;
+                    const box = el.getBoundingClientRect();
+                    if (box.left < -1 || box.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1)
+                        errors.push(['обрезан элемент', el.textContent.trim().slice(0, 40)]);
+                }
+                return errors;
+            }""", selector)
+            assert not problems, (page.url, width, height, problems)
+            if route.startswith("memorial/"):
+                # У ссылки в конце биографии нижняя панель не должна перехватывать касание.
+                source = page.locator('#hero-modal-body a[target="_blank"]')
+                page.locator(".hero-fs-content, .hero-fs-main").evaluate_all("""els => {
+                    for (const el of els) {
+                        if (getComputedStyle(el).overflowY === 'auto') el.scrollTop = el.scrollHeight;
+                    }
+                }""")
+                expect(source).to_be_in_viewport(ratio=0.95)
+                assert source.evaluate("""el => el.getBoundingClientRect().bottom <=
+                    el.closest('.hero-fs-main').getBoundingClientRect().bottom + 1"""), (width, height)
+                source.click(trial=True)
+    page.set_viewport_size(original)
+    print("OK Текст и ссылки на узком экране, в альбомной ориентации, на планшете и компьютере", flush=True)
+
+
 def exercise(browser, root, base, width, height, lang):
     errors = []
 
@@ -281,6 +330,8 @@ def exercise(browser, root, base, width, height, lang):
             verify_images(page, root)
         search(page, lang)
         gallery(page)
+        check_catalog(page, base, lang)
+        reading_layout(page, base)
         check_links(page, base, lang)
         navigation(page, "chronicle")
         title = find("#timeline-title").inner_text()

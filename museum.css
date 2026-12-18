@@ -979,10 +979,11 @@ html { scrollbar-width: thin; scrollbar-color: #2A2825 #0A0A0C; }
   .hero-fs-grid {
     height: 100%;
     grid-template-columns: minmax(150px, 28vw) 1fr;
+    grid-template-rows: minmax(0, 1fr);
     gap: 1.25rem;
     align-items: stretch;
   }
-  .hero-fs-aside { justify-content: center; }
+  .hero-fs-aside { justify-content: center; min-height: 0; }
   .hero-fs-portrait { width: 100%; max-width: 190px; max-height: 62vh; max-height: 62dvh; }
   .hero-fs-content { overflow-y: auto; min-height: 0; padding-right: 0.5rem; }
   .hero-fs-title { font-size: clamp(1.25rem, 2.8vw, 1.85rem); }

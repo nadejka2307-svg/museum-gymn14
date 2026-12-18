@@ -5652,7 +5652,11 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function _applyOpenMemorialPage(pushState, heroId) {
-    if (pushState !== false) memorialQuery = '';
+    // A linked biography and the list behind it must use the same set of people.
+    if (pushState !== false || (heroId && memorialQuery &&
+        !getFilteredMemorialHeroes().some((hero) => hero.id === heroId))) {
+      memorialQuery = '';
+    }
     memorialOpen = true;
     vitrineOpen = false;
     archiveOpen = false;
