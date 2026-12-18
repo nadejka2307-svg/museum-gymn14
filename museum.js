@@ -23,6 +23,7 @@
       heroTitleLine1: 'Жывая памяць',
       heroTitleLine2: 'партызанскай славы',
       heroDesc: 'Гістарычны музей адзінай беларускамоўнай гімназіі Заводскага раёна сталіцы, які захоўвае баявы летапіс партызанскай брыгады імя І. В. Сталіна, сапраўдныя рэліквіі ваенных гадоў і ўспаміны ветэранаў мікрараёна гімназіі № 14.',
+      heroDescShort: 'У музеі гімназіі № 14 у Мінску захоўваюцца дакументы партызанскай брыгады імя І. В. Сталіна, рэліквіі і ўспаміны ветэранаў.',
       heroBtnTour: 'Даследаваць экспазіцыю',
       heroBtnBook: 'Замовіць экскурсію',
       calendarLabel: 'Памятны каляндар',
@@ -228,6 +229,7 @@
       heroTitleLine1: 'Живая память',
       heroTitleLine2: 'партизанской славы',
       heroDesc: 'Школьный исторический музей Заводского района столицы, хранящий боевую летопись партизанской бригады имени И. В. Сталина, подлинные реликвии военных лет и воспоминания ветеранов микрорайона гимназии № 14.',
+      heroDescShort: 'В музее гимназии № 14 в Минске хранятся документы партизанской бригады имени И. В. Сталина, реликвии и воспоминания ветеранов.',
       heroBtnTour: 'Исследовать экспозицию',
       heroBtnBook: 'Заказать экскурсию',
       calendarLabel: 'Памятный календарь',
@@ -4294,11 +4296,116 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.title = title ? `${title} — ${dict.brandTitle}` : dict.pageTitle;
   }
 
+  // Stable links are independent of the current language, sort order and filters.
+  function exhibitHash(page, id, side) {
+    const path = id ? '/' + encodeURIComponent(id) : '';
+    return '#/' + page + path + (page === 'archive' && side === 'back' ? '/back' : '');
+  }
+
+  const recordLabels = {
+    ru: {
+      copy: 'Скопировать ссылку', copied: 'Скопировано',
+      manual: 'Скопируйте адрес из поля', people: 'Люди в документе', documents: 'Документы в архиве',
+      holder: 'Владелец удостоверения', certificate: 'Подписал удостоверение',
+      resolution: 'Подписал постановление', namesake: 'В его честь назван отряд'
+    },
+    be: {
+      copy: 'Скапіяваць спасылку', copied: 'Скапіявана',
+      manual: 'Скапіруйце спасылку з поля', people: 'Людзі ў дакуменце', documents: 'Дакументы ў архіве',
+      holder: 'Уладальнік пасведчання', certificate: 'Падпісаў пасведчанне',
+      resolution: 'Падпісаў пастанову', namesake: 'У яго гонар названы атрад'
+    }
+  };
+
+  // A single list drives both directions, with the role verified against the document.
+  const documentPeople = [
+    ['arc-resolution-1943', 'hero-mikhailichenko', 'resolution'],
+    ['arc-resolution-1943', 'hero-ryzhak', 'namesake'],
+    ['arc-cert-gaspanov', 'hero-makeev', 'certificate'],
+    ['arc-cert-gaspanov', 'hero-khmelevsky', 'certificate'],
+    ['arc-cert-bobrov', 'hero-bobrov', 'holder'],
+    ['arc-cert-bobrov', 'hero-gulevich', 'certificate'],
+    ['arc-cert-bobrov', 'hero-karpov', 'certificate']
+  ];
+
+  function relatedRecords(page, id) {
+    const people = page === 'archive';
+    const records = people ? MEMORIAL_HEROES[currentLang] : ARCHIVE_DOCS[currentLang];
+    const labels = recordLabels[currentLang];
+    const links = [];
+    for (const [docId, personId, role] of documentPeople) {
+      if (id !== (people ? docId : personId)) continue;
+      const item = records.find((x) => x.id === (people ? personId : docId));
+      if (!item) continue;
+      const image = people ? renderHeroAvatarHtml(item, 'record-thumb') :
+        `<img class="record-thumb" src="${escapeHtml(thumb(item.image))}" alt="" loading="lazy" decoding="async">`;
+      const href = exhibitHash(people ? 'memorial' : 'archive', item.id);
+      links.push(`
+        <a class="record-link" href="${href}">
+          <span aria-hidden="true">${image}</span>
+          <span>${escapeHtml(people ? item.name : item.title)}<small>${labels[role]}</small></span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>`);
+    }
+    return links.length ? `<div class="record-links"><h3>${people ? labels.people : labels.documents}</h3>${links.join('')}</div>` : '';
+  }
+
+  function copyControl(page, id, side) {
+    const labels = recordLabels[currentLang];
+    return `<div class="copy-control">
+      <button type="button" data-copy-hash="${exhibitHash(page, id, side)}" title="${labels.copy}">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"/>
+        </svg>
+        <span>${labels.copy}</span>
+      </button>
+      <span role="status" class="sr-only"></span>
+    </div>`;
+  }
+
+  async function copyExhibitLink(button) {
+    const labels = recordLabels[currentLang];
+    const wrap = button.closest('.copy-control');
+    const status = wrap.querySelector('[role="status"]');
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = button.dataset.copyHash;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      if (!button.isConnected) return;
+      wrap.querySelector('input')?.remove();
+      status.textContent = labels.copied;
+      const label = button.querySelector('span');
+      label.textContent = labels.copied;
+      clearTimeout(button.restoreLabel);
+      button.restoreLabel = setTimeout(() => {
+        status.textContent = '';
+        label.textContent = labels.copy;
+      }, 2400);
+    } catch {
+      // Expose the exact same address when clipboard access is blocked.
+      if (!button.isConnected) return;
+      let field = wrap.querySelector('input');
+      if (!field) {
+        field = document.createElement('input');
+        field.readOnly = true;
+        field.setAttribute('aria-label', labels.manual);
+        field.addEventListener('click', () => field.select());
+        wrap.append(field);
+      }
+      field.value = url.href;
+      status.textContent = labels.manual;
+      field.focus();
+      field.select();
+    }
+  }
+
+
   // Store only public exhibit selections. Search queries and form fields stay out of history.
   function currentRoute() {
     if (vitrineOpen) return { page: 'vitrine', returnTarget: vitrineReturnTarget, filter: vitrineFilter, id: activeVitrineId };
     if (archiveOpen) return { page: 'archive', returnTarget: archiveReturnTarget, filter: archiveFilter, id: activeArchiveId, side: activeArchiveSide };
-    if (memorialOpen) return { page: 'memorial', returnTarget: memorialReturnTarget };
+    if (memorialOpen) return { page: 'memorial', returnTarget: memorialReturnTarget, id: activeHeroModalId };
     if (activeSectionPageIdx !== null) return { page: 'section', sectionIdx: activeSectionPageIdx };
     if (activePage === 'chronicle') return { page: activePage, index: activeTimelineIdx };
     if (activePage === 'dugout') return { page: activePage, index: activeHotspotIdx };
@@ -4310,21 +4417,17 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (applyingRoute || !renderedHref || renderedHref !== location.href) return;
     const route = currentRoute();
     if (route.page !== page) return;
-    try { history.replaceState(route, ''); } catch (e) { /* History may be unavailable in an embedded viewer. */ }
+    writeRoute(route, false, true);
   }
 
-  function recordRoute(push) {
-    const route = currentRoute();
-    const path = route.page === 'section' ? `section/${route.sectionIdx + 1}` : route.page;
-    const hash = path === 'hero' ? '#/' : `#/${path}`;
+  function writeRoute(route, push, includeItem) {
+    let hash = route.page === 'hero' ? '#/' : '#/' + route.page;
+    if (route.page === 'section') hash += '/' + (route.sectionIdx + 1);
+    if (includeItem && route.id) hash = exhibitHash(route.page, route.id, route.side);
+    const unchanged = location.hash === hash || (!location.hash && hash === '#/');
     try {
-      if (!push) {
-        history.replaceState(route, '');
-      } else if (location.hash === hash || (!location.hash && path === 'hero')) {
-        history.replaceState(route, '', hash);
-      } else {
-        history.pushState(route, '', hash);
-      }
+      if (push && !unchanged) history.pushState(route, '', hash);
+      else history.replaceState(route, '', unchanged ? location.href : hash);
     } catch (e) {
       if (push && location.hash !== hash) location.hash = hash;
     }
@@ -4352,7 +4455,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   let pageSwapTimer = null;
-  function runSmoothPageTransition(doSwap, push) {
+  function runSmoothPageTransition(doSwap, push, includeItem = false) {
     // A history traversal or a second click supersedes any scheduled page.
     clearTimeout(pageSwapTimer);
     pageSwapTimer = null;
@@ -4366,7 +4469,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         stopStatCounters?.();
         stopStatCounters = undefined;
         doSwap();
-        recordRoute(push);
+        observeMuseumDetails();
+        const route = currentRoute();
+        const keepItem = !push && location.hash.startsWith('#/' + route.page + '/');
+        writeRoute(route, push, includeItem || keepItem);
       } finally {
         applyingRoute = false;
         if (veil) veil.classList.remove('veil-active');
@@ -4485,24 +4591,36 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     }
 
     // Keep legacy #about etc. working alongside the canonical #/about routes.
-    const page = (hash.match(/^#\/?(about|exposition|dugout|chronicle|collections|visit|hero|vitrine|archive|memorial)$/) || [])[1] || 'hero';
-    const state = saved.page === page ? saved : {};
+    const detail = hash.match(/^#\/(archive|vitrine|memorial)\/([a-z0-9-]+)(\/back)?$/);
+    const simple = hash.match(/^#\/?(about|exposition|dugout|chronicle|collections|visit|hero|vitrine|archive|memorial)$/);
+    const page = detail?.[1] || simple?.[1] || 'hero';
+    // A copied link must work with an empty history or after visiting another item.
+    const state = saved.page === page && (!detail || detail[2] === saved.id) ? saved : {};
+    const id = detail?.[2] || state.id;
+    const catalogs = { vitrine: VITRINE_EXHIBITS, archive: ARCHIVE_DOCS, memorial: MEMORIAL_HEROES };
+    const selected = catalogs[page]?.[currentLang].find((item) => item.id === id);
+    if (detail && !selected) {
+      // A removed item should not silently lead to an unrelated person's card.
+      openPage('collections', false);
+      return;
+    }
     const source = state.returnTarget;
     const returnTarget = source && source.type === 'section' && Number.isInteger(source.idx) && HALLS[currentLang][source.idx]
       ? { type: 'section', idx: source.idx } : { type: 'page', page: 'collections' };
     if (page === 'vitrine') {
       const items = VITRINE_EXHIBITS[currentLang];
-      vitrineFilter = items.some((item) => item.category === state.filter) ? state.filter : 'all';
-      activeVitrineId = state.id || items[0].id;
+      vitrineFilter = selected && selected.category === state.filter ? state.filter : 'all';
+      activeVitrineId = selected?.id || items[0].id;
       openVitrinePage(false, returnTarget);
     } else if (page === 'archive') {
       const items = ARCHIVE_DOCS[currentLang];
-      archiveFilter = items.some((item) => item.category === state.filter) ? state.filter : 'all';
-      activeArchiveId = state.id || items[0].id;
-      activeArchiveSide = state.side === 'back' ? 'back' : 'front';
+      archiveFilter = selected && selected.category === state.filter ? state.filter : 'all';
+      activeArchiveId = selected?.id || items[0].id;
+      const showBack = detail ? detail[3] === '/back' : state.side === 'back';
+      activeArchiveSide = selected?.backImage && showBack ? 'back' : 'front';
       openArchivePage(false, returnTarget);
     } else if (page === 'memorial') {
-      openMemorialPage(false, returnTarget);
+      openMemorialPage(false, returnTarget, selected?.id);
     } else {
       if (page === 'collections') {
         activeFilter = COLLECTIONS[currentLang].some((item) => item.category === state.filter) ? state.filter : 'all';
@@ -4564,7 +4682,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const current = items.find((x) => x.id === activeVitrineId) || items[0];
     const curIdx = items.indexOf(current);
 
-    document.title = `${dict.vitrineHeading} — ${dict.brandTitle}`;
+    document.title = `${current.title} — ${dict.brandTitle}`;
+    document.getElementById('vitrine-copy').innerHTML = copyControl('vitrine', current.id);
     document.getElementById('vitrine-back-label').textContent = getVitrineBackLabel(dict);
     document.getElementById('vitrine-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
@@ -4654,7 +4773,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     runSmoothPageTransition(() => {
       vitrineReturnTarget = source;
       _applyOpenVitrinePage(pushState, initialId);
-    }, pushState !== false);
+    }, pushState !== false, Boolean(initialId));
   }
 
   function _applyOpenVitrinePage(pushState, initialId) {
@@ -4808,7 +4927,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const curIdx = items.indexOf(current);
     if (!current.backImage) activeArchiveSide = 'front';
 
-    document.title = `${dict.archiveHeading} — ${dict.brandTitle}`;
+    document.title = `${current.title} — ${dict.brandTitle}`;
+    document.getElementById('archive-copy').innerHTML = copyControl('archive', current.id, activeArchiveSide);
     document.getElementById('archive-back-label').textContent = getArchiveBackLabel(dict);
     document.getElementById('archive-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
@@ -4877,6 +4997,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('archive-item-source').textContent = current.source;
     document.getElementById('archive-meta-note-lbl').textContent = dict.archiveMetaNote;
     document.getElementById('archive-item-note').textContent = current.note;
+    document.getElementById('archive-people').innerHTML = relatedRecords('archive', current.id);
     document.getElementById('archive-prev-label').textContent = dict.archivePrev;
     document.getElementById('archive-next-label').textContent = dict.archiveNext;
     document.getElementById('archive-shelf-label').textContent = dict.archiveShelfLabel;
@@ -4930,7 +5051,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     runSmoothPageTransition(() => {
       archiveReturnTarget = source;
       _applyOpenArchivePage(pushState, initialId);
-    }, pushState !== false);
+    }, pushState !== false, Boolean(initialId));
   }
 
   function _applyOpenArchivePage(pushState, initialId) {
@@ -5128,6 +5249,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const h = pool[idx];
     if (!h) return;
     activeHeroModalId = h.id;
+    document.title = `${h.name} — ${I18N[currentLang].brandTitle}`;
+    saveSelection('memorial');
     const dict = I18N[currentLang];
 
     document.getElementById('hero-modal-prev').disabled = pool.length < 2;
@@ -5138,9 +5261,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (topCounter) topCounter.textContent = counterText;
     const eyebrowEl = document.getElementById('hero-modal-eyebrow');
     if (eyebrowEl) {
-      eyebrowEl.textContent = currentLang === 'be'
-        ? 'Сцяна памяці · Брыгада імя І. В. Сталіна'
-        : 'Стена памяти · Бригада им. И. В. Сталина';
+      eyebrowEl.innerHTML = currentLang === 'be'
+        ? 'Сцяна памяці<span> · Брыгада імя І. В. Сталіна</span>'
+        : 'Стена памяти<span> · Бригада им. И. В. Сталина</span>';
     }
     const fsBtn = document.getElementById('hero-modal-fs-btn');
     if (fsBtn) {
@@ -5174,6 +5297,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
           <div class="border-b border-white/10 pb-4 sm:pb-5 mb-5">
             <h2 id="hero-modal-name" class="hero-fs-title font-serif text-parchment font-medium mb-2">${escapeHtml(h.name)}</h2>
             <div class="text-sm sm:text-base text-bronzeLight font-medium">${escapeHtml(h.shortRole)}</div>
+            ${copyControl('memorial', h.id)}
           </div>
 
           <div class="space-y-2.5 text-xs sm:text-sm mb-5 sm:mb-6 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4 sm:p-5">
@@ -5201,6 +5325,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
               </div>
             </div>
           ` : ''}
+
+          ${relatedRecords('memorial', h.id)}
 
           <div class="pt-4 mt-auto border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
             <span class="font-mono text-[11px] text-ash/80">${escapeHtml(h.sourceLabel)}</span>
@@ -5526,7 +5652,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     runSmoothPageTransition(() => {
       memorialReturnTarget = source;
       _applyOpenMemorialPage(pushState, heroId);
-    }, pushState !== false);
+    }, pushState !== false, Boolean(heroId));
   }
 
   function _applyOpenMemorialPage(pushState, heroId) {
@@ -5676,6 +5802,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (lbArchiveMode) populateArchiveLightbox();
     if (memorialOpen) renderMemorialPage();
     if (activeHeroModalId && !document.getElementById('hero-detail-modal').classList.contains('hidden')) renderHeroModal(activeHeroModalId);
+    observeMuseumDetails();
   }
 
   // =========================================================================
@@ -5729,6 +5856,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     el.classList.remove('flex');
     if (id === 'hero-detail-modal') {
       activeHeroModalId = null;
+      if (!keepFocus) {
+        document.title = `${I18N[currentLang].memorialHeading} — ${I18N[currentLang].brandTitle}`;
+        saveSelection('memorial');
+      }
       const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
       const exit = document.exitFullscreen || document.webkitExitFullscreen;
       if (fullscreen === el && exit) {
@@ -6094,6 +6225,46 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   // =========================================================================
   // 6. SCROLL PROGRESS
   // =========================================================================
+  // The first screen already has its own transition. Reveal only details that
+  // enter later, without hiding anything while the observer is waiting.
+  let detailObserver;
+  const detailMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  function observeMuseumDetails() {
+    detailObserver?.disconnect();
+    detailObserver = null;
+    if (!detailMotion.matches || typeof IntersectionObserver !== 'function') return;
+
+    const details = document.querySelectorAll(`
+      #about-panorama, #projects h2, #projects [data-i18n="searchCardTitle"],
+      #sec-1941-img, #sec-stats-grid > div, #sec-keyfacts > li,
+      #sec-quote, #sec-related-heading, #sec-related-grid img,
+      #timeline-title, #archive-item-title, #vitrine-item-title, #visit h2
+    `);
+    const outside = new WeakSet();
+    detailObserver = new IntersectionObserver((entries, observer) => {
+      if (observer !== detailObserver) return;
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) {
+          outside.add(target);
+          continue;
+        }
+        observer.unobserve(target);
+        if (!outside.has(target) || !detailMotion.matches || document.hidden ||
+            target.closest('[inert], :target, button:focus, [role="button"]:focus')) continue;
+        target.classList.add('museum-reveal');
+      }
+    });
+    details.forEach((el) => {
+      if (!el.closest('.hidden, [hidden]')) detailObserver.observe(el);
+    });
+  }
+
+  function clearMuseumReveal(event) {
+    if (event.animationName === 'museumDetailIn') event.target.classList.remove('museum-reveal');
+  }
+  document.addEventListener('animationend', clearMuseumReveal);
+  document.addEventListener('animationcancel', clearMuseumReveal);
+
   function initScrollEffects() {
     const header = document.getElementById('main-header');
     const progress = document.getElementById('scroll-progress');
@@ -6434,6 +6605,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   // =========================================================================
   function init() {
     initBookingForm();
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-copy-hash]');
+      if (button) copyExhibitLink(button);
+    });
 
     // Initialize in Belarusian by default (or restore saved preference)
     let initialLang = 'be';
@@ -6990,12 +7165,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       renderMemorialGridOnly();
     });
     document.getElementById('close-hero-modal').addEventListener('click', () => {
-      activeHeroModalId = null;
       closeModal('hero-detail-modal');
     });
     document.getElementById('hero-detail-modal').addEventListener('click', (e) => {
       if (e.target.id === 'hero-detail-modal') {
-        activeHeroModalId = null;
         closeModal('hero-detail-modal');
       }
     });

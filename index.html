@@ -19,8 +19,8 @@
   <title>Музей Партызанскай славы — Гімназія № 14 г. Мінска</title>
   <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="utilities.css" />
-  <link rel="stylesheet" href="museum.css" />
-  <script src="museum.js?v=8599e0d4a4" defer></script>
+  <link rel="stylesheet" href="museum.css?v=80cb5d5c81" />
+  <script src="museum.js?v=f5d3af716f" defer></script>
 </head>
 <body class="bg-obsidian text-parchment selection:bg-bronze selection:text-obsidian">
   <a id="skip-link" href="#main-content">Да асноўнага зместу</a>
@@ -160,8 +160,9 @@
               <span data-i18n="heroTitleLine2" class="block text-bronzeLight">партызанскай славы</span>
             </h1>
 
-            <p data-i18n="heroDesc" class="hero-anim-3 max-w-2xl text-base sm:text-lg text-parchment/80 leading-relaxed font-light mb-9">
-              Гістарычны музей адзінай беларускамоўнай гімназіі Заводскага раёна сталіцы, які захоўвае баявы летапіс партызанскай брыгады імя І. В. Сталіна, рэліквіі ваенных гадоў і ўспаміны ветэранаў мікрараёна гімназіі № 14.
+            <p id="hero-description" class="hero-anim-3 max-w-2xl text-base sm:text-lg text-parchment/80 leading-relaxed font-light mb-9">
+              <span data-i18n="heroDesc">Гістарычны музей адзінай беларускамоўнай гімназіі Заводскага раёна сталіцы, які захоўвае баявы летапіс партызанскай брыгады імя І. В. Сталіна, рэліквіі ваенных гадоў і ўспаміны ветэранаў мікрараёна гімназіі № 14.</span>
+              <span data-i18n="heroDescShort"></span>
             </p>
 
             <div class="hero-anim-4 flex flex-wrap items-center gap-4">
@@ -810,6 +811,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ash">
             <span id="vitrine-counter" class="px-3.5 py-1.5 rounded-full border border-bronze/35 bg-charcoal text-bronzeLight"></span>
+            <div id="vitrine-copy"></div>
           </div>
         </div>
 
@@ -913,6 +915,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ash">
             <span id="archive-counter" class="px-3.5 py-1.5 rounded-full border border-bronze/35 bg-charcoal text-bronzeLight"></span>
+            <div id="archive-copy"></div>
           </div>
         </div>
 
@@ -967,7 +970,7 @@
                   <span id="archive-item-note" class="text-bronzeLight text-right"></span>
                 </div>
               </div>
-
+              <div id="archive-people"></div>
             </div>
 
             <!-- Prev / Next Document Stepper -->

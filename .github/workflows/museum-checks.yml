@@ -1,0 +1,37 @@
+name: Museum checks
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: museum-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  museum:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Check scripts and bilingual museum views
+        run: |
+          node --check museum.js
+          python -Bu .github/tests/preflight.py
+      - name: Check bookings with simulated responses
+        run: python -Bu .github/tests/booking.py .
