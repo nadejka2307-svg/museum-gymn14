@@ -2870,9 +2870,16 @@
   }
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const motionListeners = [];
+  let appliedMotion = reducedMotion.matches;
   function onMotionChange(callback) {
-    if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', callback);
-    else reducedMotion.addListener?.(callback);
+    motionListeners.push(callback);
+  }
+
+  function syncMotionPreference() {
+    if (appliedMotion === reducedMotion.matches) return;
+    appliedMotion = reducedMotion.matches;
+    motionListeners.forEach(callback => callback());
   }
 
   let calendarStopped = reducedMotion.matches;
@@ -6901,7 +6908,13 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       pausedByVisitor = calendarStopped;
       syncCalendarPause();
     });
+    if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', syncMotionPreference);
+    else reducedMotion.addListener?.(syncMotionPreference);
+
     setInterval(() => {
+        // A change before the first paint may not dispatch a media query event.
+        // Reconcile on the existing clock, including while the calendar is paused.
+        syncMotionPreference();
         const resuming = document.activeElement?.id === 'date-pause';
         if (calendarStopped || (!resuming && (heroCalCard.matches(':focus-within') ||
             (matchMedia('(hover: hover)').matches && heroCalCard.matches(':hover')))) ||
