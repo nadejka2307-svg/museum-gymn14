@@ -4222,26 +4222,53 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('sec-next-name').textContent = HALLS[currentLang][nextIdx].shortTitle;
   }
 
-  let countersAnimated = false;
+  const statFormat = new Intl.NumberFormat('ru-RU', { useGrouping: true });
+  let stopStatCounters;
+
   function animateStatCounters() {
-    if (countersAnimated) return;
-    countersAnimated = true;
-    document.querySelectorAll('[data-count]').forEach((el) => {
-      const target = Number(el.getAttribute('data-count'));
-      const duration = 1100;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        el.textContent = target.toLocaleString('ru-RU');
-        return;
+    const counters = document.querySelectorAll('#about [data-count]');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const animate = !motion.matches && typeof IntersectionObserver === 'function';
+    counters.forEach((el) => {
+      const total = statFormat.format(Number(el.dataset.count));
+      // Give screen readers the final value, even before the card comes into view.
+      if (!el.hasAttribute('aria-hidden')) {
+        const label = document.createElement('span');
+        label.className = 'sr-only';
+        label.textContent = total;
+        el.before(label);
+        el.setAttribute('aria-hidden', 'true');
       }
-      const start = performance.now();
-      function tick(now) {
-        const t = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        el.textContent = Math.round(target * eased).toLocaleString('ru-RU');
-        if (t < 1) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
+      el.textContent = animate ? '0' : total;
     });
+    if (!animate) return;
+
+    const frames = new Map();
+    const threshold = 0.4;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < threshold || frames.has(entry.target)) continue;
+        const el = entry.target;
+        observer.unobserve(el);
+        const target = Number(el.dataset.count);
+        let start;
+        function tick(now) {
+          if (start === undefined) start = now;
+          const t = motion.matches ? 1 : Math.min(1, (now - start) / 1400);
+          el.textContent = statFormat.format(Math.round(target * (1 - (1 - t) ** 3)));
+          if (t < 1) frames.set(el, requestAnimationFrame(tick));
+          else frames.delete(el);
+        }
+        frames.set(el, requestAnimationFrame(tick));
+      }
+    }, { threshold });
+    counters.forEach((el) => observer.observe(el));
+
+    return () => {
+      observer.disconnect();
+      observer.takeRecords();
+      frames.forEach((id) => cancelAnimationFrame(id));
+    };
   }
 
   let renderedHref = null;
@@ -4336,6 +4363,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       pageSwapTimer = null;
       applyingRoute = true;
       try {
+        stopStatCounters?.();
+        stopStatCounters = undefined;
         doSwap();
         recordRoute(push);
       } finally {
@@ -4400,11 +4429,11 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       activeHotspotIdx = selectedIndex;
       renderHotspot();
     }
-    if (target === 'about') animateStatCounters();
     updateActiveNavStyles();
     syncHeroCanvas();
 
     scrollToTopSafe(firstShown || homeEl);
+    if (target === 'about') stopStatCounters = animateStatCounters();
   }
 
   function openSectionPage(idx, pushState) {
