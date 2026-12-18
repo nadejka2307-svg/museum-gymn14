@@ -350,10 +350,10 @@ body::after {
   from { opacity: 0; transform: translate3d(0, 26px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.hero-anim-1 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.90s forwards; }
-.hero-anim-2 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.00s forwards; }
-.hero-anim-3 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.08s forwards; }
-.hero-anim-4 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.10s cubic-bezier(0.22, 1, 0.36, 1) 1.16s forwards; }
+.hero-anim-1 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 2.35s forwards; }
+.hero-anim-2 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2.50s forwards; }
+.hero-anim-3 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2.66s forwards; }
+.hero-anim-4 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.10s cubic-bezier(0.22, 1, 0.36, 1) 2.82s forwards; }
 
 /* Opening monumental splash curtain with FLIP morph into top header */
 #museum-curtain {
@@ -422,7 +422,7 @@ body::after {
 .curtain-star-path {
   stroke-dasharray: 140;
   stroke-dashoffset: 140;
-  animation: curtainStarDraw 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+  animation: curtainStarDraw 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
 }
 @keyframes curtainLine {
   from { transform: scaleX(0); opacity: 0.4; }
@@ -442,7 +442,7 @@ body::after {
   height: 2px;
   background: linear-gradient(90deg, transparent, #A62626 15%, #C59B57 50%, #E3C387 85%, transparent);
   transform-origin: center;
-  animation: curtainLine 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: curtainLine 1.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Silky GPU-composited reveal of header & staggered nav wave */

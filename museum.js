@@ -482,7 +482,7 @@
           'Картаграфічныя схемы абарончых рубяжоў лета 1941 года'
         ],
         meta: 'Зала памяці · Стэнд 1–2',
-        image: 'assets/museum_stand_1941.webp'
+        image: 'assets/museum_stand_1941.png'
       },
       {
         code: 'Раздзел 02',
@@ -536,7 +536,7 @@
           'Картографические схемы оборонительных рубежей лета 1941 года'
         ],
         meta: 'Зал памяти · Стенд 1–2',
-        image: 'assets/museum_stand_1941.webp'
+        image: 'assets/museum_stand_1941.png'
       },
       {
         code: 'Раздел 02',
@@ -842,7 +842,7 @@
         title: 'Сцяна памяці герояў брыгады імя Сталіна',
         short: 'Біяграфіі П. І. Гулевіча, П. М. Хмялеўскага, І. К. Карпава, А. С. Міхайлічэнкі і іншых партызан.',
         full: 'Мемарыяльны раздзел прысвечаны асабістай мужнасці партызан брыгады імя І. В. Сталіна, якія змагаліся на тэрыторыі Дзяржынскага і суседніх раёнаў. Тут прадстаўлены біяграфічныя нарысы, узнагароды і сведчанні баявых таварышаў.',
-        image: 'assets/col_memorial_cover.webp'
+        image: 'assets/col_memorial_cover.jpg'
       },
       {
         id: 'col-4',
@@ -852,7 +852,7 @@
         title: 'Вітрыны рэліквій',
         short: 'Інтэрактыўная вітрына (15 экспанатаў): узнагароды, радыёпрыёмнік, патэфон, палявы планшэт, ліхтар і рэліквіі з палёў баёў.',
         full: 'Больш за два дзесяцігоддзі пошукавай працы дазволілі сфарміраваць цэласны збор прадметаў, якія адлюстроўваюць паўсядзённы быт, сувязь і баявую дзейнасць партызан на акупіраванай тэрыторыі Беларусі.',
-        image: 'assets/vitrine_nagrady.webp'
+        image: 'assets/vitrine_nagrady.png'
       }
     ],
     ru: [
@@ -874,7 +874,7 @@
         title: 'Стена памяти героев бригады им. Сталина',
         short: 'Биографии П. И. Гулевича, П. Н. Хмелевского, И. К. Карпова, А. С. Михайличенко и других партизан.',
         full: 'Мемориальный раздел посвящён личному мужеству партизан бригады имени И. В. Сталина, сражавшихся на территории Дзержинского и соседних районов. Здесь представлены биографические очерки, награды и свидетельства боевых товарищей.',
-        image: 'assets/col_memorial_cover.webp'
+        image: 'assets/col_memorial_cover.jpg'
       },
       {
         id: 'col-4',
@@ -884,7 +884,7 @@
         title: 'Витрины реликвий',
         short: 'Интерактивная витрина (15 экспонатов): награды, радиоприёмник, патефон, полевой планшет, фонарь и реликвии с полей боёв.',
         full: 'Более двух десятилетий поисковой работы позволили сформировать цельное собрание предметов, отражающих повседневный быт, связь и боевую деятельность партизан на оккупированной территории Беларуси.',
-        image: 'assets/vitrine_nagrady.webp'
+        image: 'assets/vitrine_nagrady.png'
       }
     ]
   };
@@ -901,7 +901,7 @@
         material: 'Срэбра, латунь, эмаль, муаравыя стужкі',
         role: 'Сведчанні асабістай мужнасці і подзвігу ветэранаў',
         desc: 'Комплекс арыгінальных узнагарод ветэранаў: ордэн Айчыннай вайны, знак «Ветэран вайны 1941–1945», медаль «За адвагу», юбілейныя медалі да 20-годдзя і 40-годдзя Перамогі (1945–1965, 1945–1985) і памятная ўзнагарода. Беражліва захоўваюцца ў фондах музея як сімвал подзвігу пакалення пераможцаў.',
-        image: 'assets/vitrine_nagrady.webp'
+        image: 'assets/vitrine_nagrady.png'
       },
       {
         id: 'vit-radio',
@@ -913,7 +913,7 @@
         material: 'Дрэва, бляха, медны дрот, радыёлямпа, кандэнсатар',
         role: 'Прыём зводак Саўінфармбюро ў лясным лагеры',
         desc: 'Аўтэнтычны самаробны радыёпрыёмнік, сабраны на драўлянай аснове з экранаваннем з бляхі, шпулькай індуктыўнасці з меднага дроту і пераменным кандэнсатарам. Такія прылады дазвалялі партызанам у глыбіні лесу прымаць весткі з Вялікай зямлі і распаўсюджваць праўдзівую інфармацыю сярод насельніцтва.',
-        image: 'assets/vitrine_radio.webp'
+        image: 'assets/vitrine_radio.png'
       },
       {
         id: 'vit-patefon',
@@ -925,7 +925,7 @@
         material: 'Драўляны корпус, дэрмацін, метал, шэлакавая пласцінка',
         role: 'Хвіліны адпачынку і падтрымка баявога духу',
         desc: 'Механічны партатыўны патэфон у пацёртым чамаданчыку з металічным танармам і завадным механізмам. У рэдкія хвіліны зацішша між баявымі аперацыямі знаёмыя мелодыі мірнага часу нагадвалі байцам пра дом і падтрымлівалі баявы настрой.',
-        image: 'assets/vitrine_patefon.webp'
+        image: 'assets/vitrine_patefon.png'
       },
       {
         id: 'vit-podoshva',
@@ -937,7 +937,7 @@
         material: 'Скура, каваныя металічныя цвікі і падкова',
         role: 'Ваенна-палявы рыштунак і паходныя пераходы',
         desc: 'Сапраўдныя рэліквіі ваенных гадоў: фрагмент скуранай салдацкай падэшвы, густа падбітай металічнымі цвікамі для трываласці на доўгіх лясных і палявых пераходах, а таксама жалезная падкоўка, якая абараняла абцас ад зносу.',
-        image: 'assets/vitrine_podoshva.webp'
+        image: 'assets/vitrine_podoshva.png'
       },
       {
         id: 'vit-smena',
@@ -949,7 +949,7 @@
         material: 'Метал, бакеліт, оптыка, скураны футарал',
         role: 'Фоталетапіс сустрэч ветэранаў і пошукавай працы',
         desc: 'Класічны савецкі шкальны фотаапарат «Смена» ў арыгінальным скураным футарале з папругай. Падобнай тэхнікай фіксаваліся першыя паходы юных следапытаў, сустрэчы з ветэранамі брыгады імя І. В. Сталіна і гісторыя стварэння музея ў 1983 годзе.',
-        image: 'assets/vitrine_smena.webp'
+        image: 'assets/vitrine_smena.png'
       },
       {
         id: 'vit-lampa',
@@ -961,7 +961,7 @@
         material: 'Металічная артылерыйская гільза',
         role: 'Асвятленне партызанскай зямлянкі ў начны час',
         desc: 'Самаробная акопная лямпа, зробленая ў палявых умовах са сплюшчанай зверху артылерыйскай гільзы з адтулінай для кнота. Такія «капцілкі» служылі галоўнай крыніцай святла ў лясных зямлянках: пры іх полымі чыталі зводкі, пісалі лісты і ладзілі рыштунак.',
-        image: 'assets/vitrine_lampa.webp'
+        image: 'assets/vitrine_lampa.png'
       },
       {
         id: 'vit-bayonet',
@@ -973,7 +973,7 @@
         material: 'Сталь, сляды часу і карозіі',
         role: 'Элемент узбраення савецкіх воінаў і партызан',
         desc: 'Сапраўдны чатырохгранны штык узору 1891/30 гг. са злучальнай трубкай. Знойдзены на месцах баёў Вялікай Айчыннай вайны і перададзены ў фонды музея як сведчанне мужнасці абаронцаў беларускай зямлі.',
-        image: 'assets/vitrine_bayonet.webp'
+        image: 'assets/vitrine_bayonet.jpg'
       },
       {
         id: 'vit-shroud',
@@ -985,7 +985,7 @@
         material: 'Сталь',
         role: 'Рэліквія з месцаў жорсткіх баявых сутыкненняў',
         desc: 'Дэфармаваны агнём і часам фрагмент перфараванага кажуха ахалоджвання і ствольнай часткі аўтаматычнай зброі часоў вайны. Нагадвае пра жорсткасць баёў і подзвіг байцоў.',
-        image: 'assets/vitrine_shroud.webp'
+        image: 'assets/vitrine_shroud.jpg'
       },
       {
         id: 'vit-barrels',
@@ -997,7 +997,7 @@
         material: 'Зброевая сталь',
         role: 'Пошукавыя знаходкі з месцаў баявых дзеянняў',
         desc: 'Два фрагменты ствалоў стралковай зброі перыяду Вялікай Айчыннай вайны, паднятыя ў ходзе пошукавай працы. Беражліва захоўваюцца ў экспазіцыі як маўклівыя сведкі мінулай вайны.',
-        image: 'assets/vitrine_barrels.webp'
+        image: 'assets/vitrine_barrels.jpg'
       },
       {
         id: 'vit-knife',
@@ -1009,7 +1009,7 @@
         material: 'Сталь, металічны дрот',
         role: 'Паходна-бытавы і палявы рыштунак партызан',
         desc: 'Унікальны ўзор палявой творчасці: клінок з металічнай гардай і рукаяткай, шчыльна абматанай сталёвым дротам для надзейнага хвату. Такія нажы майстраваліся ў лясных кузнях для паўсядзённых патрэб атрада.',
-        image: 'assets/vitrine_knife.webp'
+        image: 'assets/vitrine_knife.jpg'
       },
       {
         id: 'vit-lantern',
@@ -1033,7 +1033,7 @@
         material: 'Натуральная скура, металічная зашпілька',
         role: 'Захоўванне тапаграфічных карт, данясенняў і дакументаў',
         desc: 'Палявая камандзірская сумка з цёмна-карычневай скуры з металічным замком і слядамі шматгадовай службы. У такіх планшэтах насілі аператыўныя карты, компас, алоўкі і баявыя загады.',
-        image: 'assets/vitrine_mapcase.webp'
+        image: 'assets/vitrine_mapcase.jpg'
       },
       {
         id: 'vit-helmet',
@@ -1057,7 +1057,7 @@
         material: 'Цёмна-сіні аксаміт, баваўняныя карункі ручной вязкі, тасьма',
         role: 'Асабістая рэліквія і памяць пра жанчын ваеннага пакалення',
         desc: 'Цёмна-сіняя аксамітная сукенка з доўгімі рукавамі, дапоўненая белай ажурнай безрукаўкай ручной вязкі кручком і паяском-тасьмой. Захоўваецца ў вітрыне асабістых рэчаў як кранальнае сведчанне душэўнага цяпла, жаночай стойкасці і жывой сямейнай памяці ветэранаў.',
-        image: 'assets/vitrine_dress.webp'
+        image: 'assets/vitrine_dress.jpg'
       },
       {
         id: 'vit-casings',
@@ -1069,7 +1069,7 @@
         material: 'Латунь, сталь з медным пакрыццём, алюмініевы сплаў',
         role: 'Пошукавыя знаходкі з месцаў баявых дзеянняў',
         desc: 'Комплекс стрэляных латунных, пакрытых меддзю і пашкоджаных часам гільзаў розных калібраў, знойдзеных на месцах баёў Вялікай Айчыннай вайны. Такія знаходкі захоўваюцца ў экспазіцыі як красамоўныя рэчавыя сведчанні жорсткасці ваенных сутыкненняў.',
-        image: 'assets/vitrine_casings.webp'
+        image: 'assets/vitrine_casings.jpg'
       }
     ],
     ru: [
@@ -1083,7 +1083,7 @@
         material: 'Серебро, латунь, эмаль, муаровые ленты',
         role: 'Свидетельства личного мужества и подвига ветеранов',
         desc: 'Комплекс подлинных наград ветеранов: орден Отечественной войны, знак «Ветеран войны 1941–1945», медаль «За отвагу», юбилейные медали к 20-летию и 40-летию Победы (1945–1965, 1945–1985) и памятная награда. Бережно хранятся в фондах музея как символ подвига поколения победителей.',
-        image: 'assets/vitrine_nagrady.webp'
+        image: 'assets/vitrine_nagrady.png'
       },
       {
         id: 'vit-radio',
@@ -1095,7 +1095,7 @@
         material: 'Дерево, жесть, медный провод, радиолампа, конденсатор',
         role: 'Приём сводок Совинформбюро в лесном лагере',
         desc: 'Подлинный самодельный радиоприёмник, собранный на деревянной основе с экранированием из жести, катушкой индуктивности из медного провода и переменным конденсатором. Такие аппараты позволяли партизанам в глубине леса принимать вести с Большой земли и распространять правдивую информацию среди населения.',
-        image: 'assets/vitrine_radio.webp'
+        image: 'assets/vitrine_radio.png'
       },
       {
         id: 'vit-patefon',
@@ -1107,7 +1107,7 @@
         material: 'Деревянный корпус, дерматин, металл, шеллаковая пластинка',
         role: 'Минуты отдыха и поддержка боевого духа',
         desc: 'Механический портативный патефон в потёртом чемоданчике с металлическим тонармом и заводным механизмом. В редкие минуты затишья между боевыми операциями знакомые мелодии мирного времени напоминали бойцам о доме и поддерживали боевой настрой.',
-        image: 'assets/vitrine_patefon.webp'
+        image: 'assets/vitrine_patefon.png'
       },
       {
         id: 'vit-podoshva',
@@ -1119,7 +1119,7 @@
         material: 'Кожа, кованые металлические гвозди и подкова',
         role: 'Военно-полевое снаряжение и походные переходы',
         desc: 'Подлинные реликвии военных лет: фрагмент кожаной солдатской подошвы, густо подбитой металлическими гвоздями для прочности на долгих лесных и полевых переходах, а также железная подковка, защищавшая каблук от износа.',
-        image: 'assets/vitrine_podoshva.webp'
+        image: 'assets/vitrine_podoshva.png'
       },
       {
         id: 'vit-smena',
@@ -1131,7 +1131,7 @@
         material: 'Металл, бакелит, оптика, кожаный футляр',
         role: 'Фотолетопись встреч ветеранов и поисковой работы',
         desc: 'Классический советский шкальный фотоаппарат «Смена» в оригинальном кожаном футляре с ремнём. Подобной техникой фиксировались первые походы юных следопытов, встречи с ветеранами бригады имени И. В. Сталина и история создания музея в 1983 году.',
-        image: 'assets/vitrine_smena.webp'
+        image: 'assets/vitrine_smena.png'
       },
       {
         id: 'vit-lampa',
@@ -1143,7 +1143,7 @@
         material: 'Металлическая артиллерийская гильза',
         role: 'Освещение партизанской землянки в ночное время',
         desc: 'Самодельная окопная лампа, изготовленная в полевых условиях из сплющенной сверху артиллерийской гильзы с отверстием для фитиля. Такие «коптилки» служили главным источником света в лесных землянках: при их пламени читали сводки, писали письма и чинили снаряжение.',
-        image: 'assets/vitrine_lampa.webp'
+        image: 'assets/vitrine_lampa.png'
       },
       {
         id: 'vit-bayonet',
@@ -1155,7 +1155,7 @@
         material: 'Сталь, следы времени и коррозии',
         role: 'Элемент вооружения советских воинов и партизан',
         desc: 'Подлинный четырёхгранный штык образца 1891/30 гг. со втулкой крепления. Найден на местах боёв Великой Отечественной войны и передан в фонды музея как свидетельство мужества защитников белорусской земли.',
-        image: 'assets/vitrine_bayonet.webp'
+        image: 'assets/vitrine_bayonet.jpg'
       },
       {
         id: 'vit-shroud',
@@ -1167,7 +1167,7 @@
         material: 'Сталь',
         role: 'Реликвия с мест ожесточённых боевых столкновений',
         desc: 'Деформированный огнём и временем фрагмент перфорированного кожуха охлаждения и ствольной части автоматического оружия военных лет. Напоминает об ожесточённости боёв и стойкости бойцов.',
-        image: 'assets/vitrine_shroud.webp'
+        image: 'assets/vitrine_shroud.jpg'
       },
       {
         id: 'vit-barrels',
@@ -1179,7 +1179,7 @@
         material: 'Оружейная сталь',
         role: 'Поисковые находки с мест боевых действий',
         desc: 'Два фрагмента стволов стрелкового оружия периода Великой Отечественной войны, поднятые в ходе поисковой работы. Бережно хранятся в экспозиции как безмолвные свидетели минувшей войны.',
-        image: 'assets/vitrine_barrels.webp'
+        image: 'assets/vitrine_barrels.jpg'
       },
       {
         id: 'vit-knife',
@@ -1191,7 +1191,7 @@
         material: 'Сталь, металлическая проволока',
         role: 'Походно-бытовое и полевое снаряжение партизан',
         desc: 'Уникальный образец полевого мастерства: клинок с металлической гардой и рукоятью, плотно обмотанной стальной проволокой для надёжного хвата. Такие ножи изготавливались в лесных кузницах для повседневных нужд отряда.',
-        image: 'assets/vitrine_knife.webp'
+        image: 'assets/vitrine_knife.jpg'
       },
       {
         id: 'vit-lantern',
@@ -1215,7 +1215,7 @@
         material: 'Натуральная кожа, металлическая застёжка',
         role: 'Хранение топографических карт, донесений и документов',
         desc: 'Полевая командирская сумка из тёмно-коричневой кожи с металлическим замком и следами многолетней службы. В таких планшетах носили оперативные карты, компас, карандаши и боевые приказы.',
-        image: 'assets/vitrine_mapcase.webp'
+        image: 'assets/vitrine_mapcase.jpg'
       },
       {
         id: 'vit-helmet',
@@ -1239,7 +1239,7 @@
         material: 'Тёмно-синий бархат, хлопковое кружево ручной вязки, тесьма',
         role: 'Личная реликвия и память о женщинах военного поколения',
         desc: 'Тёмно-синее бархатное платье с длинными рукавами, дополненное белой ажурной безрукавкой ручной вязки крючком и пояском-тесьмой. Хранится в витрине личных вещей как трогательное свидетельство душевного тепла, женской стойкости и живой семейной памяти ветеранов.',
-        image: 'assets/vitrine_dress.webp'
+        image: 'assets/vitrine_dress.jpg'
       },
       {
         id: 'vit-casings',
@@ -1251,7 +1251,7 @@
         material: 'Латунь, омеднённая сталь, алюминиевый сплав',
         role: 'Поисковые находки с мест боевых действий',
         desc: 'Комплекс стреляных латунных, омеднённых и повреждённых временем гильз разных калибров, найденных на местах боёв Великой Отечественной войны. Такие находки хранятся в экспозиции как вещественные свидетельства ожесточённости военных столкновений.',
-        image: 'assets/vitrine_casings.webp'
+        image: 'assets/vitrine_casings.jpg'
       }
     ]
   };
@@ -2767,10 +2767,6 @@
   let memorialOpen = false;
   let memorialReturnTarget = { type: 'page', page: 'collections' };
 
-  function thumb(image) {
-    return image.replace('assets/', 'assets/thumbs/').replace(/\.\w+$/, '.webp');
-  }
-
   function escapeHtml(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
@@ -2844,7 +2840,7 @@
       <button type="button" data-hall-idx="${i}" aria-label="${escapeHtml(h.shortTitle)} · ${escapeHtml(dict.hallOpenPageCta)}"
         style="--stagger:${i}" class="stagger-item museum-card group text-left rounded-2xl border border-white/10 bg-obsidian/90 flex flex-col cursor-pointer focus:outline-none focus:ring-2 focus:ring-bronze">
         <span class="pointer-events-none relative h-64 xl:h-72 w-full overflow-hidden">
-          <img loading="lazy" decoding="async" src="${thumb(h.image)}" alt="" class="w-full h-full object-cover" />
+          <img loading="lazy" decoding="async" src="${h.image}" alt="" class="w-full h-full object-cover" />
           <span class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/35 to-transparent"></span>
           <span class="absolute top-4 left-4 right-4 w-fit max-w-[calc(100%-2rem)] px-3 py-1 rounded-full bg-obsidian/80 backdrop-blur border border-bronze/40 font-mono text-[10px] uppercase tracking-wider leading-snug text-bronzeLight">${h.code} · ${h.years}</span>
         </span>
@@ -4081,7 +4077,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       return `
       <div style="--stagger:${idx}" class="stagger-item museum-card rounded-2xl border ${(isVitrine || isArchive || isMemorial) ? 'border-bronze/50 shadow-2xl shadow-black/20' : 'border-black/15 shadow-xl shadow-black/10'} bg-obsidian text-parchment flex flex-col cursor-pointer overflow-hidden" data-col-id="${c.id}" tabindex="0" role="button">
         <div class="relative aspect-[3/2] w-full overflow-hidden bg-[#121212]">
-          <img loading="lazy" decoding="async" src="${thumb(c.image)}" alt="" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]" />
+          <img loading="lazy" decoding="async" src="${c.image}" alt="" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]" />
           <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-transparent pointer-events-none"></div>
           <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-obsidian/85 backdrop-blur border border-white/15 font-mono text-[10px] uppercase tracking-wider text-bronzeLight">${c.catLabel}</span>
           ${badgeText ? `<span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-bronze text-obsidian font-mono text-[10px] font-semibold uppercase tracking-wider">${badgeText}</span>` : ''}
@@ -4189,7 +4185,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       return `
       <div class="museum-card rounded-2xl border ${(isVit || isArc || isMem) ? 'border-bronze/45' : 'border-white/10'} bg-charcoal/80 flex flex-col cursor-pointer overflow-hidden" data-sec-col-id="${c.id}" tabindex="0" role="button">
         <div class="relative aspect-[3/2] w-full overflow-hidden bg-[#121212]">
-          <img loading="lazy" decoding="async" src="${thumb(c.image)}" alt="" class="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-[1.03]" />
+          <img loading="lazy" decoding="async" src="${c.image}" alt="" class="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-[1.03]" />
           <div class="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-transparent pointer-events-none"></div>
           <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-obsidian/85 border border-white/15 font-mono text-[10px] uppercase text-bronzeLight">${c.catLabel}</span>
           ${badge ? `<span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-bronze text-obsidian font-mono text-[10px] font-semibold uppercase">${badge}</span>` : ''}
@@ -4338,7 +4334,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       const item = records.find((x) => x.id === (people ? personId : docId));
       if (!item) continue;
       const image = people ? renderHeroAvatarHtml(item, 'record-thumb') :
-        `<img class="record-thumb" src="${escapeHtml(thumb(item.image))}" alt="" loading="lazy" decoding="async">`;
+        `<img class="record-thumb" src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async">`;
       const href = exhibitHash(people ? 'memorial' : 'archive', item.id);
       links.push(`
         <a class="record-link" href="${href}">
@@ -4739,7 +4735,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
               isAct ? 'border-bronze ring-1 ring-bronze shadow-xl shadow-bronze/15' : 'border-white/10 hover:border-bronze/50'
             }">
             <span class="relative aspect-[3/2] w-full bg-[#121212] overflow-hidden">
-              <img src="${thumb(item.image)}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
+              <img src="${item.image}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
               <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-obsidian/85 border border-white/15 font-mono text-[8px] uppercase tracking-wider text-bronzeLight">${item.catLabel}</span>
             </span>
             <span class="p-2.5 sm:p-3 flex-1 flex flex-col justify-between bg-charcoal/90 w-full border-t border-white/10">
@@ -5016,7 +5012,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
               isAct ? 'border-bronze ring-1 ring-bronze shadow-xl shadow-bronze/15' : 'border-white/10 hover:border-bronze/50'
             }">
             <span class="relative aspect-[3/2] w-full bg-[#0E1110] overflow-hidden flex items-center justify-center p-2">
-              <img src="${thumb(item.image)}" alt="" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" />
+              <img src="${item.image}" alt="" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" />
               <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-obsidian/85 border border-white/15 font-mono text-[8px] uppercase tracking-wider text-bronzeLight">${item.catLabel}</span>
               ${item.backImage ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-bronze text-obsidian font-mono text-[8px] font-semibold uppercase">${dict.archiveTwoSides}</span>` : ''}
             </span>
@@ -5215,7 +5211,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (!h.photo) return fallback;
     return `<span class="${sizeClass} rounded-xl border border-bronze/45 bg-obsidian overflow-hidden shrink-0 relative flex items-center justify-center">
       <span class="font-serif text-base sm:text-lg font-semibold text-bronzeLight/80">${mono}</span>
-      <img src="${escapeHtml(thumb(h.photo))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover object-top hero-photo-filter" />
+      <img src="${escapeHtml(h.photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover object-top hero-photo-filter" />
     </span>`;
   }
 
@@ -6284,29 +6280,28 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function initInteractiveMotion() {
-    // 1. Skippable opening, only on first visit to the main view
+    // Original two-second opening on each home page load. Direct exhibit links open immediately.
     const curtain = document.getElementById('museum-curtain');
     const curtainBrand = document.getElementById('curtain-brand');
     const headerBrand = document.getElementById('header-brand');
     const reducedPref = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let showIntro = !reducedPref && !location.hash;
-    try {
-      if (sessionStorage.getItem('museum_intro_seen')) showIntro = false;
-      if (showIntro) sessionStorage.setItem('museum_intro_seen', '1');
-    } catch (_) { /* The museum also works without storage. */ }
+    const showIntro = !reducedPref && ['', '#/', '#hero', '#/hero'].includes(location.hash);
     if (!showIntro || !curtain || !curtainBrand || !headerBrand) {
       document.body.classList.add('intro-skipped');
       document.body.classList.remove('intro-active', 'intro-brand-hidden');
       if (curtain) curtain.classList.add('curtain-finished');
     } else {
       document.body.classList.add('intro-active', 'intro-brand-hidden');
-      function skipIntro() {
+      function finishIntro() {
         curtain.classList.add('curtain-finished');
         document.body.classList.remove('intro-active', 'intro-brand-hidden');
-        document.body.classList.add('intro-skipped');
         curtain.removeEventListener('click', skipIntro);
         window.removeEventListener('keydown', skipIntro);
+      }
+      function skipIntro() {
+        document.body.classList.add('intro-skipped');
+        finishIntro();
       }
       curtain.addEventListener('click', skipIntro);
       window.addEventListener('keydown', skipIntro);
@@ -6325,14 +6320,13 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
         let handedOff = false;
         function completeHandoff() {
-          if (handedOff) return;
+          if (handedOff || curtain.classList.contains('curtain-finished')) return;
           handedOff = true;
           // Instantaneous zero-flicker swap on exact arrival
           document.body.classList.remove('intro-brand-hidden');
           curtainBrand.style.opacity = '0';
-          setTimeout(() => {
-            skipIntro();
-          }, 100);
+          // Let the last text and calendar transitions finish at their original speed.
+          setTimeout(finishIntro, 260);
         }
 
         curtainBrand.addEventListener('transitionend', (ev) => {
@@ -6358,7 +6352,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
           // Safety fallback in case transitionend doesn't fire
           setTimeout(completeHandoff, 1240);
         });
-      }, 650);
+      }, 2000);
     }
 
     const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

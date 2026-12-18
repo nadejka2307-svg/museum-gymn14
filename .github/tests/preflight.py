@@ -3,6 +3,7 @@
 Нужны Python, Playwright и Chromium. Доступ к сети и отправка форм не требуются.
 """
 import argparse
+import hashlib
 import re
 import shutil
 from contextlib import contextmanager
@@ -44,10 +45,34 @@ def serve(root):
             thread.join()
 
 
+def verify_opening(page, base):
+    curtain = page.locator("#museum-curtain")
+    page.goto(base, wait_until="domcontentloaded")
+    expect(curtain).to_be_visible()
+    expect(page.locator("#hero-bg-img")).to_have_attribute("src", "assets/hero_bg_dugout.jpg")
+    expect(page.locator(".curtain-star-path")).to_have_css("animation-duration", "1.25s")
+    expect(page.locator(".curtain-bar")).to_have_css("animation-duration", "1.85s")
+    expect(curtain).to_be_hidden(timeout=8000)
+    expect(page.locator("body")).not_to_have_class(re.compile(".*intro-skipped.*"))
+    page.reload(wait_until="domcontentloaded")
+    expect(curtain).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(curtain).to_be_hidden()
+    print("OK Заставка, повторная загрузка и пропуск", flush=True)
+
+
 def verify_images(page, root):
-    # Включаем не открывавшиеся вручную экспонаты и лениво загружаемые миниатюры.
+    # SHA-256 исходников из c7e41d7. Новые материалы можно добавлять без замены оригиналов.
+    checksums = Path(__file__).with_name("originals.sha256").read_text("utf-8").splitlines()
+    assert checksums, "Нет контрольных сумм исходных файлов"
+    for line in checksums:
+        expected, name = line.split("  ", 1)
+        actual = hashlib.sha256((root / name).read_bytes()).hexdigest()
+        assert actual == expected, f"Изменился исходный файл {name}"
     sources = (root / "index.html").read_text("utf-8") + (root / "museum.js").read_text("utf-8")
     images = set(re.findall(r"assets/[\w./-]+\.(?:webp|jpe?g|png)", sources))
+    assert "assets/thumbs/" not in sources, "Для превью используйте оригиналы"
+    assert all(line.split("  ", 1)[1] in images for line in checksums), "Пропала ссылка на оригинал"
     images.update(p.relative_to(root).as_posix() for p in (root / "assets").rglob("*")
                   if p.suffix.lower() in {".jpg", ".jpeg", ".webp", ".png"})
     assert images, "Нет изображений для проверки"
@@ -232,6 +257,7 @@ def exercise(browser, root, base, width, height, lang):
     find = page.locator
     try:
         print(f"Проверяется {lang}, {width}×{height}", flush=True)
+        verify_opening(page, base)
         page.goto(base + "#/about")
         expect(find("body.app-ready")).to_be_visible()
         expect(find("html")).to_have_attribute("lang", "be")
