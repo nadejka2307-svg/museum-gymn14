@@ -23,6 +23,24 @@ def check_extra_links(page, base, lang):
         for index, slug in enumerate(ids):
             page.goto(f"{base}#/{view}/{slug}")
             verify(index)
+            if view in ("section", "dugout"):
+                button = find(f'[{attr}]{active}:visible')
+                expect(button.locator('svg[aria-hidden="true"]')).to_be_visible()
+                assert (button.get_attribute("aria-label") or "").strip() and not button.inner_text().strip()
+            if view == "section":
+                rows = find("#sec-keyfacts li")
+                expect(rows).to_have_count(3)
+                symbols = set()
+                for row in rows.all():
+                    icon = row.locator('svg[aria-hidden="true"]')
+                    expect(icon).to_be_visible()
+                    symbols.add(icon.inner_html())
+                    text = row.inner_text().strip()
+                    assert text and not text.startswith(("01", "02", "03")), (lang, slug, text)
+                assert len(symbols) == 3, (lang, slug)
+                if slug == "2":
+                    expect(rows.first).to_contain_text("70 000")
+                expect(find('[data-sec-col-id] [data-fund] .museum-symbol')).to_have_count(3)
         page.keyboard.press("ArrowLeft")
         verify(len(ids) - 2)
         page.reload()

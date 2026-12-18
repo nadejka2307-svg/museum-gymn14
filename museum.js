@@ -4,6 +4,67 @@
   // =========================================================================
   // 1. COMPLETE BILINGUAL CONTENT (BELARUSIAN DEFAULT + RUSSIAN)
   // =========================================================================
+  // Local SVG outlines from Lucide (licenses/lucide.txt) and a custom lantern.
+  const symbolPaths = {
+    Landmark: '<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+    Shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+    Binoculars: '<path d="M10 10h4"/><path d="M19 7V4a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3"/><path d="M20 21a2 2 0 0 0 2-2v-3.851c0-1.39-2-2.962-2-4.829V8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v11a2 2 0 0 0 2 2z"/><path d="M 22 16 L 2 16"/><path d="M4 21a2 2 0 0 1-2-2v-3.851c0-1.39 2-2.962 2-4.829V8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2z"/><path d="M9 7V4a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v3"/>',
+    TrainFront: '<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
+    Flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+    GalleryHorizontalEnd: '<path d="M2 7v10"/><path d="M6 5v14"/><rect width="12" height="18" x="10" y="3" rx="2"/>',
+    Trees: '<path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/><path d="M7 16v6"/><path d="M13 19v3"/><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/>',
+    History: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    Archive: '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+    GraduationCap: '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    MapPin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    Castle: '<path d="M22 20v-9H2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2Z"/><path d="M18 11V4H6v7"/><path d="M15 22v-4a3 3 0 0 0-3-3a3 3 0 0 0-3 3v4"/><path d="M22 11V9"/><path d="M2 11V9"/><path d="M6 4V2"/><path d="M18 4V2"/><path d="M10 4V2"/><path d="M14 4V2"/>',
+    Map: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
+    Cross: '<path d="M4 9a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h4a1 1 0 0 1 1 1v4a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-4a1 1 0 0 1 1-1h4a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-4a1 1 0 0 1-1-1V4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4a1 1 0 0 1-1 1z"/>',
+    NotebookPen: '<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
+    UsersRound: '<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>',
+    BookUser: '<path d="M15 13a3 3 0 1 0-6 0"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/>',
+    Network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+    ScrollText: '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+    HeartHandshake: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"/><path d="m18 15-2-2"/><path d="m15 18-2-2"/>',
+    BookOpen: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    House: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    Compass: '<path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/>',
+    BedDouble: '<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/>',
+    Search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    TentTree: '<circle cx="4" cy="4" r="2"/><path d="m14 5 3-3 3 3"/><path d="m14 10 3-3 3 3"/><path d="M17 14V2"/><path d="M17 14H7l-5 8h20Z"/><path d="M8 14v8"/><path d="m9 14 5 8"/>',
+    Lantern: '<path d="M9 6V4a3 3 0 0 1 6 0v2M7 6h10l2 3H5l2-3Zm0 3-1 10m11-10 1 10M6 19h12l1 3H5l1-3Z"/><path d="M12 11c0 2-2 2.8-2 4a2 2 0 0 0 4 0c0-1.1-1.1-2.8-2-4Z"/>'
+  };
+  const labelSymbols = {
+    aboutLabel: 'Landmark', chronicleLabel: 'History', expoLabel: 'GalleryHorizontalEnd',
+    collectionsLabel: 'Archive', projectsLabel: 'GraduationCap', dugoutLabel: 'TentTree',
+    visitLabel: 'MapPin', statKicker1: 'Shield', statKicker2: 'Binoculars',
+    statKicker3: 'TrainFront', statKicker4: 'Flag'
+  };
+  // Both languages use the same hall and fact order.
+  const hallSymbols = [
+    { hall: 'Shield', facts: ['Castle', 'Map', 'Cross'] },
+    { hall: 'Trees', facts: ['Binoculars', 'TrainFront', 'NotebookPen'] },
+    { hall: 'Flag', facts: ['UsersRound', 'BookUser', 'Network'] },
+    { hall: 'BookOpen', facts: ['ScrollText', 'GraduationCap', 'HeartHandshake'] }
+  ];
+  const collectionSymbols = { docs: 'Archive', memory: 'BookUser', relics: 'GalleryHorizontalEnd' };
+  const dugoutSymbols = { roof: 'House', lantern: 'Lantern', table: 'Compass', bunks: 'BedDouble' };
+
+  function symbol(name) {
+    return `<svg class="museum-symbol" aria-hidden="true" focusable="false" width="20" height="20"
+      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+      stroke-linecap="round" stroke-linejoin="round">${symbolPaths[name]}</svg>`;
+  }
+
+  function markedLabel(name, text) {
+    return `<span class="symbol-label">${symbol(name)}<span>${escapeHtml(text)}</span></span>`;
+  }
+
+  function factText(text) {
+    // Keep thousands groups together without changing the text visitors copy.
+    return escapeHtml(text).replace(/\b\d{1,3}(?: \d{3})+\b/g, '<span class="whitespace-nowrap">$&</span>');
+  }
+
   const I18N = {
     be: {
       pageTitle: 'Музей Партызанскай славы — Гімназія № 14 г. Мінска',
@@ -31,7 +92,7 @@
       heroMetroShort: 'ст. м. Партызанская',
       heroStripStats: '4 аддзелы экспазіцыі · 1941 — сучаснасць',
       heroKbdHint: 'Пошук па музеі · Ctrl / ⌘ + K',
-      aboutLabel: '01 / Аб музеі',
+      aboutLabel: 'Аб музеі',
       aboutYearsSpan: '1983 — 2005 — сучаснасць',
       splashYearsSpan: '1983 — сучаснасць',
       aboutHeading: 'Час бяссільны перад памяццю пакалення',
@@ -39,15 +100,15 @@
       aboutP2: 'У <strong class="text-parchment font-medium">2005 годзе</strong>, да 60-годдзя Вялікай Перамогі, адбылося другое нараджэнне музея: экспазіцыі былі поўнасцю адноўлены. Сёння музей Гімназіі № 14 г. Мінска захоўвае матэрыялы пра партызанскую брыгаду імя І. В. Сталіна і папаўняецца «Летапісам успамінаў ветэранаў» мікрараёна.',
       aboutArchiveLink: 'Як знайсці сваіх у архівах',
       galleryTitle: 'Экспазіцыйная прастора памяці',
-      statKicker1: '01 / Фронт у тыле',
-      statKicker2: '02 / Падполле',
-      statKicker3: '03 / Рэйкавая вайна',
-      statKicker4: '04 / Брыгада імя Сталіна',
+      statKicker1: 'Фронт у тыле',
+      statKicker2: 'Падполле',
+      statKicker3: 'Рэйкавая вайна',
+      statKicker4: 'Брыгада імя Сталіна',
       stat1: 'Партызан у Беларусі (1941–1944)',
       stat2: 'Падпольшчыкаў у тыле ворага',
       stat3: 'Варожых эшалонаў пад адхон',
       stat4: 'Байцоў брыгады імя Сталіна (1944)',
-      expoLabel: '03 / Экспазіцыя музея',
+      expoLabel: 'Экспазіцыя музея',
       expoHeading: 'Тэматычныя раздзелы',
       expoSub: 'Чатыры паслядоўныя экспазіцыйныя зоны — ад першых трагічных дзён чэрвеня 1941 года да баявога шляху брыгады імя І. В. Сталіна і лёсаў ветэранаў нашага мікрараёна.',
       hallOpenPageCta: 'Адкрыць старонку раздзела',
@@ -64,7 +125,7 @@
       secStandZoom: 'Разгледзець стэнд буйным планам',
       lbZoomHint: 'Кола мышы або + / − · Перацягванне',
       vitrineBack: 'Да калекцый',
-      vitrineEyebrow: 'Фонд-03 · Інтэрактыўная вітрына музея',
+      vitrineEyebrow: 'Інтэрактыўная вітрына музея',
       vitrineHeading: 'Вітрыны рэліквій',
       vitrineZoom: 'Буйным планам',
       vitrineMetaPeriod: 'Перыяд',
@@ -76,7 +137,7 @@
       vitrineShelfHint: 'Націсніце на экспанат для агляду · ← / → з клавіятуры',
       vitrineFilters: { all: 'Усе', tech: 'Сувязь і тэхніка', life: 'Побыт і вольны час', arch: 'Знаходкі вайны', awards: 'Узнагароды' },
       archiveBack: 'Да калекцый',
-      archiveEyebrow: 'ФОНД-01 · АРХІЎ ДАКУМЕНТАЎ І ФОТАХРОНІКІ (1941–1944)',
+      archiveEyebrow: 'АРХІЎ ДАКУМЕНТАЎ І ФОТАХРОНІКІ (1941–1944)',
       archiveHeading: 'Архіў дакументаў і фотахронікі',
       archiveZoom: 'Чытаць буйным планам (400%)',
       archivePrev: 'Папярэдні',
@@ -99,7 +160,7 @@
       searchGroupChronicle: 'Хроніка',
       searchGroupMemorial: 'Сцяна памяці',
       memorialBack: 'Да калекцый',
-      memorialEyebrow: 'ФОНД-02 · МЕМАРЫЯЛЬНАЯ СТАРОНКА БРЫГАДЫ ІМЯ І. В. СТАЛІНА',
+      memorialEyebrow: 'МЕМАРЫЯЛЬНАЯ СТАРОНКА БРЫГАДЫ ІМЯ І. В. СТАЛІНА',
       memorialHeading: 'Сцяна памяці герояў брыгады імя І. В. Сталіна',
       memorialIntro: 'Дакументальныя біяграфічныя карткі партызан і кіраўнікоў брыгады імя І. В. Сталіна, якая дзейнічала ў Дзяржынскім, Мінскім, Івянецкім, Стаўбцоўскім і Валожынскім раёнах. У кожнай біяграфіі ёсць спасылка на архіўную картку.',
       memorialSourcePill: 'Крыніца: НА РБ · partizany.by',
@@ -115,22 +176,22 @@
       memorialOpenCard: 'Падрабязней',
       memorialUnitLabel: 'Падраздзяленне',
       archiveFilters: { all: 'Усе', posters: 'Агітплакаты', leaflets: 'Лістоўкі', docs: 'Дакументы атрада', photos: 'Фотахроніка Мінска' },
-      dugoutLabel: '05 / Цэнтр залы',
+      dugoutLabel: 'Цэнтр залы',
       dugoutHeading: 'Макет партызанскай зямлянкі',
       dugoutSub: 'Сэрца музейнай залы гімназіі № 14 — рэканструкцыя ляснога сховішча беларускіх партызан. Націсніце на бронзавыя меткі, каб вывучыць уладкаванне і быт народных мсціўцаў.',
       dugoutFactLabel: 'Гістарычная даведка',
-      chronicleLabel: '02 / Хроніка вогненных гадоў',
+      chronicleLabel: 'Хроніка вогненных гадоў',
       chronicleHeading: 'Баявы шлях і летапіс музея',
       chronicleSub: 'Ад стварэння падпольных груп у Дзяржынскім раёне і разгортвання брыгады імя І. В. Сталіна да захавання яе памяці ў сценах гімназіі № 14.',
       chronicleQuoteLabel: 'Імёны і дакументы эпохі',
-      collectionsLabel: '04 / Калекцыі і фонды',
+      collectionsLabel: 'Калекцыі і фонды',
       collectionsHeading: 'Рэліквіі і архіў музея',
       filterAll: 'Усе',
       filterRelics: 'Рэчавыя',
       filterDocs: 'Дакументы',
       filterMemory: 'Памяць',
       colMore: 'Падрабязней пра экспанат',
-      projectsLabel: '01.2 / Адукацыйная місія',
+      projectsLabel: 'Адукацыйная місія',
       projectsHeading: 'Урокі Мужнасці і жывы дыялог пакаленняў',
       projectsIntro: 'Музей Партызанскай славы — не ціхае сховішча, а актыўная адукацыйная прастора гімназіі № 14. Тут навучэнцы самі выступаюць юнымі экскурсаводамі, вядуць пошукавую працу і клапоцяцца пра ветэранаў.',
       ped1Title: 'Тэматычныя экскурсіі',
@@ -145,7 +206,7 @@
       searchCardTitle: 'Як знайсці сваіх?',
       searchCardDesc: 'Шукаеце звесткі пра сваякоў — удзельнікаў партызанскага руху Беларусі або байцоў брыгады імя І. В. Сталіна? Скарыстайцеся пакрокавым кіраўніцтвам па адкрытых архівах.',
       searchCardBtn: 'Адкрыць інструкцыю пошуку',
-      visitLabel: '06 / Наведвальнікам і кантакты',
+      visitLabel: 'Наведвальнікам і кантакты',
       visitHeading: 'Заплануйце візіт у музей',
       visitIntro: 'Наведванне Музея Партызанскай славы і правядзенне тэматычных экскурсій для школьных груп і гасцей арганізуецца па папярэднім запісе ў Гімназіі № 14 г. Мінска.',
       addrLabel: 'Адрас',
@@ -237,7 +298,7 @@
       heroMetroShort: 'ст. м. Партизанская',
       heroStripStats: '4 отдела экспозиции · 1941 — современность',
       heroKbdHint: 'Поиск по музею · Ctrl / ⌘ + K',
-      aboutLabel: '01 / О музее',
+      aboutLabel: 'О музее',
       aboutYearsSpan: '1983 — 2005 — современность',
       splashYearsSpan: '1983 — современность',
       aboutHeading: 'Время бессильно перед памятью поколения',
@@ -245,15 +306,15 @@
       aboutP2: 'В <strong class="text-parchment font-medium">2005 году</strong>, к 60-летию Великой Победы, состоялось второе рождение музея: экспозиция была полностью обновлена и расширена. Сегодня музей Гимназии № 14 г. Минска хранит материалы о партизанской бригаде имени И. В. Сталина и постоянно пополняется «Летописью воспоминаний ветеранов» микрорайона.',
       aboutArchiveLink: 'Как найти своих в архивах',
       galleryTitle: 'Экспозиционное пространство памяти',
-      statKicker1: '01 / Фронт в тылу',
-      statKicker2: '02 / Подполье',
-      statKicker3: '03 / Рельсовая война',
-      statKicker4: '04 / Бригада им. Сталина',
+      statKicker1: 'Фронт в тылу',
+      statKicker2: 'Подполье',
+      statKicker3: 'Рельсовая война',
+      statKicker4: 'Бригада им. Сталина',
       stat1: 'Партизан в Беларуси (1941–1944)',
       stat2: 'Подпольщиков в тылу врага',
       stat3: 'Вражеских эшелонов под откос',
       stat4: 'Бойцов бригады им. Сталина (1944)',
-      expoLabel: '03 / Экспозиция музея',
+      expoLabel: 'Экспозиция музея',
       expoHeading: 'Тематические разделы',
       expoSub: 'Четыре последовательные экспозиционные зоны — от первых трагических дней июня 1941 года до боевого пути бригады имени И. В. Сталина и судеб ветеранов нашего микрорайона.',
       hallOpenPageCta: 'Открыть страницу раздела',
@@ -270,7 +331,7 @@
       secStandZoom: 'Рассмотреть стенд крупным планом',
       lbZoomHint: 'Колесо мыши или + / − · Перетаскивание',
       vitrineBack: 'К коллекциям',
-      vitrineEyebrow: 'Фонд-03 · Интерактивная витрина музея',
+      vitrineEyebrow: 'Интерактивная витрина музея',
       vitrineHeading: 'Витрины реликвий',
       vitrineZoom: 'Крупным планом',
       vitrineMetaPeriod: 'Период',
@@ -282,7 +343,7 @@
       vitrineShelfHint: 'Нажмите на экспонат для осмотра · ← / → с клавиатуры',
       vitrineFilters: { all: 'Все', tech: 'Связь и техника', life: 'Быт и досуг', arch: 'Находки войны', awards: 'Награды' },
       archiveBack: 'К коллекциям',
-      archiveEyebrow: 'ФОНД-01 · АРХИВ ДОКУМЕНТОВ И ФОТОХРОНИКИ (1941–1944)',
+      archiveEyebrow: 'АРХИВ ДОКУМЕНТОВ И ФОТОХРОНИКИ (1941–1944)',
       archiveHeading: 'Архив документов и фотохроники',
       archiveZoom: 'Читать крупным планом (400%)',
       archivePrev: 'Предыдущий',
@@ -305,7 +366,7 @@
       searchGroupChronicle: 'Хроника',
       searchGroupMemorial: 'Стена памяти',
       memorialBack: 'К коллекциям',
-      memorialEyebrow: 'ФОНД-02 · МЕМОРИАЛЬНАЯ СТРАНИЦА БРИГАДЫ ИМ. И. В. СТАЛИНА',
+      memorialEyebrow: 'МЕМОРИАЛЬНАЯ СТРАНИЦА БРИГАДЫ ИМ. И. В. СТАЛИНА',
       memorialHeading: 'Стена памяти героев бригады им. И. В. Сталина',
       memorialIntro: 'Документальные биографические карточки партизан и руководителей бригады им. И. В. Сталина, действовавшей в Дзержинском, Минском, Ивенецком, Столбцовском и Воложинском районах. В каждой биографии есть ссылка на архивную карточку.',
       memorialSourcePill: 'Источник: НА РБ · partizany.by',
@@ -321,22 +382,22 @@
       memorialOpenCard: 'Подробнее',
       memorialUnitLabel: 'Подразделение',
       archiveFilters: { all: 'Все', posters: 'Агитплакаты', leaflets: 'Листовки', docs: 'Документы отряда', photos: 'Фотохроника Минска' },
-      dugoutLabel: '05 / Центр зала',
+      dugoutLabel: 'Центр зала',
       dugoutHeading: 'Макет партизанской землянки',
       dugoutSub: 'Сердце музейного зала гимназии № 14 — реконструкция лесного укрытия белорусских партизан. Нажмите на бронзовые метки, чтобы изучить устройство и быт народных мстителей.',
       dugoutFactLabel: 'Историческая справка',
-      chronicleLabel: '02 / Хроника огненных лет',
+      chronicleLabel: 'Хроника огненных лет',
       chronicleHeading: 'Боевой путь и летопись музея',
       chronicleSub: 'От создания подпольных групп в Дзержинском районе и развёртывания бригады имени И. В. Сталина до сохранения её памяти в стенах гимназии № 14.',
       chronicleQuoteLabel: 'Имена и документы эпохи',
-      collectionsLabel: '04 / Коллекции и фонды',
+      collectionsLabel: 'Коллекции и фонды',
       collectionsHeading: 'Реликвии и архив музея',
       filterAll: 'Все',
       filterRelics: 'Вещевые',
       filterDocs: 'Документы',
       filterMemory: 'Память',
       colMore: 'Подробнее об экспонате',
-      projectsLabel: '01.2 / Образовательная миссия',
+      projectsLabel: 'Образовательная миссия',
       projectsHeading: 'Уроки Мужества и живой диалог поколений',
       projectsIntro: 'Музей Партизанской славы — не тихое хранилище, а активное образовательное пространство гимназии № 14. Здесь учащиеся сами выступают юными экскурсоводами, ведут поисковую работу и заботятся о ветеранах.',
       ped1Title: 'Тематические экскурсии',
@@ -351,7 +412,7 @@
       searchCardTitle: 'Как найти своих?',
       searchCardDesc: 'Ищете сведения о родственниках — участниках партизанского движения Беларуси или бойцах бригады имени И. В. Сталина? Воспользуйтесь пошаговым руководством по открытым архивам.',
       searchCardBtn: 'Открыть инструкцию поиска',
-      visitLabel: '06 / Посетителям и контакты',
+      visitLabel: 'Посетителям и контакты',
       visitHeading: 'Запланируйте визит в музей',
       visitIntro: 'Посещение Музея Партизанской славы и проведение тематических экскурсий для школьных групп и гостей организуется по предварительной записи в Гимназии № 14 г. Минска.',
       addrLabel: 'Адрес',
@@ -472,7 +533,6 @@
   const HALLS = {
     be: [
       {
-        code: 'Раздзел 01',
         shortTitle: 'Пачатак Вялікай Айчыннай вайны',
         years: 'Чэрвень 1941',
         title: 'Пачатак Вялікай Айчыннай вайны на зямлі Беларусі',
@@ -485,7 +545,6 @@
         image: 'assets/museum_stand_1941.png'
       },
       {
-        code: 'Раздзел 02',
         shortTitle: 'Зараджэнне партызанскага руху',
         years: '1941 – 1944',
         title: 'Усенародная барацьба ў тыле ворага',
@@ -498,7 +557,6 @@
         image: 'assets/museum_stand_partisan.jpg'
       },
       {
-        code: 'Раздзел 03',
         shortTitle: 'Брыгада імя І. В. Сталіна',
         years: 'Цэнтральная экспазіцыя',
         title: 'Партызанская брыгада імя І. В. Сталіна',
@@ -511,7 +569,6 @@
         image: 'assets/museum_stand_brigade.jpg'
       },
       {
-        code: 'Раздзел 04',
         shortTitle: 'Летапіс успамінаў ветэранаў',
         years: '1945 – Сучаснасць',
         title: 'Пасляваенны лёс і «Летапіс успамінаў»',
@@ -526,7 +583,6 @@
     ],
     ru: [
       {
-        code: 'Раздел 01',
         shortTitle: 'Начало Великой Отечественной войны',
         years: 'Июнь 1941',
         title: 'Начало Великой Отечественной войны на земле Беларуси',
@@ -539,7 +595,6 @@
         image: 'assets/museum_stand_1941.png'
       },
       {
-        code: 'Раздел 02',
         shortTitle: 'Зарождение партизанского движения',
         years: '1941 – 1944',
         title: 'Всенародная борьба в тылу врага',
@@ -552,7 +607,6 @@
         image: 'assets/museum_stand_partisan.jpg'
       },
       {
-        code: 'Раздел 03',
         shortTitle: 'Бригада имени И. В. Сталина',
         years: 'Центральная экспозиция',
         title: 'Партизанская бригада имени И. В. Сталина',
@@ -565,7 +619,6 @@
         image: 'assets/museum_stand_brigade.jpg'
       },
       {
-        code: 'Раздел 04',
         shortTitle: 'Летопись воспоминаний ветеранов',
         years: '1945 – Современность',
         title: 'Послевоенная судьба и «Летапіс успамінаў»',
@@ -584,28 +637,28 @@
     be: [
       {
         id: 'roof',
-        index: 'Элемент 01 / 04',
+        index: 'Маскіроўка',
         title: 'Бярвенны накат і лясная маскіроўка',
         desc: 'Зямлянкі будавалі ў глыбіні лясных масіваў і забалочаных урочышчаў. Дах перакрывалі некалькімі радамі шчыльных сасновых бярвёнаў, зверху ўкладвалі дзёран, ігліцу і мох, каб сховішча заставалася незаўважным для варожай авіяцыі.',
         fact: 'У Дзяржынскім і Івянецкім раёнах лясныя лагеры брыгады імя І. В. Сталіна забяспечвалі скрытае базіраванне соцень байцоў.'
       },
       {
         id: 'lantern',
-        index: 'Элемент 02 / 04',
+        index: 'Асвятленне',
         title: 'Газавы ліхтар «лятучая мыш»',
         desc: 'Галоўная крыніца святла ў доўгія восеньскія і зімовыя вечары. Пры слабым полымі ліхтара ў зямлянцы перапісвалі зводкі Саўінфармбюро, ладзілі рыштунак і вялі рукапісныя партызанскія часопісы.',
         fact: 'Святломаскіроўка выконвалася няўхільна: уваход завешвалі шчыльнай плашч-палаткай, каб ніводны прамень не выдаў лагер.'
       },
       {
         id: 'table',
-        index: 'Элемент 03 / 04',
+        index: 'Штаб',
         title: 'Штабны стол, компас і палявая карта',
         desc: 'За простым дашчаным сталом камандзіры і разведчыкі вызначалі маршруты дыверсійных груп, месцы падрыву чыгуначных шляхоў і пункты сувязі з падпольшчыкамі бліжэйшых вёсак.',
         fact: 'Усяго за гады вайны беларускія партызаны вывелі са строю 11 128 варожых эшалонаў і 34 бронецягнікі.'
       },
       {
         id: 'bunks',
-        index: 'Элемент 04 / 04',
+        index: 'Побыт',
         title: 'Паходныя нары і салдацкія шынялі',
         desc: 'Уздоўж сцен зямлянкі ладзілі двух’ярусныя драўляныя нары, высланыя яловым галлём і шынялямі. Тут байцы аднаўлялі сілы паміж начнымі пераходамі і баявымі заданнямі.',
         fact: 'Каля макета зямлянкі ў гімназіі № 14 праходзяць самыя запамінальныя інтэрактыўныя ўрокі Памяці для вучняў.'
@@ -614,28 +667,28 @@
     ru: [
       {
         id: 'roof',
-        index: 'Элемент 01 / 04',
+        index: 'Маскировка',
         title: 'Бревенчатый накат и лесная маскировка',
         desc: 'Землянки строили в глубине лесных массивов и заболоченных урочищ. Крышу перекрывали несколькими рядами плотных сосновых брёвен, сверху укладывали дёрн, хвою и мох, чтобы укрытие оставалось незаметным для вражеской авиации.',
         fact: 'В Дзержинском и Ивенецком районах лесные лагеря бригады им. И. В. Сталина обеспечивали скрытное базирование сотен бойцов.'
       },
       {
         id: 'lantern',
-        index: 'Элемент 02 / 04',
+        index: 'Освещение',
         title: 'Керосиновый фонарь «летучая мышь»',
         desc: 'Главный источник света в долгие осенние и зимние вечера. При слабом пламени фонаря в землянке переписывали сводки Совинформбюро, чинили снаряжение и вели рукописные партизанские журналы.',
         fact: 'Светомаскировка соблюдалась неукоснительно: вход завешивали плотной плащ-палаткой, чтобы ни один луч не выдал лагерь.'
       },
       {
         id: 'table',
-        index: 'Элемент 03 / 04',
+        index: 'Штаб',
         title: 'Штабной стол, компас и полевая карта',
         desc: 'За простым дощатым столом командиры и разведчики намечали маршруты диверсионных групп, места подрыва железнодорожных путей и точки связи с подпольщиками близлежащих деревень.',
         fact: 'Всего за годы войны белорусские партизаны вывели из строя 11 128 вражеских эшелонов и 34 бронепоезда.'
       },
       {
         id: 'bunks',
-        index: 'Элемент 04 / 04',
+        index: 'Быт',
         title: 'Походные нары и солдатские шинели',
         desc: 'Вдоль стен землянки сооружали двухъярусные деревянные нары, устланные еловым лапником и шинелями. Здесь бойцы восстанавливали силы между ночными переходами и боевыми заданиями.',
         fact: 'Около макета землянки в гимназии № 14 проходят самые запоминающиеся интерактивные уроки Памяти для учеников.'
@@ -653,7 +706,7 @@
         body: 'З першых дзён акупацыі тэрыторыя Беларусі і Дзяржынскага раёна стала арэнай мужнага супраціўлення. Насельніцтва хавала параненых байцоў Чырвонай Арміі, збірала зброю і фарміравала падпольныя групы.',
         tags: ['Абарона Беларусі', 'Падпольныя групы', 'Дзяржынскі раён'],
         quote: '«Народнае супраціўленне на беларускай зямлі пачалося з першых тыдняў акупацыі і ахапіла кожны раён.»',
-        source: 'Экспазіцыйны раздзел № 1 · Музей Партызанскай славы'
+        source: 'Экспазіцыя «Пачатак Вялікай Айчыннай вайны» · Музей Партызанскай славы'
       },
       {
         id: '1942-04',
@@ -755,7 +808,7 @@
         body: 'С первых дней оккупации территория Беларуси и Дзержинского района стала ареной мужественного сопротивления. Население укрывало раненых бойцов Красной Армии, собирало оружие и формировало подпольные ячейки.',
         tags: ['Оборона Беларуси', 'Подпольные группы', 'Дзержинский район'],
         quote: '«Народное сопротивление на белорусской земле началось с первых недель оккупации и охватило каждый район.»',
-        source: 'Экспозиционный раздел № 1 · Музей Партизанской славы'
+        source: 'Экспозиция «Начало Великой Отечественной войны» · Музей Партизанской славы'
       },
       {
         id: '1942-04',
@@ -854,7 +907,7 @@
     be: [
       {
         id: 'col-2',
-        code: 'ФОНД-01 / ДАКУМЕНТЫ',
+        code: 'ФОНД-01', label: 'ДАКУМЕНТЫ',
         category: 'docs',
         catLabel: 'Дакументы',
         title: 'Архіў дакументаў і фотахронікі',
@@ -864,7 +917,7 @@
       },
       {
         id: 'col-3',
-        code: 'ФОНД-02 / МЕМАРЫЯЛ',
+        code: 'ФОНД-02', label: 'МЕМАРЫЯЛ',
         category: 'memory',
         catLabel: 'Памяць',
         title: 'Сцяна памяці герояў брыгады імя Сталіна',
@@ -874,7 +927,7 @@
       },
       {
         id: 'col-4',
-        code: 'ФОНД-03 / ЭКСПАЗІЦЫЯ',
+        code: 'ФОНД-03', label: 'ЭКСПАЗІЦЫЯ',
         category: 'relics',
         catLabel: 'Рэчавыя',
         title: 'Вітрыны рэліквій',
@@ -886,7 +939,7 @@
     ru: [
       {
         id: 'col-2',
-        code: 'ФОНД-01 / ДОКУМЕНТЫ',
+        code: 'ФОНД-01', label: 'ДОКУМЕНТЫ',
         category: 'docs',
         catLabel: 'Документы',
         title: 'Архив документов и фотохроники',
@@ -896,7 +949,7 @@
       },
       {
         id: 'col-3',
-        code: 'ФОНД-02 / МЕМОРИАЛ',
+        code: 'ФОНД-02', label: 'МЕМОРИАЛ',
         category: 'memory',
         catLabel: 'Память',
         title: 'Стена памяти героев бригады им. Сталина',
@@ -906,7 +959,7 @@
       },
       {
         id: 'col-4',
-        code: 'ФОНД-03 / ЭКСПОЗИЦИЯ',
+        code: 'ФОНД-03', label: 'ЭКСПОЗИЦИЯ',
         category: 'relics',
         catLabel: 'Вещевые',
         title: 'Витрины реликвий',
@@ -2876,7 +2929,7 @@
         <span class="pointer-events-none relative h-64 xl:h-72 w-full overflow-hidden">
           <img loading="lazy" decoding="async" src="${h.image}" alt="" class="w-full h-full object-cover" />
           <span class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/35 to-transparent"></span>
-          <span class="absolute top-4 left-4 right-4 w-fit max-w-[calc(100%-2rem)] px-3 py-1 rounded-full bg-obsidian/80 backdrop-blur border border-bronze/40 font-mono text-[10px] uppercase tracking-wider leading-snug text-bronzeLight">${h.code} · ${h.years}</span>
+          <span class="absolute top-4 left-4 right-4 w-fit max-w-[calc(100%-2rem)] px-3 py-1 rounded-full bg-obsidian/80 backdrop-blur border border-bronze/40 font-mono text-[10px] uppercase tracking-wider leading-snug text-bronzeLight">${markedLabel(hallSymbols[i].hall, h.years)}</span>
         </span>
         <span class="pointer-events-none p-6 flex-1 flex flex-col justify-between w-full">
           <span class="block">
@@ -2898,15 +2951,15 @@
   const DUGOUT_FOCUS_ORIGINS = ['50% 21%', '63% 54%', '60% 66%', '28% 49%'];
   const DUGOUT_EMPTY_CARD = {
     be: {
-      index: '0 / 4 · АГЛЯД МАКЕТА',
+      index: 'АГЛЯД МАКЕТА',
       title: 'Абярыце метку на макеце зямлянкі',
-      desc: 'Націсніце на любую з 4 бронзавых метак на фотаздымку макета (1–4), каб павялічыць фрагмент і даведацца пра канструкцыю і побыт партызанскай зямлянкі.',
+      desc: 'Націсніце на любую з 4 бронзавых метак на фотаздымку макета, каб павялічыць фрагмент і даведацца пра канструкцыю і побыт партызанскай зямлянкі.',
       fact: 'Каля макета партызанскай зямлянкі ў цэнтры музейнай залы гімназіі № 14 праходзяць інтэрактыўныя ўрокі Памяці.'
     },
     ru: {
-      index: '0 / 4 · ОБЗОР МАКЕТА',
+      index: 'ОБЗОР МАКЕТА',
       title: 'Выберите метку на макете землянки',
-      desc: 'Нажмите на любую из 4 бронзовых меток на фотографии макета (1–4), чтобы приблизить фрагмент и узнать об устройстве и быте партизанской землянки.',
+      desc: 'Нажмите на любую из 4 бронзовых меток на фотографии макета, чтобы приблизить фрагмент и узнать об устройстве и быте партизанской землянки.',
       fact: 'У макета партизанской землянки в центре музейного зала гимназии № 14 проходят интерактивные уроки Памяти.'
     }
   };
@@ -2920,7 +2973,8 @@
     const list = DUGOUT_HOTSPOTS[currentLang];
     const hasSelection = activeHotspotIdx !== null && activeHotspotIdx >= 0 && activeHotspotIdx < list.length;
     const hs = hasSelection ? list[activeHotspotIdx] : DUGOUT_EMPTY_CARD[currentLang];
-    document.getElementById('hotspot-index').textContent = hs.index;
+    document.getElementById('hotspot-index').innerHTML =
+      markedLabel(hasSelection ? dugoutSymbols[hs.id] : 'TentTree', hs.index);
     document.getElementById('hotspot-title').textContent = hs.title;
     document.getElementById('hotspot-desc').textContent = hs.desc;
     document.getElementById('hotspot-fact').textContent = hs.fact;
@@ -2941,7 +2995,8 @@
       btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
       if (item) {
         btn.setAttribute('data-tooltip', item.title);
-        btn.setAttribute('aria-label', `${idx + 1}. ${item.title}`);
+        btn.setAttribute('aria-label', item.title);
+        if (!btn.firstElementChild) btn.innerHTML = symbol(dugoutSymbols[item.id]);
       }
     });
 
@@ -2952,7 +3007,7 @@
       ).join('');
     }
     Array.from(dotsEl.children).forEach((dot, i) => {
-      dot.setAttribute('aria-label', `${i + 1}. ${list[i].title}`);
+      dot.setAttribute('aria-label', list[i].title);
       dot.setAttribute('aria-pressed', String(i === activeHotspotIdx));
     });
     if (hasSelection && dotsEl.contains(document.activeElement)) {
@@ -3249,8 +3304,8 @@
     const pointSelect = document.getElementById('bmap-point-select');
     if (renderedMapLang !== currentLang) {
       pointSelect.replaceChildren(new Option(currentLang === 'be' ? 'Агляд карты' : 'Обзор карты', ''));
-      data.points.forEach((pt, i) => {
-        pointSelect.add(new Option(`${pt.isHQ ? '★' : i + 1} · ${pt.shortLabel}`, pt.id));
+      data.points.forEach(pt => {
+        pointSelect.add(new Option(`${pt.isHQ ? '★' : '●'} ${pt.shortLabel}`, pt.id));
       });
       svg.setAttribute('title', currentLang === 'be'
         ? 'Маштаб — кнопкі + і −, двайное націсканне ці жэст двума пальцамі'
@@ -3277,7 +3332,7 @@
       legendEl.innerHTML = data.legend.map((item) => {
         if (item.color) {
           const isHq = item.color === '#9E2A2B';
-          const mark = isHq ? '★' : '1';
+          const mark = isHq ? '★' : '●';
           return `<span class="inline-flex items-center gap-1.5 whitespace-nowrap"><span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full border border-parchment/80 text-parchment text-[8px] font-bold leading-none shrink-0" style="background:${isHq ? '#B52B2D' : '#3A2E20'}">${mark}</span><span>${escapeHtml(item.label)}</span></span>`;
         }
         if (item.symbol === 'battle') {
@@ -3352,9 +3407,8 @@
     const contourNote = currentLang === 'be' ? 'Рэльеф паказаны ўмоўна' : 'Рельеф показан условно';
 
     // Transparent label plates by default; activated crimson plate on selection
-    const nodesSvg = data.points.map((pt, i) => {
+    const nodesSvg = data.points.map(pt => {
       const isAct = !!(activePt && pt.id === activePt.id);
-      const num = i + 1;
       const badgeR = pt.isHQ ? 8.2 : 6.8;
       const fill = isAct ? '#B82323' : (pt.isHQ ? '#9E2A2B' : '#2C2318');
       const strokeCol = isAct ? '#F5D79B' : '#FFF8EB';
@@ -3373,7 +3427,7 @@
 
       const innerMark = pt.isHQ
         ? `<polygon points="${pt.x},${pt.y - 4.3} ${pt.x + 1.25},${pt.y - 1.25} ${pt.x + 4.3},${pt.y - 1.25} ${pt.x + 1.8},${pt.y + 0.75} ${pt.x + 2.7},${pt.y + 3.8} ${pt.x},${pt.y + 1.9} ${pt.x - 2.7},${pt.y + 3.8} ${pt.x - 1.8},${pt.y + 0.75} ${pt.x - 4.3},${pt.y - 1.25} ${pt.x - 1.25},${pt.y - 1.25}" fill="#FFF8EB" pointer-events="none" />`
-        : `<text x="${pt.x}" y="${pt.y + 3}" text-anchor="middle" fill="#FFF8EB" font-size="8.6" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" pointer-events="none">${num}</text>`;
+        : `<circle cx="${pt.x}" cy="${pt.y}" r="2.45" fill="#FFF8EB" pointer-events="none" />`;
 
       return `
         <g class="brigade-map-node ${isAct ? 'active' : ''}" data-map-id="${escapeHtml(pt.id)}" aria-controls="bmap-detail-card" role="button" tabindex="0" aria-pressed="${isAct ? 'true' : 'false'}" aria-label="${escapeHtml(pt.title)}">
@@ -4120,7 +4174,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         </div>
         <div class="p-6 flex-1 flex flex-col justify-between">
           <div>
-            <div class="font-mono text-[10px] tracking-[0.18em] text-ash mb-1.5">${c.code}</div>
+            <div class="font-mono text-[10px] tracking-[0.18em] text-ash mb-1.5" data-fund="${c.code}">${markedLabel(collectionSymbols[c.category], c.label)}</div>
             <h2 class="font-serif text-2xl text-parchment font-medium leading-snug mb-2">${c.title}</h2>
             <p class="text-xs text-ash leading-relaxed">${c.short}</p>
           </div>
@@ -4170,12 +4224,12 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       <span class="text-bronze">/</span>
       <button type="button" data-crumb-page="exposition" class="hover:text-bronzeLight transition-colors">${escapeHtml(dict.secBreadcrumbExpo)}</button>
       <span class="text-bronze">/</span>
-      <span class="text-parchment">${escapeHtml(hall.code)}</span>
+      <span class="text-parchment" title="${escapeHtml(hall.shortTitle)}">${markedLabel(hallSymbols[activeSectionPageIdx].hall, hall.years)}</span>
     `;
 
     document.getElementById('sec-1941-img').src = hall.image;
     document.getElementById('sec-1941-img').alt = hall.title;
-    document.getElementById('sec-1941-badge').textContent = `${hall.code} · ${hall.years}`;
+    document.getElementById('sec-1941-badge').innerHTML = markedLabel(hallSymbols[activeSectionPageIdx].hall, hall.years);
     document.getElementById('sec-1941-title').textContent = hall.title;
     document.getElementById('sec-1941-lead').textContent = page.lead;
     document.getElementById('sec-1941-meta').textContent = hall.meta;
@@ -4198,8 +4252,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('sec-keyfacts-label').textContent = dict.secKeyFactsLabel;
     document.getElementById('sec-keyfacts').innerHTML = page.facts.map((f, idx) => `
       <li class="flex items-start gap-3">
-        <span class="font-mono text-xs text-bronze font-semibold mt-0.5">0${idx + 1}</span>
-        <span>${escapeHtml(f)}</span>
+        <span class="fact-symbol">${symbol(hallSymbols[activeSectionPageIdx].facts[idx])}</span>
+        <span>${factText(f)}</span>
       </li>
     `).join('');
 
@@ -4229,7 +4283,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         </div>
         <div class="p-5 flex-1 flex flex-col justify-between">
           <div>
-            <div class="font-mono text-[10px] tracking-[0.16em] text-ash mb-1">${c.code}</div>
+            <div class="font-mono text-[10px] tracking-[0.16em] text-ash mb-1" data-fund="${c.code}">${markedLabel(collectionSymbols[c.category], c.label)}</div>
             <h3 class="font-serif text-xl text-parchment font-medium mb-1.5">${c.title}</h3>
             <p class="text-xs text-ash leading-relaxed">${c.short}</p>
           </div>
@@ -4243,12 +4297,12 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     }).join('');
 
     document.getElementById('sec-quick-nav').innerHTML = HALLS[currentLang].map((h, i) => `
-      <button type="button" data-quick-sec="${i}" aria-label="${escapeHtml(h.code + ' · ' + h.shortTitle)}" title="${h.shortTitle}" aria-current="${i === activeSectionPageIdx ? 'page' : 'false'}"
+      <button type="button" data-quick-sec="${i}" aria-label="${escapeHtml(h.shortTitle)}" title="${escapeHtml(h.shortTitle)}" aria-current="${i === activeSectionPageIdx ? 'page' : 'false'}"
         class="w-7 h-7 rounded-full font-mono text-[11px] transition-all ${
           i === activeSectionPageIdx
             ? 'bg-bronze text-obsidian font-semibold'
             : 'border border-white/15 text-ash hover:border-bronze hover:text-parchment'
-        }">0${i + 1}</button>
+        }">${symbol(hallSymbols[i].hall)}</button>
     `).join('');
 
     document.getElementById('sec-prev-kicker').textContent = dict.secPrevKicker;
@@ -4714,12 +4768,20 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   let lastVitrineGridKey = '';
   let vitrineReturnTarget = { type: 'page', page: 'collections' };
 
-  function getVitrineBackLabel(dict) {
-    if (vitrineReturnTarget && vitrineReturnTarget.type === 'section') {
-      const secNum = `0${vitrineReturnTarget.idx + 1}`;
-      return currentLang === 'be' ? `Да раздзела ${secNum}` : `К разделу ${secNum}`;
+
+  function setCollectionBackLabel(page, target, fallback) {
+    const label = document.getElementById(page + '-back-label');
+    const button = document.getElementById(page + '-back-btn');
+    if (target?.type === 'section') {
+      const text = currentLang === 'be' ? 'Да раздзела' : 'К разделу';
+      label.innerHTML = markedLabel(hallSymbols[target.idx].hall, text);
+      button.title = text + ' «' + HALLS[currentLang][target.idx].shortTitle + '»';
+      button.setAttribute('aria-label', button.title);
+    } else {
+      label.textContent = fallback;
+      button.removeAttribute('title');
+      button.removeAttribute('aria-label');
     }
-    return dict.vitrineBack;
   }
 
   function renderShelfFilters(page, attr, filters, selected, list, labels, count) {
@@ -4755,7 +4817,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
     document.title = `${current.title} — ${dict.brandTitle}`;
     renderCopyControl('vitrine', current.id);
-    document.getElementById('vitrine-back-label').textContent = getVitrineBackLabel(dict);
+    setCollectionBackLabel('vitrine', vitrineReturnTarget, dict.vitrineBack);
     document.getElementById('vitrine-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
       <span class="text-bronze">/</span>
@@ -4763,7 +4825,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       <span class="text-bronze">/</span>
       <span class="text-parchment">${dict.vitrineHeading}</span>
     `;
-    document.getElementById('vitrine-eyebrow').textContent = dict.vitrineEyebrow;
+    document.getElementById('vitrine-eyebrow').innerHTML = markedLabel('GalleryHorizontalEnd', dict.vitrineEyebrow);
     document.getElementById('vitrine-heading').textContent = dict.vitrineHeading;
     document.getElementById('vitrine-counter').textContent = `${curIdx + 1} / ${items.length}`;
 
@@ -4979,13 +5041,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     return archiveFilter === 'all' ? all : all.filter(item => item.category === archiveFilter);
   }
 
-  function getArchiveBackLabel(dict) {
-    if (archiveReturnTarget && archiveReturnTarget.type === 'section') {
-      const secNum = `0${archiveReturnTarget.idx + 1}`;
-      return currentLang === 'be' ? `Да раздзела ${secNum}` : `К разделу ${secNum}`;
-    }
-    return dict.archiveBack;
-  }
 
   function renderArchivePage() {
     if (!archiveOpen) return;
@@ -5001,7 +5056,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
     document.title = `${current.title} — ${dict.brandTitle}`;
     renderCopyControl('archive', current.id, activeArchiveSide);
-    document.getElementById('archive-back-label').textContent = getArchiveBackLabel(dict);
+    setCollectionBackLabel('archive', archiveReturnTarget, dict.archiveBack);
     document.getElementById('archive-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
       <span class="text-bronze">/</span>
@@ -5009,7 +5064,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       <span class="text-bronze">/</span>
       <span class="text-parchment">${dict.archiveHeading}</span>
     `;
-    document.getElementById('archive-eyebrow').textContent = dict.archiveEyebrow;
+    document.getElementById('archive-eyebrow').innerHTML = markedLabel('Archive', dict.archiveEyebrow);
     document.getElementById('archive-heading').textContent = dict.archiveHeading;
     document.getElementById('archive-counter').textContent = `${curIdx + 1} / ${items.length}`;
 
@@ -5208,13 +5263,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     populateArchiveLightbox();
     openModal('lightbox-modal');
     showLightboxControls();
-  }
-  function getMemorialBackLabel(dict) {
-    if (memorialReturnTarget && memorialReturnTarget.type === 'section') {
-      const secNum = `0${memorialReturnTarget.idx + 1}`;
-      return currentLang === 'be' ? `Да раздзела ${secNum}` : `К разделу ${secNum}`;
-    }
-    return dict.memorialBack;
   }
 
   let activeHeroModalId = null;
@@ -5446,35 +5494,35 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       tier3Title: '5 баявых атрадаў брыгады на момант злучэння з Чырвонай Арміяй (05.07.1944 · 1 160 партызан)',
       detachments: [
         {
-          code: 'АТРАД 01',
+          code: 'АТРАД',
           name: 'Атрад «Бальшавік»',
           period: '11.1942 — 07.1944',
           note: 'Сфарміраваны ў лістападзе 1942 г. з 1-й роты 125-га атрада; дзейнічаў у паласе Налібокі — Дзераўная — Рубяжэвічы — Целяшэвічы (364 партызаны на 05.07.1944).',
           heroIds: ['hero-irkhin', 'hero-makeev', 'hero-kolomeitsev', 'hero-khmelevsky']
         },
         {
-          code: 'АТРАД 02',
+          code: 'АТРАД',
           name: 'Атрад імя І. В. Сталіна',
           period: '1943 — 07.1944',
           note: 'Сфарміраваны ў канцы 1943 — пачатку 1944 г. у складзе брыгады; дзейнічаў у паласе Целяшэвічы — Баравое — Негарэлае (камандзіры У. М. Шэпелеў і С. М. Баброў, камісар П. К. Турчаненка).',
           heroIds: ['hero-shepelev', 'hero-bobrov', 'hero-bystrimovich']
         },
         {
-          code: 'АТРАД 03',
+          code: 'АТРАД',
           name: 'Атрад імя А. В. Суворава',
           period: '11.1942 — 07.1944',
           note: 'Створаны 19 лістапада 1942 г. на базе 125-га атрада; дзейнічаў у паласе Івянец — Ракаў — Волма (удзельнічаў у аперацыі ў Налібоках 08.05.1943).',
           heroIds: ['hero-burtsev', 'hero-surkov', 'hero-ryzhkovan']
         },
         {
-          code: 'АТРАД 04',
+          code: 'АТРАД',
           name: 'Атрад імя С. А. Рыжака',
           period: '1943 — 07.1944',
           note: 'Названы ў гонар С. А. Рыжака; дзейнічаў на ўсходнім крыле брыгады ў паласе Дзяржынск — Путчына — Фаніпаль — Станькава (камісар С. М. Хазан, начштаба П. І. Татаркін).',
           heroIds: ['hero-yukhovich', 'hero-semenenko']
         },
         {
-          code: 'АТРАД 05',
+          code: 'АТРАД',
           name: 'Атрад імя С. М. Кірава',
           period: '1943 — 07.1944',
           note: 'Дзейнічаў на паўночна-заходнім флангу брыгады ў паласе Валожын — Пяршаі — Белакорац (паўночная ўскраіна Налібоцкай пушчы і шаша Мінск — Гродна).',
@@ -5511,35 +5559,35 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       tier3Title: '5 боевых отрядов бригады на момент соединения с Красной Армией (05.07.1944 · 1 160 партизан)',
       detachments: [
         {
-          code: 'ОТРЯД 01',
+          code: 'ОТРЯД',
           name: 'Отряд «Большевик»',
           period: '11.1942 — 07.1944',
           note: 'Сформирован в ноябре 1942 г. из 1-й роты 125-го отряда; действовал в полосе Налибоки — Деревная — Рубежевичи — Телешевичи (364 партизана на 05.07.1944).',
           heroIds: ['hero-irkhin', 'hero-makeev', 'hero-kolomeitsev', 'hero-khmelevsky']
         },
         {
-          code: 'ОТРЯД 02',
+          code: 'ОТРЯД',
           name: 'Отряд им. И. В. Сталина',
           period: '1943 — 07.1944',
           note: 'Сформирован в конце 1943 — начале 1944 г. в составе бригады; действовал в полосе Телешевичи — Боровое — Негорелое (командиры В. М. Шепелев и С. М. Бобров, комиссар П. К. Турчаненко).',
           heroIds: ['hero-shepelev', 'hero-bobrov', 'hero-bystrimovich']
         },
         {
-          code: 'ОТРЯД 03',
+          code: 'ОТРЯД',
           name: 'Отряд им. А. В. Суворова',
           period: '11.1942 — 07.1944',
           note: 'Создан 19 ноября 1942 г. на базе 125-го отряда; действовал в полосе Ивенец — Раков — Волма (участвовал в операции в Налибоках 08.05.1943).',
           heroIds: ['hero-burtsev', 'hero-surkov', 'hero-ryzhkovan']
         },
         {
-          code: 'ОТРЯД 04',
+          code: 'ОТРЯД',
           name: 'Отряд им. С. А. Рыжака',
           period: '1943 — 07.1944',
           note: 'Назван в честь С. А. Рыжака; действовал на восточном крыле бригады в полосе Дзержинск — Путчино — Фаниполь — Станьково (комиссар С. М. Хазан, начштаба П. И. Татаркин).',
           heroIds: ['hero-yukhovich', 'hero-semenenko']
         },
         {
-          code: 'ОТРЯД 05',
+          code: 'ОТРЯД',
           name: 'Отряд им. С. М. Кирова',
           period: '1943 — 07.1944',
           note: 'Действовал на северо-западном фланге бригады в полосе Воложин — Першаи — Белокорец (северная окраина Налибокской пущи и шоссе Минск — Гродно).',
@@ -5646,7 +5694,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
                 <section class="tree-drop-item ${spanLast ? 'lg:col-span-2' : ''} rounded-2xl border border-white/[0.09] bg-[#0F1613] p-4 sm:p-5 lg:p-6 flex flex-col gap-4">
                   <div class="border-b border-white/[0.08] pb-3.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                      <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-bronze">${escapeHtml(det.code)}</span>
+                      <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-bronze">${markedLabel('Flag', det.code)}</span>
                       <div class="flex items-center gap-2">
                         <span class="px-2 py-0.5 rounded-full bg-bronze/15 border border-bronze/30 font-mono text-[10px] text-bronzeLight">${detHeroes.length} ${escapeHtml(ui.detCountUnit)}</span>
                         <span class="font-mono text-[10px] text-ash">${escapeHtml(det.period)}</span>
@@ -5699,7 +5747,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const ui = getMemorialUiText();
 
     document.title = `${dict.memorialHeading} — ${dict.brandTitle}`;
-    document.getElementById('memorial-back-label').textContent = getMemorialBackLabel(dict);
+    setCollectionBackLabel('memorial', memorialReturnTarget, dict.memorialBack);
     document.getElementById('memorial-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
       <span class="text-bronze">/</span>
@@ -5708,7 +5756,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       <span class="text-parchment">${dict.memorialHeading}</span>
     `;
     document.getElementById('memorial-source-pill').textContent = dict.memorialSourcePill;
-    document.getElementById('memorial-eyebrow').textContent = dict.memorialEyebrow;
+    document.getElementById('memorial-eyebrow').innerHTML = markedLabel('BookUser', dict.memorialEyebrow);
     document.getElementById('memorial-heading').textContent = dict.memorialHeading;
     document.getElementById('memorial-intro').textContent = dict.memorialIntro;
     document.getElementById('memorial-archive-note').textContent = dict.memorialArchiveNote;
@@ -5774,7 +5822,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
-      if (typeof dict[key] === 'string') el.textContent = dict[key];
+      if (typeof dict[key] !== 'string') return;
+      if (labelSymbols[key]) el.innerHTML = markedLabel(labelSymbols[key], dict[key]);
+      else el.textContent = dict[key];
     });
     document.querySelectorAll('[data-i18n-html]').forEach((el) => {
       const key = el.getAttribute('data-i18n-html');
@@ -6121,7 +6171,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       (a) => [a.code, a.title, [a.period, a.catLabel].join(' · ')],
       (a) => [a.desc, a.source, a.note]);
     addGroup('section', HALLS, dict.searchGroupExpo,
-      (h) => [h.code, h.title, h.years],
+      (h) => [h.years, h.title, h.meta],
       (h, lang, idx) => {
         const page = SECTION_PAGES[lang][idx];
         return [h.shortTitle, h.text, h.meta, page.lead, page.paragraphs, page.facts,
@@ -6190,7 +6240,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         <div class="min-w-0">
           <div class="flex items-center gap-2 mb-0.5">
             <span class="font-mono text-[9px] uppercase tracking-wider text-bronze">${escapeHtml(item.group)}</span>
-            <span class="font-mono text-[9px] text-ash/70">${escapeHtml(item.code)}</span>
+            <span class="font-mono text-[9px] text-ash/70">${item.type === 'section'
+              ? markedLabel(hallSymbols[item.idx].hall, item.code)
+              : item.type === 'dugout' ? markedLabel(dugoutSymbols[item.id], item.code) : escapeHtml(item.code)}</span>
           </div>
           <div class="font-serif text-base text-parchment group-hover:text-bronzeLight truncate">${escapeHtml(item.title)}</div>
           <div class="text-[11px] text-ash/80 truncate">${escapeHtml(item.sub)}</div>
@@ -6708,6 +6760,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   // 8. EVENT WIRING & INITIALIZATION
   // =========================================================================
   function init() {
+    document.querySelectorAll('[data-guide-symbol]').forEach(el => {
+      el.innerHTML = symbol(el.dataset.guideSymbol);
+    });
     initBookingForm();
     document.addEventListener('click', (event) => {
       const button = event.target.closest('[data-copy-hash]');
@@ -6912,7 +6967,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       const lbImgEl = document.getElementById('lightbox-img');
       lbImgEl.src = hall.image;
       lbImgEl.alt = hall.title;
-      document.getElementById('lightbox-code').textContent = `${hall.code} · ${hall.years}`;
+      document.getElementById('lightbox-code').innerHTML = markedLabel(hallSymbols[idx].hall, hall.years);
       document.getElementById('lightbox-cat').textContent = hall.meta;
       document.getElementById('lightbox-title').textContent = hall.title;
       document.getElementById('lightbox-desc').textContent = page.paragraphs.join(' ');
