@@ -13,7 +13,7 @@ from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
-from links import check_catalog, check_links
+from links import check_catalog, check_extra_links, check_links
 
 
 PREFIX = "/museum-gymn14/"
@@ -29,7 +29,11 @@ class LocalSite(SimpleHTTPRequestHandler):
         if not self.path.startswith(PREFIX):
             return self.send_error(404)
         self.path = "/" + self.path[len(PREFIX):]
-        super().do_GET()
+        try:
+            super().do_GET()
+        except (BrokenPipeError, ConnectionResetError):
+            # При перезагрузке браузер отменяет загрузку предыдущего изображения.
+            pass
 
 
 @contextmanager
@@ -43,6 +47,41 @@ def serve(root):
         finally:
             server.shutdown()
             thread.join()
+
+
+def check_motion(page, base):
+    """Смена системного режима без перезагрузки и без отмены ручной паузы."""
+    page.goto(base, wait_until="domcontentloaded")
+    curtain = page.locator("#museum-curtain")
+    calendar = page.locator("#calendar-card-content")
+    expect(curtain).to_be_visible()
+    page.emulate_media(reduced_motion="reduce")
+    expect(curtain).to_be_hidden()
+    expect(calendar).to_have_attribute("aria-live", "polite")
+    page.emulate_media(reduced_motion="no-preference")
+    expect(calendar).to_have_attribute("aria-live", "off")
+    expect(curtain).to_be_hidden()
+    expect(page.locator("#cal-auto-bar")).to_have_attribute("style", re.compile(r"width: [1-9]"))
+    page.locator("#date-pause").click()
+    page.emulate_media(reduced_motion="reduce")
+    expect(page.locator("#hero-canvas")).to_be_hidden()
+    page.emulate_media(reduced_motion="no-preference")
+    expect(page.locator("#hero-canvas")).to_be_visible()
+    expect(calendar).to_have_attribute("aria-live", "polite")
+
+    page.goto(base + "#/about")
+    numbers = page.locator("#about [data-count]")
+    numbers.first.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
+    page.wait_for_function(r"""() => [...document.querySelectorAll('#about [data-count]')].some(el => {
+        const n = Number(el.textContent.replace(/\s/g, ''));
+        return n > 0 && n < Number(el.dataset.count);
+    })""")
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_function(r"""() => [...document.querySelectorAll('#about [data-count]')].every(
+        el => Number(el.textContent.replace(/\s/g, '')) === Number(el.dataset.count))""")
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto("about:blank")
+    print("OK Смена режима движения во время заставки, показа дат и подсчёта", flush=True)
 
 
 def verify_opening(page, base):
@@ -238,8 +277,10 @@ def gallery(page):
 def reading_layout(page, base):
     """Проверяем реальный размер текста и границы элементов после загрузки шрифтов."""
     original = page.viewport_size
-    for width, height in [(320, 640), (568, 268), (1024, 768), (1366, 768)]:
+    for width, height, scale in [(320, 640, 100), (320, 640, 150), (568, 268, 100),
+                                 (1024, 768, 100), (1366, 768, 100)]:
         page.set_viewport_size({"width": width, "height": height})
+        page.evaluate("scale => document.documentElement.style.fontSize = scale + '%'", scale)
         for route, selector in [
             ("", "#hero-description"),
             ("section/1", "#sec-paragraphs p"),
@@ -267,7 +308,7 @@ def reading_layout(page, base):
                 }
                 return errors;
             }""", selector)
-            assert not problems, (page.url, width, height, problems)
+            assert not problems, (page.url, width, height, scale, problems)
             if route.startswith("memorial/"):
                 # У ссылки в конце биографии нижняя панель не должна перехватывать касание.
                 source = page.locator('#hero-modal-body a[target="_blank"]')
@@ -280,6 +321,7 @@ def reading_layout(page, base):
                 assert source.evaluate("""el => el.getBoundingClientRect().bottom <=
                     el.closest('.hero-fs-main').getBoundingClientRect().bottom + 1"""), (width, height)
                 source.click(trial=True)
+    page.evaluate("document.documentElement.style.removeProperty('font-size')")
     page.set_viewport_size(original)
     print("OK Текст и ссылки на узком экране, в альбомной ориентации, на планшете и компьютере", flush=True)
 
@@ -306,6 +348,7 @@ def exercise(browser, root, base, width, height, lang):
     find = page.locator
     try:
         print(f"Проверяется {lang}, {width}×{height}", flush=True)
+        check_motion(page, base)
         verify_opening(page, base)
         page.goto(base + "#/about")
         expect(find("body.app-ready")).to_be_visible()
@@ -330,6 +373,7 @@ def exercise(browser, root, base, width, height, lang):
             verify_images(page, root)
         search(page, lang)
         gallery(page)
+        check_extra_links(page, base, lang)
         check_catalog(page, base, lang)
         reading_layout(page, base)
         check_links(page, base, lang)

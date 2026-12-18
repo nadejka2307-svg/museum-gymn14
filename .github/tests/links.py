@@ -1,5 +1,40 @@
-"""Проверки четырёх видов ссылок и переходов между документами и биографиями."""
+"""Проверки прямых ссылок и переходов между документами и биографиями."""
 from playwright.sync_api import expect
+
+
+def check_extra_links(page, base, lang):
+    find = page.locator
+    copy = find("[data-copy-hash]:visible")
+    events = "1941 1942-04 1942-05 1942-06 1942-11 1943-05 1943-10 1944 1983 2005"
+    for view, attr, ids in [
+        ("chronicle", "data-tl-idx", events.split()),
+        ("dugout", "data-hotspot", "roof lantern table bunks".split()),
+        ("section", "data-quick-sec", "1 2 3 4".split()),
+    ]:
+        active = '[aria-current="page"]' if view == "section" else '[aria-pressed="true"]'
+
+        def verify(index):
+            path = f"#/{view}/{ids[index]}"
+            expect(page).to_have_url(base + path)
+            expect(find(f'[{attr}]{active}:visible')).to_have_attribute(attr, str(index))
+            expect(copy).to_have_count(1)
+            expect(copy).to_have_attribute("data-copy-hash", path)
+
+        for index, slug in enumerate(ids):
+            page.goto(f"{base}#/{view}/{slug}")
+            verify(index)
+        page.keyboard.press("ArrowLeft")
+        verify(len(ids) - 2)
+        page.reload()
+        verify(len(ids) - 2)
+        expect(find("html")).to_have_attribute("lang", lang)
+        if view == "dugout":
+            page.goto(base + "#/dugout")
+            expect(page).to_have_url(base + "#/dugout")
+            expect(find("#dugout")).to_be_visible()
+            expect(find('[data-hotspot][aria-pressed="true"]')).to_have_count(0)
+            expect(copy).to_have_count(0)
+    print(f"OK {lang} — ссылки на 10 событий, 4 элемента землянки и 4 зала", flush=True)
 
 
 def check_catalog(page, base, lang):
@@ -44,6 +79,42 @@ def check_catalog(page, base, lang):
     print(f"OK {lang} — проверено прямых ссылок на материалы и обороты сканов: {total}", flush=True)
 
 
+def check_related_filters(page, base, lang):
+    """Пройти отбор и вернуться к ссылке в документе и в биографии с клавиатуры."""
+    find = page.locator
+    page.goto(base + "#/archive")
+    find('[data-arc-filter="linked"]').press("Enter")
+    expect(find("[data-arc-id]")).to_have_count(3)
+    find('[data-arc-id="arc-cert-bobrov"]').press("Enter")
+    person = find('#archive-people a[href="#/memorial/hero-bobrov"]')
+    document = find('#hero-modal-body a[href="#/archive/arc-cert-bobrov"]')
+    person.press("Enter")
+    document.press("Enter")
+    expect(find("#archive-main-img")).to_be_visible()
+    for link in (document, person):
+        page.go_back()
+        expect(link).to_be_focused()
+        expect(link).to_be_in_viewport()
+    expect(find('[data-arc-filter="linked"]')).to_have_attribute("aria-pressed", "true")
+    page.goto(base + "#/memorial")
+    toggle = find("#memorial-linked")
+    toggle.check()
+    people = find("[data-hero-id]")
+    expect(people).to_have_count(7)
+    query = find("#memorial-search-input")
+    query.fill("Бобров" if lang == "ru" else "Баброў")
+    expect(people).to_have_count(1)
+    query.fill("")
+    find('[data-hero-id="hero-bobrov"]').press("Enter")
+    page.reload()
+    expect(find("#hero-modal-counter")).to_contain_text("/ 7")
+    page.keyboard.press("Escape")
+    expect(find('[data-hero-id="hero-bobrov"]')).to_be_focused()
+    toggle.uncheck()
+    expect(people).to_have_count(23)
+    print("OK Фильтры архива и биографий, возврат к месту чтения", flush=True)
+
+
 def check_links(page, base, lang):
     find = page.locator
     # Никогда не затрагиваем системный буфер обмена.
@@ -63,6 +134,10 @@ def check_links(page, base, lang):
         page.wait_for_function("url => window.copiedUrl === url", arg=expected)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
+    check_related_filters(page, base, lang)
+    for path in ("chronicle/1983", "dugout/lantern", "section/2"):
+        direct(path)
+        copied(path)
     direct("vitrine/vit-radio")
     page.reload()
     expect(find("#vitrine-main-img")).to_have_attribute("data-cur-id", "vit-radio")

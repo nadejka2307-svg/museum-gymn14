@@ -1153,7 +1153,8 @@ main p, .hero-fs-bio { text-wrap: pretty; }
 #timeline-years button:focus-visible { outline: 2px solid #F5D79B; }
 .tree-node-card .font-mono { font-size: .69rem; letter-spacing: .05em; }
 @container (max-width: 14rem) {
-  .tree-node-card > span:first-child { flex-direction: column; gap: .5rem; }
+  .tree-node-card > span:first-child { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .tree-node-card > span:first-child .truncate { white-space: normal; }
   .tree-node-card .font-serif { font-size: 1rem; }
 }
 :is(#archive-shelf-grid, #vitrine-shelf-grid) .font-mono {
@@ -1377,7 +1378,8 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   align-items: center;
   gap: .55rem;
   justify-content: center;
-  min-height: 2.625rem;
+  max-width: 100%;
+  min-height: 2.75rem;
   padding: .45rem .875rem;
   border-radius: 2rem;
   border: 1px solid #C59B576E;
@@ -1432,6 +1434,30 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   .record-thumb { width: 2.25rem; height: 2.875rem; }
 }
 
+/* A larger default font can leave less than 20rem across a phone. */
+@media (max-width: 639px) {
+  #main-header, #hero, #visit, #chronicle { container: phone / inline-size; }
+  @container phone (width < 20rem) {
+    #header-brand > div:last-child {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+    }
+    #header-actions > button { min-width: 44px; min-height: 44px; }
+    #lang-switcher button { min-width: 38px; min-height: 38px; }
+    #hero h1 { font-size: min(1.95rem, 10vw); }
+    #hero-calendar-card > .flex { flex-wrap: wrap; }
+    #timeline-years { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); }
+    #visit .grid > .flex:has([data-i18n="phoneLabel"], [data-i18n="portalLabel"]) {
+      flex-direction: column;
+      gap: .5rem;
+    }
+    #visit a { max-width: 100%; overflow-wrap: anywhere; }
+  }
+}
+
 /* Keep the layout and any existing hover transform intact. */
 @media screen and (prefers-reduced-motion: no-preference) {
   @keyframes museumDetailIn {
@@ -1443,5 +1469,57 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   img.museum-reveal {
     --detail-lift: 0px;
     animation-duration: .64s;
+  }
+}
+
+/* Respect a live motion preference even when the pointer stays over a card. */
+@media (prefers-reduced-motion: reduce) {
+  #hero-canvas, #cal-auto-bar, .museum-card::after { visibility: hidden; }
+  .museum-card, .museum-card img, .stat-plaque-dark:hover { transform: none !important; }
+}
+
+/* Link actions and the archive ↔ memorial filters. */
+#section-copy, #dugout-copy, #chronicle-copy { min-width: 0; max-width: 100%; }
+.copy-control button > svg { flex-shrink: 0; }
+.copy-control button > span { overflow-wrap: anywhere; }
+.memorial-filter {
+  margin-top: .5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: 2.75rem;
+  color: #e9dfcc;
+  font-size: .9375rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.memorial-filter input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: #e3c387;
+}
+.memorial-filter input:checked + span { color: #f5d79b; }
+@media (max-width: 639px) {
+  #archive-filters { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  #archive-filters button:nth-child(n) { grid-column: auto; min-height: 2.75rem; }
+  #hotspot-fact { font-size: .9375rem; line-height: 1.6; }
+}
+@media (max-width: 430px) {
+  #archive-filters { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+
+/* Leave more room for full words when the visitor increases the base font. */
+@media (max-width: 639px) {
+  main :not(#hero) > .fullbleed-container { container: reading / inline-size; }
+  @container reading (width < 18rem) {
+    #visit .fullbleed-container > div, #visit .text-center,
+    #chronicle :has(> #timeline-bg-year), #collection-grid .museum-card > .flex-1,
+    :is(#archive-page-view, #vitrine-page-view) .rounded-2xl:has([id$="-item-title"]) {
+      padding-inline: 4vw;
+    }
+    main :is(h1,h2).text-4xl { font-size: clamp(1.4rem, .5rem + 6.9vw, 2.25rem); line-height: 1.15; }
+    #timeline-title, #archive-item-title, #vitrine-item-title,
+    #visit [data-i18n="onlineTitle"] { font-size: clamp(1.25rem, .4rem + 6.8vw, 1.875rem); line-height: 1.2; }
   }
 }

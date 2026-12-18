@@ -583,24 +583,28 @@
   const DUGOUT_HOTSPOTS = {
     be: [
       {
+        id: 'roof',
         index: 'Элемент 01 / 04',
         title: 'Бярвенны накат і лясная маскіроўка',
         desc: 'Зямлянкі будавалі ў глыбіні лясных масіваў і забалочаных урочышчаў. Дах перакрывалі некалькімі радамі шчыльных сасновых бярвёнаў, зверху ўкладвалі дзёран, ігліцу і мох, каб сховішча заставалася незаўважным для варожай авіяцыі.',
         fact: 'У Дзяржынскім і Івянецкім раёнах лясныя лагеры брыгады імя І. В. Сталіна забяспечвалі скрытае базіраванне соцень байцоў.'
       },
       {
+        id: 'lantern',
         index: 'Элемент 02 / 04',
         title: 'Газавы ліхтар «лятучая мыш»',
         desc: 'Галоўная крыніца святла ў доўгія восеньскія і зімовыя вечары. Пры слабым полымі ліхтара ў зямлянцы перапісвалі зводкі Саўінфармбюро, ладзілі рыштунак і вялі рукапісныя партызанскія часопісы.',
         fact: 'Святломаскіроўка выконвалася няўхільна: уваход завешвалі шчыльнай плашч-палаткай, каб ніводны прамень не выдаў лагер.'
       },
       {
+        id: 'table',
         index: 'Элемент 03 / 04',
         title: 'Штабны стол, компас і палявая карта',
         desc: 'За простым дашчаным сталом камандзіры і разведчыкі вызначалі маршруты дыверсійных груп, месцы падрыву чыгуначных шляхоў і пункты сувязі з падпольшчыкамі бліжэйшых вёсак.',
         fact: 'Усяго за гады вайны беларускія партызаны вывелі са строю 11 128 варожых эшалонаў і 34 бронецягнікі.'
       },
       {
+        id: 'bunks',
         index: 'Элемент 04 / 04',
         title: 'Паходныя нары і салдацкія шынялі',
         desc: 'Уздоўж сцен зямлянкі ладзілі двух’ярусныя драўляныя нары, высланыя яловым галлём і шынялямі. Тут байцы аднаўлялі сілы паміж начнымі пераходамі і баявымі заданнямі.',
@@ -609,24 +613,28 @@
     ],
     ru: [
       {
+        id: 'roof',
         index: 'Элемент 01 / 04',
         title: 'Бревенчатый накат и лесная маскировка',
         desc: 'Землянки строили в глубине лесных массивов и заболоченных урочищ. Крышу перекрывали несколькими рядами плотных сосновых брёвен, сверху укладывали дёрн, хвою и мох, чтобы укрытие оставалось незаметным для вражеской авиации.',
         fact: 'В Дзержинском и Ивенецком районах лесные лагеря бригады им. И. В. Сталина обеспечивали скрытное базирование сотен бойцов.'
       },
       {
+        id: 'lantern',
         index: 'Элемент 02 / 04',
         title: 'Керосиновый фонарь «летучая мышь»',
         desc: 'Главный источник света в долгие осенние и зимние вечера. При слабом пламени фонаря в землянке переписывали сводки Совинформбюро, чинили снаряжение и вели рукописные партизанские журналы.',
         fact: 'Светомаскировка соблюдалась неукоснительно: вход завешивали плотной плащ-палаткой, чтобы ни один луч не выдал лагерь.'
       },
       {
+        id: 'table',
         index: 'Элемент 03 / 04',
         title: 'Штабной стол, компас и полевая карта',
         desc: 'За простым дощатым столом командиры и разведчики намечали маршруты диверсионных групп, места подрыва железнодорожных путей и точки связи с подпольщиками близлежащих деревень.',
         fact: 'Всего за годы войны белорусские партизаны вывели из строя 11 128 вражеских эшелонов и 34 бронепоезда.'
       },
       {
+        id: 'bunks',
         index: 'Элемент 04 / 04',
         title: 'Походные нары и солдатские шинели',
         desc: 'Вдоль стен землянки сооружали двухъярусные деревянные нары, устланные еловым лапником и шинелями. Здесь бойцы восстанавливали силы между ночными переходами и боевыми заданиями.',
@@ -638,6 +646,7 @@
   const TIMELINE_EVENTS = {
     be: [
       {
+        id: '1941',
         year: '1941',
         date: 'Чэрвень 1941 года',
         title: 'Пачатак вайны і першыя асяродкі супраціўлення',
@@ -647,6 +656,7 @@
         source: 'Экспазіцыйны раздзел № 1 · Музей Партызанскай славы'
       },
       {
+        id: '1942-04',
         year: '04.1942',
         date: 'Студзень — красавік 1942 года',
         title: 'Стварэнне 125-га партызанскага атрада',
@@ -656,6 +666,7 @@
         source: 'Архіўныя звесткі · Цэнтральная экспазіцыя музея'
       },
       {
+        id: '1942-05',
         year: '05.1942',
         date: '2 мая 1942 года',
         title: 'Бакінаўскі бой і выхад у Налібоцкую пушчу',
@@ -665,6 +676,7 @@
         source: 'Архіўныя звесткі · Цэнтральная экспазіцыя музея'
       },
       {
+        id: '1942-06',
         year: '06.1942',
         date: '19 чэрвеня 1942 года',
         title: 'Комалаўскі бой і прыток мінскіх падпольшчыкаў',
@@ -674,6 +686,7 @@
         source: 'Фонды Музея Партызанскай славы гімназіі № 14'
       },
       {
+        id: '1942-11',
         year: '11.1942',
         date: '19 лістапада 1942 года',
         title: 'Разгортванне брыгады імя І. В. Сталіна',
@@ -683,6 +696,7 @@
         source: 'Архіўныя звесткі · Цэнтральная экспазіцыя музея'
       },
       {
+        id: '1943-05',
         year: '05.1943',
         date: 'Май — жнівень 1943 года',
         title: 'Падзеі ў Налібоках і летняя блакада пушчы',
@@ -692,6 +706,7 @@
         source: 'Фонды Музея Партызанскай славы гімназіі № 14'
       },
       {
+        id: '1943-10',
         year: '10.1943',
         date: 'Кастрычнік — снежань 1943 года',
         title: '«Рэйкавая вайна» і нараджэнне новых брыгад',
@@ -701,6 +716,7 @@
         source: 'Фонды Музея Партызанскай славы гімназіі № 14'
       },
       {
+        id: '1944',
         year: '1944',
         date: '3 — 7 ліпеня 1944 года',
         title: 'Аперацыя «Баграціён» і вызваленне Беларусі',
@@ -710,6 +726,7 @@
         source: 'Матэрыялы warmuseum.by і partizany.by'
       },
       {
+        id: '1983',
         year: '1983',
         date: '28 кастрычніка 1983 года',
         title: 'Адкрыццё Музея Партызанскай славы',
@@ -719,6 +736,7 @@
         source: 'Гісторыя музея · gymn14.minsk.edu.by'
       },
       {
+        id: '2005',
         year: '2005',
         date: '2005 год — сучаснасць',
         title: 'Другое нараджэнне і «Летапіс успамінаў ветэранаў»',
@@ -730,6 +748,7 @@
     ],
     ru: [
       {
+        id: '1941',
         year: '1941',
         date: 'Июнь 1941 года',
         title: 'Начало войны и первые очаги сопротивления',
@@ -739,6 +758,7 @@
         source: 'Экспозиционный раздел № 1 · Музей Партизанской славы'
       },
       {
+        id: '1942-04',
         year: '04.1942',
         date: 'Январь — апрель 1942 года',
         title: 'Создание 125-го партизанского отряда',
@@ -748,6 +768,7 @@
         source: 'Архивные данные · Центральная экспозиция музея'
       },
       {
+        id: '1942-05',
         year: '05.1942',
         date: '2 мая 1942 года',
         title: 'Бакиновский бой и переход в Налибокскую пущу',
@@ -757,6 +778,7 @@
         source: 'Архивные данные · Центральная экспозиция музея'
       },
       {
+        id: '1942-06',
         year: '06.1942',
         date: '19 июня 1942 года',
         title: 'Комоловский бой и приток минских подпольщиков',
@@ -766,6 +788,7 @@
         source: 'Фонды Музея Партизанской славы гимназии № 14'
       },
       {
+        id: '1942-11',
         year: '11.1942',
         date: '19 ноября 1942 года',
         title: 'Развёртывание бригады им. И. В. Сталина',
@@ -775,6 +798,7 @@
         source: 'Архивные данные · Центральная экспозиция музея'
       },
       {
+        id: '1943-05',
         year: '05.1943',
         date: 'Май — август 1943 года',
         title: 'События в Налибоках и летняя блокада пущи',
@@ -784,6 +808,7 @@
         source: 'Фонды Музея Партизанской славы гимназии № 14'
       },
       {
+        id: '1943-10',
         year: '10.1943',
         date: 'Октябрь — декабрь 1943 года',
         title: '«Рельсовая война» и рождение новых бригад',
@@ -793,6 +818,7 @@
         source: 'Фонды Музея Партизанской славы гимназии № 14'
       },
       {
+        id: '1944',
         year: '1944',
         date: '3 — 7 июля 1944 года',
         title: 'Операция «Багратион» и освобождение Беларуси',
@@ -802,6 +828,7 @@
         source: 'Материалы warmuseum.by и partizany.by'
       },
       {
+        id: '1983',
         year: '1983',
         date: '28 октября 1983 года',
         title: 'Открытие Музея Партизанской славы',
@@ -811,6 +838,7 @@
         source: 'История музея · gymn14.minsk.edu.by'
       },
       {
+        id: '2005',
         year: '2005',
         date: '2005 год — современность',
         title: 'Второе рождение и «Летапіс успамінаў ветэранаў»',
@@ -2788,7 +2816,13 @@
       .trim();
   }
 
-  let calendarStopped = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function onMotionChange(callback) {
+    if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', callback);
+    else reducedMotion.addListener?.(callback);
+  }
+
+  let calendarStopped = reducedMotion.matches;
   function syncCalendarPause() {
     const button = document.getElementById('date-pause');
     const be = currentLang === 'be';
@@ -2819,7 +2853,7 @@
       document.getElementById('cal-desc').textContent = item.desc;
     };
     if (calAnimTimer) { clearTimeout(calAnimTimer); calAnimTimer = null; }
-    if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (animate && !reducedMotion.matches) {
       container.style.opacity = '0';
       calAnimTimer = setTimeout(() => {
         apply();
@@ -2890,6 +2924,7 @@
     document.getElementById('hotspot-title').textContent = hs.title;
     document.getElementById('hotspot-desc').textContent = hs.desc;
     document.getElementById('hotspot-fact').textContent = hs.fact;
+    renderCopyControl('dugout', hasSelection ? hs.id : null);
 
     const dugoutImg = document.getElementById('dugout-photo');
     if (dugoutImg) {
@@ -4021,7 +4056,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     void bgYr.offsetWidth;
     bgYr.classList.add('page-enter');
     const tlBody = document.getElementById('timeline-card-body');
-    if (tlBody) {
+    if (tlBody && !reducedMotion.matches) {
       tlBody.style.opacity = '0.35';
       tlBody.style.transform = 'translateY(6px)';
       requestAnimationFrame(() => {
@@ -4029,6 +4064,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         tlBody.style.transform = 'translateY(0)';
       });
     }
+    renderCopyControl('chronicle', ev.id);
     document.getElementById('timeline-date').textContent = ev.date;
     document.getElementById('timeline-title').textContent = ev.title;
     document.getElementById('timeline-body').textContent = ev.body;
@@ -4143,6 +4179,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('sec-1941-title').textContent = hall.title;
     document.getElementById('sec-1941-lead').textContent = page.lead;
     document.getElementById('sec-1941-meta').textContent = hall.meta;
+    renderCopyControl('section', activeSectionPageIdx + 1);
     document.getElementById('sec-1941-zoom-label').textContent = activeSectionPageIdx === 0 ? dict.sec1941Zoom : dict.secStandZoom;
 
     document.getElementById('sec-stats-grid').innerHTML = page.stats.map((st) => `
@@ -4225,8 +4262,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
   function animateStatCounters() {
     const counters = document.querySelectorAll('#about [data-count]');
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const animate = !motion.matches && typeof IntersectionObserver === 'function';
+    const animate = !reducedMotion.matches && typeof IntersectionObserver === 'function';
     counters.forEach((el) => {
       const total = statFormat.format(Number(el.dataset.count));
       // Give screen readers the final value, even before the card comes into view.
@@ -4252,7 +4288,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         let start;
         function tick(now) {
           if (start === undefined) start = now;
-          const t = motion.matches ? 1 : Math.min(1, (now - start) / 1400);
+          const t = reducedMotion.matches ? 1 : Math.min(1, (now - start) / 1400);
           el.textContent = statFormat.format(Math.round(target * (1 - (1 - t) ** 3)));
           if (t < 1) frames.set(el, requestAnimationFrame(tick));
           else frames.delete(el);
@@ -4302,12 +4338,14 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     ru: {
       copy: 'Скопировать ссылку', copied: 'Скопировано',
       manual: 'Скопируйте адрес из поля', people: 'Люди в документе', documents: 'Документы в архиве',
+      withPeople: 'С биографиями', withDocuments: 'Только с архивными документами',
       holder: 'Владелец удостоверения', certificate: 'Подписал удостоверение',
       resolution: 'Подписал постановление', namesake: 'В его честь назван отряд'
     },
     be: {
       copy: 'Скапіяваць спасылку', copied: 'Скапіявана',
       manual: 'Скапіруйце спасылку з поля', people: 'Людзі ў дакуменце', documents: 'Дакументы ў архіве',
+      withPeople: 'З біяграфіямі', withDocuments: 'Толькі з архіўнымі дакументамі',
       holder: 'Уладальнік пасведчання', certificate: 'Падпісаў пасведчанне',
       resolution: 'Падпісаў пастанову', namesake: 'У яго гонар названы атрад'
     }
@@ -4323,6 +4361,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     ['arc-cert-bobrov', 'hero-gulevich', 'certificate'],
     ['arc-cert-bobrov', 'hero-karpov', 'certificate']
   ];
+
+  const linkedDocuments = new Set(documentPeople.map(([doc]) => doc));
+  const linkedHeroes = new Set(documentPeople.map(([, person]) => person));
 
   function relatedRecords(page, id) {
     const people = page === 'archive';
@@ -4357,6 +4398,14 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       </button>
       <span role="status" class="sr-only"></span>
     </div>`;
+  }
+
+  function renderCopyControl(page, id, side) {
+    const host = document.getElementById(page + '-copy');
+    const focused = host.contains(document.activeElement);
+    host.classList.toggle('hidden', !id);
+    host.innerHTML = id ? copyControl(page, id, side) : '';
+    if (focused && id) host.querySelector('button').focus({ preventScroll: true });
   }
 
   async function copyExhibitLink(button) {
@@ -4401,10 +4450,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   function currentRoute() {
     if (vitrineOpen) return { page: 'vitrine', returnTarget: vitrineReturnTarget, filter: vitrineFilter, id: activeVitrineId };
     if (archiveOpen) return { page: 'archive', returnTarget: archiveReturnTarget, filter: archiveFilter, id: activeArchiveId, side: activeArchiveSide };
-    if (memorialOpen) return { page: 'memorial', returnTarget: memorialReturnTarget, id: activeHeroModalId };
+    if (memorialOpen) return { page: 'memorial', returnTarget: memorialReturnTarget, id: activeHeroModalId, linked: memorialLinked };
     if (activeSectionPageIdx !== null) return { page: 'section', sectionIdx: activeSectionPageIdx };
-    if (activePage === 'chronicle') return { page: activePage, index: activeTimelineIdx };
-    if (activePage === 'dugout') return { page: activePage, index: activeHotspotIdx };
+    if (activePage === 'chronicle') return { page: activePage, id: TIMELINE_EVENTS[currentLang][activeTimelineIdx].id };
+    if (activePage === 'dugout') return { page: activePage, id: DUGOUT_HOTSPOTS[currentLang][activeHotspotIdx]?.id };
     if (activePage === 'collections') return { page: activePage, filter: activeFilter };
     return { page: activePage };
   }
@@ -4413,6 +4462,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (applyingRoute || !renderedHref || renderedHref !== location.href) return;
     const route = currentRoute();
     if (route.page !== page) return;
+    if (page === 'chronicle' && activeTimelineIdx === DEFAULT_TIMELINE_IDX &&
+        !location.hash.startsWith('#/chronicle/')) return;
     writeRoute(route, false, true);
   }
 
@@ -4422,6 +4473,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (includeItem && route.id) hash = exhibitHash(route.page, route.id, route.side);
     const unchanged = location.hash === hash || (!location.hash && hash === '#/');
     try {
+      if (unchanged && history.state?.readingLink) route.readingLink = history.state.readingLink;
       if (push && !unchanged) history.pushState(route, '', hash);
       else history.replaceState(route, '', unchanged ? location.href : hash);
     } catch (e) {
@@ -4457,7 +4509,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     pageSwapTimer = null;
     MODAL_IDS.forEach((id) => closeModal(id, true));
     const veil = document.getElementById('page-transition-veil');
-    const animate = push && veil && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animate = push && veil && !reducedMotion.matches;
     const swap = () => {
       pageSwapTimer = null;
       applyingRoute = true;
@@ -4467,7 +4519,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         doSwap();
         observeMuseumDetails();
         const route = currentRoute();
-        const keepItem = !push && location.hash.startsWith('#/' + route.page + '/');
+        const keepItem = !push && location.hash === exhibitHash(route.page, route.id, route.side);
         writeRoute(route, push, includeItem || keepItem);
       } finally {
         applyingRoute = false;
@@ -4480,7 +4532,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function openPage(pageId, pushState, selectedIndex) {
-    runSmoothPageTransition(() => _applyOpenPage(pageId, selectedIndex), pushState !== false);
+    runSmoothPageTransition(() => _applyOpenPage(pageId, selectedIndex), pushState !== false, Number.isInteger(selectedIndex));
   }
 
   function _applyOpenPage(pageId, selectedIndex) {
@@ -4523,8 +4575,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     });
 
     updatePageTitle();
-    if (target === 'chronicle' && Number.isInteger(selectedIndex) && TIMELINE_EVENTS[currentLang][selectedIndex]) {
-      activeTimelineIdx = selectedIndex;
+    if (target === 'chronicle' && (selectedIndex === null || TIMELINE_EVENTS[currentLang][selectedIndex])) {
+      activeTimelineIdx = selectedIndex ?? DEFAULT_TIMELINE_IDX;
       renderTimeline();
     }
     if (target === 'dugout' && (selectedIndex === null || (Number.isInteger(selectedIndex) && DUGOUT_HOTSPOTS[currentLang][selectedIndex]))) {
@@ -4535,6 +4587,13 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     syncHeroCanvas();
 
     scrollToTopSafe(firstShown || homeEl);
+    // On a phone the selected card can be below a full screen of controls.
+    if (Number.isInteger(selectedIndex) && (target === 'chronicle' || target === 'dugout')) {
+      const card = document.getElementById(target === 'chronicle' ? 'timeline-card-body' : 'hotspot-details');
+      if (card.getBoundingClientRect().top > window.innerHeight * .7) {
+        card.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    }
     if (target === 'about') stopStatCounters = animateStatCounters();
   }
 
@@ -4586,6 +4645,19 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       if (HALLS[currentLang][idx]) { openSectionPage(idx, false); return; }
     }
 
+    const feature = hash.match(/^#\/(chronicle|dugout)\/([a-z0-9-]+)$/);
+    if (feature) {
+      const [, view, id] = feature;
+      const records = view === 'chronicle' ? TIMELINE_EVENTS : DUGOUT_HOTSPOTS;
+      const index = records[currentLang].findIndex(item => item.id === id);
+      if (index < 0) {
+        openPage(view, false, null);
+        return;
+      }
+      openPage(view, false, index);
+      return;
+    }
+
     // Keep legacy #about etc. working alongside the canonical #/about routes.
     const detail = hash.match(/^#\/(archive|vitrine|memorial)\/([a-z0-9-]+)(\/back)?$/);
     const simple = hash.match(/^#\/?(about|exposition|dugout|chronicle|collections|visit|hero|vitrine|archive|memorial)$/);
@@ -4610,19 +4682,21 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       openVitrinePage(false, returnTarget);
     } else if (page === 'archive') {
       const items = ARCHIVE_DOCS[currentLang];
-      archiveFilter = selected && selected.category === state.filter ? state.filter : 'all';
+      archiveFilter = selected && (selected.category === state.filter ||
+        (state.filter === 'linked' && linkedDocuments.has(selected.id))) ? state.filter : 'all';
       activeArchiveId = selected?.id || items[0].id;
       const showBack = detail ? detail[3] === '/back' : state.side === 'back';
       activeArchiveSide = selected?.backImage && showBack ? 'back' : 'front';
       openArchivePage(false, returnTarget);
     } else if (page === 'memorial') {
+      memorialLinked = state.linked === true && (!selected || linkedHeroes.has(selected.id));
       openMemorialPage(false, returnTarget, selected?.id);
     } else {
       if (page === 'collections') {
         activeFilter = COLLECTIONS[currentLang].some((item) => item.category === state.filter) ? state.filter : 'all';
         renderCollections();
       }
-      openPage(page, false, state.index ?? (page === 'chronicle' ? DEFAULT_TIMELINE_IDX : null));
+      openPage(page, false, state.index ?? null);
     }
   }
 
@@ -4655,7 +4729,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       const keepFocus = container.contains(document.activeElement);
       container.innerHTML = filters.map((k) => {
         const active = selected === k;
-        const n = k === 'all' ? list.length : list.filter((item) => item.category === k).length;
+        const n = k === 'all' ? list.length : k === 'linked' ? linkedDocuments.size :
+          list.filter((item) => item.category === k).length;
         return `<button type="button" data-${attr}-filter="${k}" aria-pressed="${active}"
           aria-controls="${page}-shelf-grid" ${n ? '' : 'disabled'} class="px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider transition-all ${
             active ? 'bg-bronze text-obsidian font-semibold' : 'border border-white/15 text-ash hover:text-parchment hover:border-bronze/50'
@@ -4679,7 +4754,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const curIdx = items.indexOf(current);
 
     document.title = `${current.title} — ${dict.brandTitle}`;
-    document.getElementById('vitrine-copy').innerHTML = copyControl('vitrine', current.id);
+    renderCopyControl('vitrine', current.id);
     document.getElementById('vitrine-back-label').textContent = getVitrineBackLabel(dict);
     document.getElementById('vitrine-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
@@ -4900,7 +4975,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
   function getFilteredArchiveItems() {
     const all = ARCHIVE_DOCS[currentLang];
-    return archiveFilter === 'all' ? all : all.filter((item) => item.category === archiveFilter);
+    if (archiveFilter === 'linked') return all.filter(item => linkedDocuments.has(item.id));
+    return archiveFilter === 'all' ? all : all.filter(item => item.category === archiveFilter);
   }
 
   function getArchiveBackLabel(dict) {
@@ -4924,7 +5000,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (!current.backImage) activeArchiveSide = 'front';
 
     document.title = `${current.title} — ${dict.brandTitle}`;
-    document.getElementById('archive-copy').innerHTML = copyControl('archive', current.id, activeArchiveSide);
+    renderCopyControl('archive', current.id, activeArchiveSide);
     document.getElementById('archive-back-label').textContent = getArchiveBackLabel(dict);
     document.getElementById('archive-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
@@ -4937,8 +5013,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('archive-heading').textContent = dict.archiveHeading;
     document.getElementById('archive-counter').textContent = `${curIdx + 1} / ${items.length}`;
 
-    renderShelfFilters('archive', 'arc', ['all', 'posters', 'leaflets', 'docs', 'photos'],
-      archiveFilter, ARCHIVE_DOCS[currentLang], dict.archiveFilters, items.length);
+    renderShelfFilters('archive', 'arc', ['all', 'posters', 'leaflets', 'docs', 'photos', 'linked'],
+      archiveFilter, ARCHIVE_DOCS[currentLang],
+      { ...dict.archiveFilters, linked: recordLabels[currentLang].withPeople }, items.length);
 
     // Front/Back side toggle for double-sided posters
     const sideWrap = document.getElementById('archive-side-toggle');
@@ -5142,6 +5219,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
   let activeHeroModalId = null;
   let memorialQuery = '';
+  let memorialLinked = false;
 
   function getMemorialUiText() {
     return currentLang === 'be' ? {
@@ -5182,7 +5260,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function getFilteredMemorialHeroes() {
-    const heroes = getOrderedMemorialHeroes();
+    const all = getOrderedMemorialHeroes();
+    const heroes = memorialLinked ? all.filter(hero => linkedHeroes.has(hero.id)) : all;
     const terms = normalizeSearchText(memorialQuery).split(/[^a-zа-я0-9]+/).filter(Boolean);
     if (!terms.length) return heroes;
     const altLang = currentLang === 'be' ? 'ru' : 'be';
@@ -5502,7 +5581,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const total = MEMORIAL_HEROES[currentLang].length;
     const label = currentLang === 'be' ? 'Знойдзена картак' : 'Найдено карточек';
     document.getElementById('memorial-search-count').textContent =
-      memorialQuery.trim() ? `${label} · ${filtered.length} / ${total}` : '';
+      memorialQuery.trim() || memorialLinked ? `${label} · ${filtered.length} / ${total}` : '';
     const gridEl = document.getElementById('memorial-heroes-grid');
     if (!filtered.length) {
       gridEl.innerHTML = `
@@ -5522,7 +5601,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const spunBlocks = st.spunOff.map((sp) => ({
       sp,
       heroes: (sp.heroIds || []).map((id) => byId[id]).filter(Boolean)
-    })).filter((x) => !memorialQuery.trim() || x.heroes.length > 0);
+    })).filter((x) => (!memorialLinked && !memorialQuery.trim()) || x.heroes.length > 0);
 
     const sections = [];
 
@@ -5635,6 +5714,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('memorial-archive-note').textContent = dict.memorialArchiveNote;
     document.getElementById('memorial-partizany-btn').textContent = dict.memorialPartizanyBtn;
 
+    document.getElementById('memorial-linked').checked = memorialLinked;
+    document.getElementById('memorial-linked-label').textContent =
+      recordLabels[currentLang].withDocuments + ' (' + linkedHeroes.size + ')';
     const searchEl = document.getElementById('memorial-search-input');
     if (searchEl) {
       searchEl.placeholder = ui.searchPlaceholder;
@@ -5652,6 +5734,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function _applyOpenMemorialPage(pushState, heroId) {
+    if (pushState !== false) memorialLinked = false;
     // A linked biography and the list behind it must use the same set of people.
     if (pushState !== false || (heroId && memorialQuery &&
         !getFilteredMemorialHeroes().some((hero) => hero.id === heroId))) {
@@ -5855,10 +5938,19 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     el.classList.add('hidden');
     el.classList.remove('flex');
     if (id === 'hero-detail-modal') {
+      const person = activeHeroModalId;
       activeHeroModalId = null;
       if (!keepFocus) {
         document.title = `${I18N[currentLang].memorialHeading} — ${I18N[currentLang].brandTitle}`;
         saveSelection('memorial');
+        // Direct links have no opener. Return to the matching card on the wall.
+        if (!lastFocusedEl?.matches('[data-hero-id]')) {
+          const card = document.querySelector(`[data-hero-id="${person}"]`);
+          if (card) {
+            lastFocusedEl = card;
+            card.scrollIntoView({ block: 'center', behavior: 'instant' });
+          }
+        }
       }
       const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
       const exit = document.exitFullscreen || document.webkitExitFullscreen;
@@ -6130,7 +6222,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const canvas = document.getElementById('hero-canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = 0;
     let height = 0;
     let particles = [];
@@ -6140,7 +6231,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     let lastHeroH = 0;
     function resize() {
       const hero = document.getElementById('hero');
-      if (prefersReduced || !hero || hero.offsetWidth === 0) return;
+      if (reducedMotion.matches || !hero || hero.offsetWidth === 0) return;
       lastHeroW = hero.offsetWidth;
       lastHeroH = hero.offsetHeight;
       const scale = lastHeroW > 2560 ? 2560 / lastHeroW : 1;
@@ -6159,7 +6250,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     }
 
     function draw() {
-      if (document.hidden || activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen || prefersReduced) {
+      if (document.hidden || activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen || reducedMotion.matches) {
         animFrameId = null;
         return;
       }
@@ -6192,8 +6283,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     }
 
     syncHeroCanvas = () => {
-      if (prefersReduced || document.hidden || activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen) {
+      if (reducedMotion.matches || document.hidden || activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen) {
         if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+        if (reducedMotion.matches) ctx.clearRect(0, 0, width, height);
       } else {
         const hero = document.getElementById('hero');
         if (width === 0 || (hero && (hero.offsetWidth !== lastHeroW || hero.offsetHeight !== lastHeroH))) resize();
@@ -6202,7 +6294,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     };
 
     window.addEventListener('mousemove', (e) => {
-      if (activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen || document.hidden) return;
+      if (reducedMotion.matches || activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen || document.hidden) return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       mouse.x = (e.clientX - rect.left) * (width / rect.width);
@@ -6228,11 +6320,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   // The first screen already has its own transition. Reveal only details that
   // enter later, without hiding anything while the observer is waiting.
   let detailObserver;
-  const detailMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   function observeMuseumDetails() {
     detailObserver?.disconnect();
     detailObserver = null;
-    if (!detailMotion.matches || typeof IntersectionObserver !== 'function') return;
+    if (reducedMotion.matches || typeof IntersectionObserver !== 'function') return;
 
     const details = document.querySelectorAll(`
       #about-panorama, #projects h2, #projects [data-i18n="searchCardTitle"],
@@ -6249,7 +6340,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
           continue;
         }
         observer.unobserve(target);
-        if (!outside.has(target) || !detailMotion.matches || document.hidden ||
+        if (!outside.has(target) || reducedMotion.matches || document.hidden ||
             target.closest('[inert], :target, button:focus, [role="button"]:focus')) continue;
         target.classList.add('museum-reveal');
       }
@@ -6288,9 +6379,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const curtain = document.getElementById('museum-curtain');
     const curtainBrand = document.getElementById('curtain-brand');
     const headerBrand = document.getElementById('header-brand');
-    const reducedPref = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const showIntro = !reducedPref && ['', '#/', '#hero', '#/hero'].includes(location.hash);
+    const showIntro = !reducedMotion.matches && ['', '#/', '#hero', '#/hero'].includes(location.hash);
     if (!showIntro || !curtain || !curtainBrand || !headerBrand) {
       document.body.classList.add('intro-skipped');
       document.body.classList.remove('intro-active', 'intro-brand-hidden');
@@ -6307,6 +6397,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         document.body.classList.add('intro-skipped');
         finishIntro();
       }
+      // A preference change must not leave the cover active or replay it later.
+      onMotionChange(() => {
+        if (reducedMotion.matches && !curtain.classList.contains('curtain-finished')) skipIntro();
+      });
       curtain.addEventListener('click', skipIntro);
       window.addEventListener('keydown', skipIntro);
       setTimeout(() => {
@@ -6339,13 +6433,14 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
         // Frame-synced exponential-out FLIP launch
         requestAnimationFrame(() => {
+          if (curtain.classList.contains('curtain-finished')) return;
           curtain.classList.add('curtain-morphing');
           curtainBrand.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(1)`;
 
           // Launch fast golden light sweep across header (+0.5s shifted)
           setTimeout(() => {
             const dockLine = document.getElementById('header-dock-line');
-            if (dockLine) dockLine.classList.add('sweep-go');
+            if (dockLine && !reducedMotion.matches) dockLine.classList.add('sweep-go');
           }, 680);
 
           // Launch hero lens-zoom & staggered nav wave right as logo nears the header
@@ -6359,9 +6454,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       }, 2000);
     }
 
-    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isTouchDevice = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
-    if (prefersReduced || isTouchDevice) return;
+    if (isTouchDevice) return;
 
     // 2. Ambient gallery spotlight + subtle Hero parallax (rAF-throttled GPU transforms)
     const glow = document.getElementById('cursor-glow');
@@ -6370,6 +6464,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     let lastMx = 0;
     let lastMy = 0;
     window.addEventListener('mousemove', (e) => {
+      if (reducedMotion.matches) return;
       lastMx = e.clientX;
       lastMy = e.clientY;
       if (motionRaf) return;
@@ -6392,7 +6487,18 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     let tiltCard = null;
     let tiltClientX = 0;
     let tiltClientY = 0;
+    onMotionChange(() => {
+      if (!reducedMotion.matches) return;
+      cancelAnimationFrame(motionRaf);
+      cancelAnimationFrame(tiltRaf);
+      motionRaf = tiltRaf = 0;
+      if (tiltCard) tiltCard.style.transform = '';
+      tiltCard = null;
+      if (glow) glow.style.opacity = '';
+      if (heroImg) heroImg.style.transform = '';
+    });
     document.addEventListener('mousemove', (e) => {
+      if (reducedMotion.matches) return;
       const card = e.target.closest && e.target.closest('.museum-card');
       if (!card) return;
       tiltCard = card;
@@ -6606,6 +6712,12 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.addEventListener('click', (event) => {
       const button = event.target.closest('[data-copy-hash]');
       if (button) copyExhibitLink(button);
+      const link = event.target.closest('a.record-link');
+      if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        // Leave the link native. Only its public target is needed when the reader goes back.
+        try { history.replaceState({ ...currentRoute(), readingLink: link.hash }, '', location.href); }
+        catch { /* Navigation also works when access to history is restricted. */ }
+      }
     });
 
     // Initialize in Belarusian by default (or restore saved preference)
@@ -6712,10 +6824,26 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const heroCalCard = document.getElementById('hero-calendar-card');
     const calAutoBar = document.getElementById('cal-auto-bar');
     let calElapsed = 0;
+    let pausedByVisitor = false;
+    onMotionChange(() => {
+      // Honour a manual pause even after the system setting changes again.
+      calendarStopped = reducedMotion.matches || pausedByVisitor;
+      calElapsed = 0;
+      calAutoBar.style.width = '0%';
+      syncCalendarPause();
+      if (calAnimTimer) renderCalendarDate(false);
+      syncHeroCanvas();
+      observeMuseumDetails();
+      if (reducedMotion.matches && stopStatCounters) {
+        stopStatCounters();
+        stopStatCounters = animateStatCounters(); // Show all totals without waiting for scroll.
+      }
+    });
     document.getElementById('date-pause').addEventListener('click', () => {
       calElapsed = 0;
       calAutoBar.style.width = '0%';
       calendarStopped = !calendarStopped;
+      pausedByVisitor = calendarStopped;
       syncCalendarPause();
     });
     setInterval(() => {
@@ -6737,7 +6865,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
     // Manual navigation stops rotation until the visitor resumes it.
     document.getElementById('date-prev').addEventListener('click', () => {
-      calendarStopped = true;
+      pausedByVisitor = calendarStopped = true;
       syncCalendarPause();
       calElapsed = 0;
       if (calAutoBar) calAutoBar.style.width = '0%';
@@ -6746,7 +6874,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       renderCalendarDate(true);
     });
     document.getElementById('date-next').addEventListener('click', () => {
-      calendarStopped = true;
+      pausedByVisitor = calendarStopped = true;
       syncCalendarPause();
       calElapsed = 0;
       if (calAutoBar) calAutoBar.style.width = '0%';
@@ -6828,7 +6956,18 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     function restoreRoute() {
       closeMobileMenu();
+      const target = history.state?.readingLink;
+      const href = location.href;
       handleRouteFromHash();
+      if (target) requestAnimationFrame(() => {
+        if (location.href !== href) return;
+        const link = [...document.querySelectorAll('a.record-link')].find(el =>
+          el.hash === target && el.getClientRects().length && !el.closest('[inert]'));
+        if (link) {
+          link.focus({ preventScroll: true });
+          link.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }
+      });
     }
     window.addEventListener('popstate', restoreRoute);
     window.addEventListener('hashchange', () => {
@@ -7157,6 +7296,11 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('memorial-heroes-grid').addEventListener('click', (e) => {
       const card = e.target.closest('[data-hero-id]');
       if (card) openHeroDetailModal(card.getAttribute('data-hero-id'));
+    });
+    document.getElementById('memorial-linked').addEventListener('change', (e) => {
+      memorialLinked = e.target.checked;
+      renderMemorialGridOnly();
+      saveSelection('memorial');
     });
     document.getElementById('memorial-search-input').addEventListener('input', (e) => {
       memorialQuery = e.target.value || '';
