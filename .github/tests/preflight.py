@@ -91,13 +91,30 @@ def verify_opening(page, base):
     expect(page.locator("#hero-bg-img")).to_have_attribute("src", "assets/hero_bg_dugout.jpg")
     expect(page.locator(".curtain-star-path")).to_have_css("animation-duration", "1.25s")
     expect(page.locator(".curtain-bar")).to_have_css("animation-duration", "1.85s")
+    # Следим за одной и той же эмблемой от заставки до её места в шапке.
+    crest = page.locator("#curtain-brand #header-brand .curtain-crest").element_handle()
+    start = crest.bounding_box()
+    page.wait_for_function("""([crest, start]) => {
+        const r = crest.getBoundingClientRect();
+        return r.y < start.y - 5 && r.y > 60 && r.width < start.width &&
+            getComputedStyle(crest.parentElement).opacity === '1';
+    }""", arg=[crest, start])
     expect(curtain).to_be_hidden(timeout=8000)
     expect(page.locator("body")).not_to_have_class(re.compile(".*intro-skipped.*"))
+    assert crest.evaluate("""el => {
+        const brand = document.querySelector('#header-brand');
+        const r = el.getBoundingClientRect();
+        const header = document.querySelector('#main-header').getBoundingClientRect();
+        return brand.contains(el) && !brand.inert && r.width > 0 &&
+            Math.abs(r.y + r.height / 2 - header.height / 2) <= 1 &&
+            getComputedStyle(brand).transform === 'none';
+    }"""), "Эмблема не заняла своё место в шапке"
     page.reload(wait_until="domcontentloaded")
     expect(curtain).to_be_visible()
     page.keyboard.press("Escape")
     expect(curtain).to_be_hidden()
-    print("OK Заставка, повторная загрузка и пропуск", flush=True)
+    expect(page.locator("#main-header .fullbleed-container #header-brand")).to_be_visible()
+    print("OK Перелёт эмблемы в шапку, повторная загрузка и пропуск заставки", flush=True)
 
 
 def verify_images(page, root):

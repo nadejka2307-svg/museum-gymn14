@@ -6348,85 +6348,181 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     }, { passive: true });
   }
 
-  function initInteractiveMotion() {
-    // Original two-second opening on each home page load. Direct exhibit links open immediately.
+  // One brand throughout: its untransformed position is always the actual header.
+  function startIntro() {
     const curtain = document.getElementById('museum-curtain');
-    const curtainBrand = document.getElementById('curtain-brand');
-    const headerBrand = document.getElementById('header-brand');
-
-    const showIntro = !reducedMotion.matches && ['', '#/', '#hero', '#/hero'].includes(location.hash);
-    if (!showIntro || !curtain || !curtainBrand || !headerBrand) {
+    const slot = document.getElementById('curtain-brand');
+    const header = document.getElementById('main-header');
+    const brand = document.getElementById('header-brand');
+    const home = ['', '#/', '#hero', '#/hero'].includes(location.hash);
+    if (!home || reducedMotion.matches || !curtain || !slot || !brand?.animate) {
       document.body.classList.add('intro-skipped');
-      document.body.classList.remove('intro-active', 'intro-brand-hidden');
-      if (curtain) curtain.classList.add('curtain-finished');
-    } else {
-      document.body.classList.add('intro-active', 'intro-brand-hidden');
-      function finishIntro() {
-        curtain.classList.add('curtain-finished');
-        document.body.classList.remove('intro-active', 'intro-brand-hidden');
-        curtain.removeEventListener('click', skipIntro);
-        window.removeEventListener('keydown', skipIntro);
-      }
-      function skipIntro() {
-        document.body.classList.add('intro-skipped');
-        finishIntro();
-      }
-      // A preference change must not leave the cover active or replay it later.
-      onMotionChange(() => {
-        if (reducedMotion.matches && !curtain.classList.contains('curtain-finished')) skipIntro();
-      });
-      curtain.addEventListener('click', skipIntro);
-      window.addEventListener('keydown', skipIntro);
-      setTimeout(() => {
-        if (curtain.classList.contains('curtain-finished')) return;
-        const fromRect = curtainBrand.getBoundingClientRect();
-        const toRect = headerBrand.getBoundingClientRect();
-
-        // Exact center-to-center FLIP ending at scale(1) — identical emblem & font sizes to #header-brand
-        const fromCx = fromRect.left + fromRect.width / 2;
-        const fromCy = fromRect.top + fromRect.height / 2;
-        const toCx = toRect.left + toRect.width / 2;
-        const toCy = toRect.top + toRect.height / 2;
-        const dx = toCx - fromCx;
-        const dy = toCy - fromCy;
-
-        let handedOff = false;
-        function completeHandoff() {
-          if (handedOff || curtain.classList.contains('curtain-finished')) return;
-          handedOff = true;
-          // Instantaneous zero-flicker swap on exact arrival
-          document.body.classList.remove('intro-brand-hidden');
-          curtainBrand.style.opacity = '0';
-          // Let the last text and calendar transitions finish at their original speed.
-          setTimeout(finishIntro, 260);
-        }
-
-        curtainBrand.addEventListener('transitionend', (ev) => {
-          if (ev.propertyName === 'transform') completeHandoff();
-        }, { once: true });
-
-        // Frame-synced exponential-out FLIP launch
-        requestAnimationFrame(() => {
-          if (curtain.classList.contains('curtain-finished')) return;
-          curtain.classList.add('curtain-morphing');
-          curtainBrand.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(1)`;
-
-          // Launch fast golden light sweep across header (+0.5s shifted)
-          setTimeout(() => {
-            const dockLine = document.getElementById('header-dock-line');
-            if (dockLine && !reducedMotion.matches) dockLine.classList.add('sweep-go');
-          }, 680);
-
-          // Launch hero lens-zoom & staggered nav wave right as logo nears the header
-          setTimeout(() => {
-            document.body.classList.remove('intro-active');
-          }, 480);
-
-          // Safety fallback in case transitionend doesn't fire
-          setTimeout(completeHandoff, 1240);
-        });
-      }, 2000);
+      curtain?.classList.add('curtain-finished');
+      return;
     }
+
+    const nav = document.getElementById('header-nav-items');
+    const crest = brand.querySelector('.curtain-crest');
+    const star = crest.querySelector('svg');
+    const title = brand.querySelector('[data-i18n="brandTitle"]');
+    const sub = brand.querySelector('[data-i18n="brandSub"]');
+    const text = title.parentElement;
+    const animations = [];
+    const hold = 2000;
+    const duration = 1240;
+    const ease = 'cubic-bezier(.42, 0, .22, 1)';
+    let done = false;
+    let launchTimer, deadline;
+    let fitObserver;
+
+    function animate(el, frames, timing = {}) {
+      const motion = el.animate(frames, { duration, easing: ease, ...timing });
+      animations.push(motion);
+      return motion;
+    }
+
+    function putInHeader() {
+      fitObserver?.disconnect();
+      if (brand.parentElement === slot) nav.before(brand);
+    }
+
+    function finish(skipped) {
+      if (done) return;
+      done = true;
+      clearTimeout(launchTimer);
+      clearTimeout(deadline);
+      window.removeEventListener('keydown', skip);
+      window.removeEventListener('hashchange', skip);
+      curtain.removeEventListener('click', skip);
+      putInHeader();
+      if (skipped) document.body.classList.add('intro-skipped');
+      else document.getElementById('header-dock-line').classList.add('sweep-go');
+      animations.forEach(motion => motion.cancel());
+      title.textContent = I18N[currentLang].brandTitle;
+      text.classList.remove('intro-compact');
+      sub.classList.remove('intro-no-sub');
+      brand.inert = false;
+      curtain.classList.add('curtain-finished');
+      header.classList.remove('intro-running');
+      document.body.classList.remove('intro-active');
+    }
+    function skip() { finish(true); }
+
+    function fly() {
+      if (done) return;
+      if (reducedMotion.matches) return skip();
+      const box = el => el.getBoundingClientRect();
+      const mid = rect => rect.top + rect.height / 2;
+      const transform = (x, y, k) => `translate3d(${x}px, ${y}px, 0) scale(${k})`;
+      const range = document.createRange();
+      function label(el) {
+        // The font can change size at a breakpoint. Align the glyphs within
+        // each line, including the font's offset from its line-box centre.
+        range.selectNodeContents(el);
+        const rect = box(el);
+        return { left: rect.left, width: rect.width, center: mid(rect), glyphs: mid(range.getBoundingClientRect()) };
+      }
+
+      // Measure both layouts in the same paint. The spacer keeps the years still.
+      const parts = [...title.children, sub];
+      const start = box(crest);
+      const startStar = box(star);
+      const from = parts.map(label);
+      slot.style.height = getComputedStyle(brand).height;
+      putInHeader();
+      const end = box(crest);
+      if (!start.width || !end.width) return skip();
+
+      // A compact header may omit the school line or the entire caption.
+      // Keep the omitted text in the moving group only until it has faded.
+      const compact = box(text).width <= 1;
+      const noSub = !sub.offsetHeight;
+      if (compact) text.classList.add('intro-compact');
+      if (noSub) sub.classList.add('intro-no-sub');
+      const to = parts.map(label);
+      const scale = start.width / end.width;
+      const starScale = startStar.width / (box(star).width * scale);
+      const wraps = to[0].center !== to[parts.length - 2].center;
+      const flight = animate(brand, {
+        transform: [transform(start.left - end.left, mid(start) - mid(end), scale), 'none']
+      });
+
+      // Only compensate for differences in the two layouts. On narrow screens
+      // separate the lines vertically before closing the horizontal gaps.
+      parts.forEach((el, i) => {
+        const a = from[i], b = to[i];
+        if (!a.width || !b.width) return;
+        const x = (a.left - start.left) / scale - (b.left - end.left);
+        const k = a.width / (scale * b.width);
+        const y = (a.glyphs - mid(start)) / scale - (b.center - mid(end)) - (b.glyphs - b.center) * k;
+        if (Math.abs(x) < .02 && Math.abs(y) < .02 && Math.abs(k - 1) < .0001) return;
+        const frames = [{ transform: transform(x, y, k) }];
+        if (wraps) {
+          frames[0].easing = 'cubic-bezier(.32, .4, .6, 1)';
+          frames.push({ transform: transform(x, 0, k), offset: .32, easing: 'cubic-bezier(.28, 0, .59, .68)' });
+        }
+        frames.push({ transform: 'none' });
+        animate(el, frames);
+      });
+      if (compact || noSub) {
+        animate(compact ? text : sub, { opacity: [1, 0] }, { duration: duration * .44, fill: 'forwards' });
+      }
+      if (Math.abs(starScale - 1) > .001) {
+        animate(star, { transform: [`scale(${starScale})`, 'none'] });
+      }
+      animate(document.getElementById('curtain-progress-wrap'), {
+        opacity: [1, 0], transform: ['none', 'translateY(6px)']
+      }, { duration: 380, easing: 'ease-in-out', fill: 'forwards' });
+      const reveal = animate(document.getElementById('curtain-backdrop'), {
+        opacity: [1, 0]
+      }, { duration: duration * .7, easing: 'cubic-bezier(.48, 0, .34, 1)', fill: 'forwards' });
+      reveal.onfinish = () => {
+        if (done) return;
+        document.body.classList.remove('intro-active');
+      };
+      flight.onfinish = () => finish(false);
+    }
+
+    header.classList.add('intro-running');
+    document.body.classList.add('intro-active');
+    brand.inert = true;
+    slot.append(brand);
+    const words = title.textContent.split(' ');
+    title.replaceChildren();
+    words.forEach((word, index) => {
+      const span = document.createElement('span');
+      span.className = 'brand-word';
+      span.textContent = word;
+      if (index) title.append(' ');
+      title.append(span);
+    });
+    // Preserve the original scale unless enlarged fonts would clip the brand.
+    if (typeof ResizeObserver === 'function') {
+      fitObserver = new ResizeObserver(() => {
+        if (brand.offsetWidth) slot.style.setProperty('--splash-fit', (curtain.clientWidth - 24) / brand.offsetWidth);
+      });
+      fitObserver.observe(brand);
+      fitObserver.observe(curtain);
+    }
+    curtain.addEventListener('click', skip);
+    window.addEventListener('keydown', skip);
+    window.addEventListener('hashchange', skip);
+    onMotionChange(() => { if (reducedMotion.matches) skip(); });
+
+    // Wait for the local fonts, but never leave a slow connection behind the curtain.
+    launchTimer = setTimeout(() => {
+      const fonts = document.fonts?.ready || Promise.resolve();
+      const limit = new Promise(resolve => { launchTimer = setTimeout(resolve, 450); });
+      Promise.race([fonts, limit]).then(() => {
+        clearTimeout(launchTimer);
+        if (!done) requestAnimationFrame(fly);
+      });
+    }, hold);
+    deadline = setTimeout(skip, hold + duration + 1300);
+  }
+
+  function initInteractiveMotion() {
+    startIntro();
 
     const isTouchDevice = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
     if (isTouchDevice) return;

@@ -19,8 +19,8 @@
   <title>Музей Партызанскай славы — Гімназія № 14 г. Мінска</title>
   <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="utilities.css" />
-  <link rel="stylesheet" href="museum.css?v=2e718cc343" />
-  <script src="museum.js?v=36c62f2817" defer></script>
+  <link rel="stylesheet" href="museum.css?v=b3597247be" />
+  <script src="museum.js?v=9ee7f68fd2" defer></script>
 </head>
 <body class="bg-obsidian text-parchment selection:bg-bronze selection:text-obsidian">
   <a id="skip-link" href="#main-content">Да асноўнага зместу</a>
@@ -32,26 +32,6 @@
     <p lang="ru">Для просмотра интерактивной экспозиции включите JavaScript и откройте сайт из полностью распакованной папки.</p>
     <p><a href="tel:+375173952137">+375&nbsp;(17)&nbsp;395&#8209;21&#8209;37</a> · <a href="mailto:gymn14@minskedu.gov.by">gymn14@minskedu.gov.by</a></p>
   </section>
-  <!-- Opening Monumental Curtain (identical lockup to header brand for 1:1 FLIP morph) -->
-  <div id="museum-curtain" aria-hidden="true">
-    <div id="curtain-backdrop"></div>
-    <div id="curtain-brand" class="gap-2 sm:gap-3 shrink-0">
-      <div class="curtain-crest w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-bronze/65 bg-charcoal/90 flex items-center justify-center relative overflow-hidden shrink-0">
-        <svg viewBox="0 0 36 36" class="w-6 h-6 text-bronzeLight" fill="none">
-          <path class="curtain-star-path" d="M18 4L21.5 13.5L31.5 13.8L23.6 19.8L26.4 29.5L18 23.8L9.6 29.5L12.4 19.8L4.5 13.8L14.5 13.5L18 4Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
-          <circle cx="18" cy="18" r="2.4" fill="#A62626"/>
-        </svg>
-      </div>
-      <div class="leading-tight whitespace-nowrap">
-        <span data-i18n="brandTitle" class="block font-serif text-[13px] sm:text-base xl:text-lg font-semibold tracking-normal sm:tracking-wide text-parchment">Музей Партызанскай славы</span>
-        <span data-i18n="brandSub" class="block font-mono text-[8.5px] sm:text-[9px] xl:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.18em] text-bronzeLight/85">Гімназія № 14 · Мінск</span>
-      </div>
-    </div>
-    <div id="curtain-progress-wrap" class="mt-10 sm:mt-16 lg:mt-20 flex flex-col items-center gap-2 sm:gap-3">
-      <div class="curtain-bar"></div>
-      <div data-i18n="splashYearsSpan" class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] sm:tracking-[0.38em] text-ash/85">1983 — сучаснасць</div>
-    </div>
-  </div>
   <div id="page-transition-veil" aria-hidden="true"></div>
   <div id="cursor-glow" aria-hidden="true"></div>
   <div id="scroll-progress" aria-hidden="true"></div>
@@ -60,13 +40,23 @@
 
   <!-- Top Navigation Header -->
   <header id="main-header" class="fixed top-0 inset-x-0 z-50 border-b border-transparent bg-gradient-to-b from-obsidian/90 via-obsidian/55 to-transparent transition-all duration-500">
+    <!-- The header brand starts in this slot and travels back to its normal position. -->
+    <div id="museum-curtain" aria-hidden="true">
+      <div id="curtain-backdrop"></div>
+      <div id="curtain-brand"></div>
+      <div id="curtain-progress-wrap" class="mt-10 sm:mt-16 lg:mt-20 flex flex-col items-center gap-2 sm:gap-3">
+        <div class="curtain-bar"></div>
+        <div data-i18n="splashYearsSpan" class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.3em] sm:tracking-[0.38em] text-ash/85">1983 — сучаснасць</div>
+      </div>
+    </div>
+
     <div class="fullbleed-container">
       <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
         <!-- Brand Emblem -->
         <a id="header-brand" href="#/" data-nav-page="hero" class="flex items-center gap-1.5 sm:gap-3 group min-w-0 flex-1 lg:flex-initial lg:shrink-0">
-          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-bronze/65 bg-charcoal/90 flex items-center justify-center relative overflow-hidden shrink-0 group-hover:border-bronzeLight transition-colors">
+          <div class="curtain-crest w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-bronze/65 bg-charcoal/90 flex items-center justify-center relative overflow-hidden shrink-0 group-hover:border-bronzeLight transition-colors">
             <svg viewBox="0 0 36 36" class="w-5 h-5 sm:w-6 sm:h-6 text-bronzeLight" fill="none" aria-hidden="true">
-              <path d="M18 4L21.5 13.5L31.5 13.8L23.6 19.8L26.4 29.5L18 23.8L9.6 29.5L12.4 19.8L4.5 13.8L14.5 13.5L18 4Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path class="curtain-star-path" d="M18 4L21.5 13.5L31.5 13.8L23.6 19.8L26.4 29.5L18 23.8L9.6 29.5L12.4 19.8L4.5 13.8L14.5 13.5L18 4Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
               <circle cx="18" cy="18" r="2.4" fill="#A62626"/>
             </svg>
           </div>

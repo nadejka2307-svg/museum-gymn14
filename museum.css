@@ -109,7 +109,7 @@ body::after {
 }
 @media (prefers-reduced-motion: reduce) {
   .stage-crossfade, .archive-paper-flip,
-  .curtain-star, .curtain-glow, .curtain-line, .header-dock-sweep { animation: none !important; }
+  .curtain-star-path, .curtain-crest, .curtain-crest::before, .curtain-bar, #header-dock-line { animation: none !important; }
   .tree-node-card { transition: none !important; transform: none !important; }
 }
 
@@ -350,57 +350,41 @@ body::after {
   from { opacity: 0; transform: translate3d(0, 26px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.hero-anim-1 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 2.35s forwards; }
-.hero-anim-2 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2.50s forwards; }
-.hero-anim-3 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2.66s forwards; }
-.hero-anim-4 { opacity: 0; will-change: transform, opacity; animation: heroTextRise 1.10s cubic-bezier(0.22, 1, 0.36, 1) 2.82s forwards; }
+/* Start the text and menu only once the moving brand has cleared the hero. */
+.hero-anim-1 { animation: heroTextRise 1.05s cubic-bezier(.22, 1, .36, 1) both; }
+.hero-anim-2 { animation: heroTextRise 1.15s cubic-bezier(.22, 1, .36, 1) .12s both; }
+.hero-anim-3 { animation: heroTextRise 1.15s cubic-bezier(.22, 1, .36, 1) .25s both; }
+.hero-anim-4 { animation: heroTextRise 1.1s cubic-bezier(.22, 1, .36, 1) .38s both; }
+.intro-active :is(.hero-anim-1, .hero-anim-2, .hero-anim-3, .hero-anim-4) {
+  animation: none;
+  opacity: 0;
+}
 
-/* Opening monumental splash curtain with FLIP morph into top header */
+/* The curtain and the real brand share the fixed header's stacking context. */
 #museum-curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  pointer-events: auto;
+  overflow: hidden;
+  cursor: pointer;
 }
-#museum-curtain.curtain-finished {
-  pointer-events: none;
-  visibility: hidden;
-}
+#museum-curtain.curtain-finished { display: none; }
+body:not(.intro-active) #museum-curtain { pointer-events: none; }
 #curtain-backdrop {
   position: absolute;
   inset: 0;
   background: radial-gradient(circle at 50% 46%, #16261E 0%, #0B120F 56%, #060A08 100%);
-  will-change: opacity, transform;
-  transition: opacity 1.35s cubic-bezier(0.19, 1, 0.22, 1), transform 1.45s cubic-bezier(0.19, 1, 0.22, 1);
-}
-#museum-curtain.curtain-morphing #curtain-backdrop {
-  opacity: 0;
-  transform: scale(1.06);
-}
-@keyframes curtainStarDraw {
-  from { stroke-dashoffset: 140; opacity: 0.2; }
-  to { stroke-dashoffset: 0; opacity: 1; }
-}
-@keyframes curtainGlowPulse {
-  0%, 100% { box-shadow: 0 0 32px rgba(197, 155, 87, 0.26), inset 0 0 20px rgba(197, 155, 87, 0.12); }
-  50% { box-shadow: 0 0 58px rgba(227, 195, 135, 0.50), inset 0 0 28px rgba(197, 155, 87, 0.24); }
 }
 #curtain-brand {
-  --splash-scale: 1.08;
   position: relative;
-  z-index: 10;
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  text-align: left;
-  transform-origin: center center;
-  transform: translate3d(0, 0, 0) scale(var(--splash-scale));
-  will-change: transform, opacity;
-  transition: transform 1.18s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.20s ease;
+  flex: none;
+  transform: scale(min(var(--splash-scale, 1.08), var(--splash-fit, 3)));
 }
 @media (min-width: 400px) {
   #curtain-brand { --splash-scale: 1.24; }
@@ -411,53 +395,102 @@ body::after {
 @media (min-width: 1024px) {
   #curtain-brand { --splash-scale: 2.35; }
 }
-#museum-curtain.curtain-morphing .curtain-crest {
-  animation: none;
-  box-shadow: 0 0 18px rgba(227, 195, 135, 0.25);
-  transition: box-shadow 0.9s ease;
+#main-header { transition-property: background-color, border-color, backdrop-filter; }
+.intro-active #main-header { z-index: 120; }
+.intro-running #header-brand {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: left center;
 }
-.curtain-crest {
-  animation: curtainGlowPulse 2.4s ease-in-out infinite;
+.intro-running #header-brand :is([data-i18n="brandSub"], .brand-word) {
+  transform-origin: left center;
+  white-space: nowrap;
+  width: max-content;
 }
-.curtain-star-path {
+#header-brand .brand-word { display: inline-block; }
+.intro-running #header-brand > div:last-child { position: relative; }
+#main-header #header-brand .intro-compact {
+  position: absolute;
+  left: 2.5rem;
+  width: max-content;
+  height: auto;
+  clip-path: none;
+  overflow: visible;
+}
+#main-header #header-brand .intro-no-sub {
+  display: block;
+  position: absolute;
+  top: 100%;
+}
+#curtain-brand #header-brand { width: max-content; }
+#curtain-brand #header-brand > div:last-child {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  overflow: visible;
+}
+#curtain-brand #header-brand [data-i18n="brandTitle"] { white-space: nowrap; }
+@media (min-width: 1280px) and (max-width: 1400px) {
+  #curtain-brand #header-brand [data-i18n="brandTitle"] { font-size: 1.125rem; }
+}
+@media (max-width: 639px) {
+  #curtain-brand #header-brand { gap: .5rem; }
+  #curtain-brand #header-brand .curtain-crest { width: 2rem; height: 2rem; }
+  #curtain-brand .curtain-crest svg { width: 1.5rem; height: 1.5rem; }
+  #curtain-brand #header-brand [data-i18n="brandTitle"] { font-size: 13px; line-height: 1.25; }
+  #curtain-brand #header-brand [data-i18n="brandSub"] {
+    display: block;
+    font-size: 8.5px;
+    letter-spacing: .12em;
+  }
+}
+@keyframes curtainStarDraw {
+  from { stroke-dashoffset: 140; opacity: 0.2; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes curtainGlowPulse {
+  0%, 100% { box-shadow: 0 0 32px rgba(197, 155, 87, 0.26), inset 0 0 20px rgba(197, 155, 87, 0.12); }
+  50% { box-shadow: 0 0 58px rgba(227, 195, 135, 0.50), inset 0 0 28px rgba(197, 155, 87, 0.24); }
+}
+#curtain-brand .curtain-crest { animation: curtainGlowPulse 2s ease-in-out both; }
+/* Fade a static halo during the flight so the browser can reuse its pixels. */
+@keyframes curtainHaloFade { to { opacity: 0; } }
+.intro-running .fullbleed-container .curtain-crest { overflow: visible; }
+.intro-running .fullbleed-container .curtain-crest::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 32px rgba(197, 155, 87, .26), inset 0 0 20px rgba(197, 155, 87, .12);
+  animation: curtainHaloFade .89s ease-in-out both;
+}
+#curtain-brand .curtain-star-path {
   stroke-dasharray: 140;
-  stroke-dashoffset: 140;
-  animation: curtainStarDraw 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+  animation: curtainStarDraw 1.25s cubic-bezier(.16, 1, .3, 1) .1s both;
 }
 @keyframes curtainLine {
-  from { transform: scaleX(0); opacity: 0.4; }
+  from { transform: scaleX(0); opacity: .4; }
   to { transform: scaleX(1); opacity: 1; }
 }
-#curtain-progress-wrap {
-  position: relative;
-  z-index: 10;
-  transition: opacity 0.4s ease, transform 0.4s ease;
-}
-#museum-curtain.curtain-morphing #curtain-progress-wrap {
-  opacity: 0;
-  transform: translateY(10px) scaleX(0.6);
-}
+#curtain-progress-wrap { position: relative; }
 .curtain-bar {
   width: min(320px, 56vw);
   height: 2px;
   background: linear-gradient(90deg, transparent, #A62626 15%, #C59B57 50%, #E3C387 85%, transparent);
   transform-origin: center;
-  animation: curtainLine 1.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: curtainLine 1.85s cubic-bezier(.16, 1, .3, 1) forwards;
 }
 
-/* Silky GPU-composited reveal of header & staggered nav wave */
-body.intro-brand-hidden #header-brand {
-  opacity: 0;
-  transition: none;
-}
-#header-brand {
-  opacity: 1;
-  transition: none;
-}
 body.intro-active #header-nav-items > a,
 body.intro-active #header-actions {
   opacity: 0;
-  transform: translate3d(-14px, 0, 0);
+  transform: translate3d(-10px, 0, 0);
+  transition: none;
+}
+body.intro-skipped #header-nav-items > a, body.intro-skipped #header-actions {
+  transition-property: color;
 }
 #header-nav-items > a {
   will-change: transform, opacity;
@@ -1040,8 +1073,6 @@ html { scroll-padding-top: 6rem; }
 main, [role="dialog"] { overflow-wrap: anywhere; }
 .intro-skipped .hero-anim-1, .intro-skipped .hero-anim-2,
 .intro-skipped .hero-anim-3, .intro-skipped .hero-anim-4 { opacity: 1; animation: none; }
-#museum-curtain { cursor: pointer; }
-#museum-curtain.curtain-morphing { pointer-events: none; }
 #lang-switcher button { min-height: 26px; min-width: 29px; }
 #header-brand [data-i18n="brandTitle"] { white-space: normal; text-wrap: balance; }
 #header-brand span { overflow: visible; }
