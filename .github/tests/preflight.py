@@ -49,6 +49,25 @@ def serve(root):
             thread.join()
 
 
+def check_startup(browser, base):
+    """Контакты доступны при сбое, но не мелькают во время загрузки."""
+    page = browser.new_page()
+    pending = []
+    try:
+        page.route(base + "museum.js*", lambda route: pending.append(route), times=1)
+        page.goto(base, wait_until="commit")
+        page.wait_for_function("""() => document.querySelector('script[src*="museum.js"]')
+            && document.querySelector('#main-header') && document.styleSheets.length >= 3""")
+        info = page.locator("#static-info")
+        expect(info).to_be_hidden()
+        pending.pop().abort()
+        expect(info.locator("a[href^='tel:']")).to_be_visible()
+        expect(info).not_to_contain_text("JavaScript")
+        print("OK Загрузка без предупреждений и контакты при сбое скрипта", flush=True)
+    finally:
+        page.close()
+
+
 def check_motion(page, base):
     """Смена системного режима без перезагрузки и без отмены ручной паузы."""
     page.goto(base, wait_until="domcontentloaded")
@@ -433,6 +452,7 @@ def main():
         binary = None if Path(pw.chromium.executable_path).exists() else shutil.which("chromium")
         browser = pw.chromium.launch(executable_path=binary)
         try:
+            check_startup(browser, base)
             exercise(browser, root, base, 1366, 768, "ru")
             exercise(browser, root, base, 390, 844, "be")
         finally:

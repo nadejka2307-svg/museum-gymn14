@@ -20,18 +20,10 @@
   <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="utilities.css" />
   <link rel="stylesheet" href="museum.css?v=b3597247be" />
-  <script src="museum.js?v=9ee7f68fd2" defer></script>
+  <link rel="preload" as="script" href="museum.js?v=d08e868aef" />
 </head>
 <body class="bg-obsidian text-parchment selection:bg-bronze selection:text-obsidian">
   <a id="skip-link" href="#main-content">Да асноўнага зместу</a>
-  <section id="static-info" lang="be">
-    <h1>Музей Партызанскай славы</h1>
-    <p>Гімназія № 14 г. Мінска, вул. Васняцова, 10</p>
-    <p>Музей адкрыўся 28 кастрычніка 1983 года. Тут захоўваюцца дакументы, рэліквіі і ўспаміны ветэранаў.</p>
-    <p>Для інтэрактыўнай экспазіцыі патрэбны JavaScript. Праверце, ці даступныя ўсе файлы сайта.</p>
-    <p lang="ru">Для просмотра интерактивной экспозиции включите JavaScript и откройте сайт из полностью распакованной папки.</p>
-    <p><a href="tel:+375173952137">+375&nbsp;(17)&nbsp;395&#8209;21&#8209;37</a> · <a href="mailto:gymn14@minskedu.gov.by">gymn14@minskedu.gov.by</a></p>
-  </section>
   <div id="page-transition-veil" aria-hidden="true"></div>
   <div id="cursor-glow" aria-hidden="true"></div>
   <div id="scroll-progress" aria-hidden="true"></div>
@@ -1240,5 +1232,14 @@
       </div>
     </div>
   </div>
+
+  <!-- Keep the fallback after the script so it only appears if startup fails. -->
+  <script src="museum.js?v=d08e868aef"></script>
+  <section id="static-info" lang="be">
+    <h1>Музей Партызанскай славы</h1>
+    <p>Гімназія № 14 г. Мінска, вул. Васняцова, 10</p>
+    <p>Музей адкрыўся 28 кастрычніка 1983 года. Тут захоўваюцца дакументы, рэліквіі і ўспаміны ветэранаў.</p>
+    <p><a href="tel:+375173952137">+375&nbsp;(17)&nbsp;395&#8209;21&#8209;37</a> · <a href="mailto:gymn14@minskedu.gov.by">gymn14@minskedu.gov.by</a></p>
+  </section>
 </body>
 </html>

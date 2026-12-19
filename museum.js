@@ -7849,9 +7849,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  // All interactive markup precedes this script. Set app-ready before
+  // the browser parses the fallback contact details that follow it.
+  init();
 })();
