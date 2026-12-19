@@ -1370,35 +1370,7 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   .program-picker select { position: static; opacity: 1; }
   .program-picker::after { display: none; }
 }
-/* Permalinks and related sources */
-.copy-control { max-width: 100%; }
-.hero-fs-content .copy-control { margin-top: .85rem; }
-.copy-control button {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
-  justify-content: center;
-  max-width: 100%;
-  min-height: 2.75rem;
-  padding: .45rem .875rem;
-  border-radius: 2rem;
-  border: 1px solid #C59B576E;
-  background: #C59B570A;
-  color: #f2d49c;
-  font: 600 .8125rem/1.35 'Manrope', sans-serif;
-}
-.copy-control input {
-  display: block;
-  padding: .6rem;
-  background: #0b120f;
-  color: #f2ede4;
-  font: 1rem/1.4 'Manrope', sans-serif;
-  border-radius: .5rem;
-  border: 1px solid #c59b57;
-  width: 100%;
-  margin-top: .5rem;
-}
-#archive-copy, #vitrine-copy { max-width: 100%; min-width: 0; }
+/* Related documents and biographies */
 .record-links {
   margin-top: 1.5rem;
   border-top: 1px solid #ffffff24;
@@ -1428,7 +1400,7 @@ main p, .hero-fs-bio { text-wrap: pretty; }
 .record-link small { display: block; font-size: .8125rem; font-weight: 400; color: #cdc6b7; margin-top: .15rem; }
 .record-link svg { color: #e3c387; }
 .record-thumb { width: 2.75rem; height: 3.375rem; object-fit: cover; border-radius: .5rem; }
-.record-link:hover, .copy-control button:hover { border-color: #c59b57; background: #C59B5719; }
+.record-link:hover { border-color: #c59b57; background: #C59B5719; }
 @media (max-width: 400px) {
   .record-link { padding: .625rem; gap: .55rem; grid-template-columns: 2.25rem minmax(0,1fr) .875rem; font-size: .875rem; }
   .record-thumb { width: 2.25rem; height: 2.875rem; }
@@ -1478,10 +1450,7 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   .museum-card, .museum-card img, .stat-plaque-dark:hover { transform: none !important; }
 }
 
-/* Link actions and the archive ↔ memorial filters. */
-#section-copy, #dugout-copy, #chronicle-copy { min-width: 0; max-width: 100%; }
-.copy-control button > svg { flex-shrink: 0; }
-.copy-control button > span { overflow-wrap: anywhere; }
+/* Archive and memorial filters */
 .memorial-filter {
   margin-top: .5rem;
   display: inline-flex;

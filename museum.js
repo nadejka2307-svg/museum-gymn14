@@ -2931,7 +2931,6 @@
     document.getElementById('hotspot-title').textContent = hs.title;
     document.getElementById('hotspot-desc').textContent = hs.desc;
     document.getElementById('hotspot-fact').textContent = hs.fact;
-    renderCopyControl('dugout', hasSelection ? hs.id : null);
 
     const dugoutImg = document.getElementById('dugout-photo');
     if (dugoutImg) {
@@ -4071,7 +4070,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         tlBody.style.transform = 'translateY(0)';
       });
     }
-    renderCopyControl('chronicle', ev.id);
     document.getElementById('timeline-date').textContent = ev.date;
     document.getElementById('timeline-title').textContent = ev.title;
     document.getElementById('timeline-body').textContent = ev.body;
@@ -4220,7 +4218,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('sec-1941-title').textContent = hall.title;
     document.getElementById('sec-1941-lead').textContent = page.lead;
     document.getElementById('sec-1941-meta').textContent = hall.meta;
-    renderCopyControl('section', activeSectionPageIdx + 1);
     document.getElementById('sec-1941-zoom-label').textContent = activeSectionPageIdx === 0 ? dict.sec1941Zoom : dict.secStandZoom;
 
     document.getElementById('sec-stats-grid').innerHTML = page.stats.map((st) => `
@@ -4377,15 +4374,13 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
   const recordLabels = {
     ru: {
-      copy: 'Скопировать ссылку', copied: 'Скопировано',
-      manual: 'Скопируйте адрес из поля', people: 'Люди в документе', documents: 'Документы в архиве',
+      people: 'Люди в документе', documents: 'Документы в архиве',
       withPeople: 'С биографиями', withDocuments: 'Только с архивными документами',
       holder: 'Владелец удостоверения', certificate: 'Подписал удостоверение',
       resolution: 'Подписал постановление', namesake: 'В его честь назван отряд'
     },
     be: {
-      copy: 'Скапіяваць спасылку', copied: 'Скапіявана',
-      manual: 'Скапіруйце спасылку з поля', people: 'Людзі ў дакуменце', documents: 'Дакументы ў архіве',
+      people: 'Людзі ў дакуменце', documents: 'Дакументы ў архіве',
       withPeople: 'З біяграфіямі', withDocuments: 'Толькі з архіўнымі дакументамі',
       holder: 'Уладальнік пасведчання', certificate: 'Падпісаў пасведчанне',
       resolution: 'Падпісаў пастанову', namesake: 'У яго гонар названы атрад'
@@ -4427,65 +4422,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     }
     return links.length ? `<div class="record-links"><h3>${people ? labels.people : labels.documents}</h3>${links.join('')}</div>` : '';
   }
-
-  function copyControl(page, id, side) {
-    const labels = recordLabels[currentLang];
-    return `<div class="copy-control">
-      <button type="button" data-copy-hash="${exhibitHash(page, id, side)}" title="${labels.copy}">
-        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-          <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.8-1.8"/>
-        </svg>
-        <span>${labels.copy}</span>
-      </button>
-      <span role="status" class="sr-only"></span>
-    </div>`;
-  }
-
-  function renderCopyControl(page, id, side) {
-    const host = document.getElementById(page + '-copy');
-    const focused = host.contains(document.activeElement);
-    host.classList.toggle('hidden', !id);
-    host.innerHTML = id ? copyControl(page, id, side) : '';
-    if (focused && id) host.querySelector('button').focus({ preventScroll: true });
-  }
-
-  async function copyExhibitLink(button) {
-    const labels = recordLabels[currentLang];
-    const wrap = button.closest('.copy-control');
-    const status = wrap.querySelector('[role="status"]');
-    const url = new URL(location.href);
-    url.search = '';
-    url.hash = button.dataset.copyHash;
-    try {
-      await navigator.clipboard.writeText(url.href);
-      if (!button.isConnected) return;
-      wrap.querySelector('input')?.remove();
-      status.textContent = labels.copied;
-      const label = button.querySelector('span');
-      label.textContent = labels.copied;
-      clearTimeout(button.restoreLabel);
-      button.restoreLabel = setTimeout(() => {
-        status.textContent = '';
-        label.textContent = labels.copy;
-      }, 2400);
-    } catch {
-      // Expose the exact same address when clipboard access is blocked.
-      if (!button.isConnected) return;
-      let field = wrap.querySelector('input');
-      if (!field) {
-        field = document.createElement('input');
-        field.readOnly = true;
-        field.setAttribute('aria-label', labels.manual);
-        field.addEventListener('click', () => field.select());
-        wrap.append(field);
-      }
-      field.value = url.href;
-      status.textContent = labels.manual;
-      field.focus();
-      field.select();
-    }
-  }
-
 
   // Store only public exhibit selections. Search queries and form fields stay out of history.
   function currentRoute() {
@@ -4795,7 +4731,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const curIdx = items.indexOf(current);
 
     document.title = `${current.title} — ${dict.brandTitle}`;
-    renderCopyControl('vitrine', current.id);
     document.getElementById('vitrine-back-label').textContent = getVitrineBackLabel(dict);
     document.getElementById('vitrine-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
@@ -5041,7 +4976,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (!current.backImage) activeArchiveSide = 'front';
 
     document.title = `${current.title} — ${dict.brandTitle}`;
-    renderCopyControl('archive', current.id, activeArchiveSide);
     document.getElementById('archive-back-label').textContent = getArchiveBackLabel(dict);
     document.getElementById('archive-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
@@ -5413,7 +5347,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
           <div class="border-b border-white/10 pb-4 sm:pb-5 mb-5">
             <h2 id="hero-modal-name" class="hero-fs-title font-serif text-parchment font-medium mb-2">${escapeHtml(h.name)}</h2>
             <div class="text-sm sm:text-base text-bronzeLight font-medium">${escapeHtml(h.shortRole)}</div>
-            ${copyControl('memorial', h.id)}
           </div>
 
           <div class="space-y-2.5 text-xs sm:text-sm mb-5 sm:mb-6 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4 sm:p-5">
@@ -6751,8 +6684,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   function init() {
     initBookingForm();
     document.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-copy-hash]');
-      if (button) copyExhibitLink(button);
       const link = event.target.closest('a.record-link');
       if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
         // Leave the link native. Only its public target is needed when the reader goes back.

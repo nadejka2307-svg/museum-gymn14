@@ -300,7 +300,7 @@ def reading_layout(page, base):
                     if (size < 16 || parseFloat(css.lineHeight) < size * 1.45)
                         errors.push([selector, css.fontSize, css.lineHeight]);
                 }
-                for (const el of document.querySelectorAll(selector + ', .record-link, [data-copy-hash]')) {
+                for (const el of document.querySelectorAll(selector + ', .record-link')) {
                     if (!el.getClientRects().length) continue;
                     const box = el.getBoundingClientRect();
                     if (box.left < -1 || box.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1)

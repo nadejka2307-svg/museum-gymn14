@@ -2,9 +2,12 @@
 from playwright.sync_api import expect
 
 
+def check_no_copy_controls(page):
+    expect(page.locator('[data-copy-hash], .copy-control')).to_have_count(0)
+
+
 def check_extra_links(page, base, lang):
     find = page.locator
-    copy = find("[data-copy-hash]:visible")
     events = "1941 1942-04 1942-05 1942-06 1942-11 1943-05 1943-10 1944 1983 2005"
     for view, attr, ids in [
         ("chronicle", "data-tl-idx", events.split()),
@@ -17,8 +20,7 @@ def check_extra_links(page, base, lang):
             path = f"#/{view}/{ids[index]}"
             expect(page).to_have_url(base + path)
             expect(find(f'[{attr}]{active}:visible')).to_have_attribute(attr, str(index))
-            expect(copy).to_have_count(1)
-            expect(copy).to_have_attribute("data-copy-hash", path)
+            check_no_copy_controls(page)
 
         for index, slug in enumerate(ids):
             page.goto(f"{base}#/{view}/{slug}")
@@ -55,7 +57,7 @@ def check_extra_links(page, base, lang):
             expect(page).to_have_url(base + "#/dugout")
             expect(find("#dugout")).to_be_visible()
             expect(find('[data-hotspot][aria-pressed="true"]')).to_have_count(0)
-            expect(copy).to_have_count(0)
+            check_no_copy_controls(page)
     print(f"OK {lang} — ссылки на 10 событий, 4 элемента землянки и 4 зала", flush=True)
 
 
@@ -73,13 +75,14 @@ def check_catalog(page, base, lang):
         for record, label in records:
             path = f"#/{view}/{record}"
             page.goto(base + path)
-            copy = page.locator("[data-copy-hash]:visible")
-            expect(copy).to_have_attribute("data-copy-hash", path)
+            expect(page).to_have_url(base + path)
             total += 1
             if view == "memorial":
                 expect(page.locator("#hero-modal-name")).to_have_text(label.split(" · ", 1)[0])
+                check_no_copy_controls(page)
                 continue
             expect(page.locator(f"#{view}-item-title")).to_have_text(label)
+            check_no_copy_controls(page)
             image = page.locator(f"#{view}-main-img")
             expect(image).to_have_attribute("data-cur-id", record)
             image.evaluate("img => img.decode()")
@@ -92,9 +95,10 @@ def check_catalog(page, base, lang):
             if back.is_visible():
                 front = image.get_attribute("src")
                 page.goto(base + path + "/back")
-                expect(copy).to_have_attribute("data-copy-hash", path + "/back")
+                expect(page).to_have_url(base + path + "/back")
                 expect(image).to_have_attribute("data-cur-id", record)
                 expect(image).to_have_attribute("data-cur-side", "back")
+                check_no_copy_controls(page)
                 expect(image).not_to_have_attribute("src", front)
                 image.evaluate("img => img.decode()")
                 total += 1
@@ -139,38 +143,26 @@ def check_related_filters(page, base, lang):
 
 def check_links(page, base, lang):
     find = page.locator
-    # Никогда не затрагиваем системный буфер обмена.
-    page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {
-        configurable: true, value: {writeText: async text => { window.copiedUrl = text; }}
-    });""")
 
     def direct(path):
         page.goto(base + "#/" + path)
         expect(page).to_have_url(base + "#/" + path)
-
-    def copied(path):
-        button = find('[data-copy-hash]:visible')
-        expect(button).to_have_count(1)
-        button.click()
-        expected = base + "#/" + path
-        page.wait_for_function("url => window.copiedUrl === url", arg=expected)
+        check_no_copy_controls(page)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
     check_related_filters(page, base, lang)
     for path in ("chronicle/1983", "dugout/lantern", "section/2"):
         direct(path)
-        copied(path)
     direct("vitrine/vit-radio")
     page.reload()
     expect(find("#vitrine-main-img")).to_have_attribute("data-cur-id", "vit-radio")
-    copied("vitrine/vit-radio")
+    check_no_copy_controls(page)
     find("#vitrine-next-btn").click()
     new_id = find("#vitrine-main-img").get_attribute("data-cur-id")
     assert new_id and new_id != "vit-radio"
     expect(page).to_have_url(base + "#/vitrine/" + new_id)
     direct("archive/arc-plakat-58/back")
     expect(find("#archive-side-back")).to_have_attribute("aria-pressed", "true")
-    copied("archive/arc-plakat-58/back")
     find("#archive-zoom-btn").click()
     find("#lb-side-front").click()
     page.keyboard.press("Escape")
@@ -196,7 +188,7 @@ def check_links(page, base, lang):
             back = find(f'#hero-modal-body a[href="#/archive/{doc}"]')
             expect(back).to_be_visible()
             if name == "bobrov":
-                copied(target)
+                check_no_copy_controls(page)
                 page.reload()
                 expect(find("#hero-modal-name")).to_contain_text("Бобров" if lang == "ru" else "Баброў")
                 back.click()
@@ -230,8 +222,4 @@ def check_links(page, base, lang):
     page.goto(base + "#/memorial/no-such-record")
     expect(find("#hero-detail-modal")).to_be_hidden()
     expect(find("#collections")).to_be_visible()
-    direct("archive/arc-cert-bobrov")
-    page.evaluate("delete navigator.clipboard; Object.defineProperty(navigator,'clipboard',{value:null})")
-    find('#archive-copy button').click()
-    expect(find('#archive-copy input')).to_have_value(base + "#/archive/arc-cert-bobrov")
-    print("OK Прямые ссылки, оборот документа, копирование и семь связей с биографиями", flush=True)
+    print("OK Прямые ссылки без кнопок копирования, оборот документа и семь связей с биографиями", flush=True)
