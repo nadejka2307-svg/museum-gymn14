@@ -4375,12 +4375,14 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   const recordLabels = {
     ru: {
       people: 'Люди в документе', documents: 'Документы в архиве',
+      back: 'К биографии', scan: 'Открыть скан целиком',
       withPeople: 'С биографиями', withDocuments: 'Только с архивными документами',
       holder: 'Владелец удостоверения', certificate: 'Подписал удостоверение',
       resolution: 'Подписал постановление', namesake: 'В его честь назван отряд'
     },
     be: {
       people: 'Людзі ў дакуменце', documents: 'Дакументы ў архіве',
+      back: 'Да біяграфіі', scan: 'Адкрыць скан цалкам',
       withPeople: 'З біяграфіямі', withDocuments: 'Толькі з архіўнымі дакументамі',
       holder: 'Уладальнік пасведчання', certificate: 'Падпісаў пасведчанне',
       resolution: 'Падпісаў пастанову', namesake: 'У яго гонар названы атрад'
@@ -4439,6 +4441,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (applyingRoute || !renderedHref || renderedHref !== location.href) return;
     const route = currentRoute();
     if (route.page !== page) return;
+    // Turning the page in the viewer keeps a single Back step for the scan.
+    if (page === 'archive' && lbArchiveMode && history.state?.scanZoom) route.scanZoom = 1;
     if (page === 'chronicle' && activeTimelineIdx === DEFAULT_TIMELINE_IDX &&
         !location.hash.startsWith('#/chronicle/')) return;
     writeRoute(route, false, true);
@@ -4451,6 +4455,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const unchanged = location.hash === hash || (!location.hash && hash === '#/');
     try {
       if (unchanged && history.state?.readingLink) route.readingLink = history.state.readingLink;
+      if (unchanged && applyingRoute && route.page === 'archive' && history.state?.scanZoom) {
+        route.scanZoom = history.state.scanZoom;
+      }
       if (push && !unchanged) history.pushState(route, '', hash);
       else history.replaceState(route, '', unchanged ? location.href : hash);
     } catch (e) {
@@ -4664,7 +4671,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       activeArchiveId = selected?.id || items[0].id;
       const showBack = detail ? detail[3] === '/back' : state.side === 'back';
       activeArchiveSide = selected?.backImage && showBack ? 'back' : 'front';
-      openArchivePage(false, returnTarget);
+      const fromWall = source?.type === 'memorial' && linkedHeroes.has(source.id);
+      openArchivePage(false, fromWall ? source : returnTarget);
+      if (fromWall && state.scanZoom) openArchiveDocLightbox(state.scanZoom);
     } else if (page === 'memorial') {
       memorialLinked = state.linked === true && (!selected || linkedHeroes.has(selected.id));
       openMemorialPage(false, returnTarget, selected?.id);
@@ -4956,6 +4965,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function getArchiveBackLabel(dict) {
+    if (archiveReturnTarget.type === 'memorial') return recordLabels[currentLang].back;
     if (archiveReturnTarget && archiveReturnTarget.type === 'section') {
       const secNum = `0${archiveReturnTarget.idx + 1}`;
       return currentLang === 'be' ? `Да раздзела ${secNum}` : `К разделу ${secNum}`;
@@ -4987,6 +4997,17 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('archive-eyebrow').textContent = dict.archiveEyebrow;
     document.getElementById('archive-heading').textContent = dict.archiveHeading;
     document.getElementById('archive-counter').textContent = `${curIdx + 1} / ${items.length}`;
+
+    // From a biography the scan and its controls come first. The filters
+    // stay with the shelf, and return to the toolbar on a regular visit.
+    const fromWall = archiveReturnTarget.type === 'memorial';
+    const page = document.getElementById('archive-page-view');
+    if (page.classList.contains('from-memorial') !== fromWall) {
+      page.classList.toggle('from-memorial', fromWall);
+      const filters = document.getElementById('archive-filters');
+      if (fromWall) document.getElementById('archive-shelf-grid').before(filters);
+      else document.getElementById('archive-breadcrumb').parentElement.after(filters);
+    }
 
     renderShelfFilters('archive', 'arc', ['all', 'posters', 'leaflets', 'docs', 'photos', 'linked'],
       archiveFilter, ARCHIVE_DOCS[currentLang],
@@ -5033,7 +5054,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     mainImg.alt = current.backImage
       ? `${current.title} · ${activeArchiveSide === 'back' ? dict.archiveSideBack : dict.archiveSideFront}`
       : current.title;
-    document.getElementById('archive-stage-frame').setAttribute('aria-label', `${dict.archiveZoom} · ${mainImg.alt}`);
+    const scanLabel = fromWall ? recordLabels[currentLang].scan : dict.archiveZoom;
+    document.getElementById('archive-stage-frame').setAttribute('aria-label', `${scanLabel} · ${mainImg.alt}`);
     document.getElementById('archive-zoom-label').textContent = dict.archiveZoom;
     document.getElementById('archive-item-code').textContent = current.code;
     document.getElementById('archive-item-cat').textContent = current.catLabel;
@@ -5177,11 +5199,19 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     showLightboxControls();
   }
 
-  function openArchiveDocLightbox() {
+  function openArchiveDocLightbox(scale = 1) {
+    const fromWall = archiveReturnTarget.type === 'memorial';
+    if (fromWall && !history.state?.scanZoom) {
+      try { history.pushState({ ...currentRoute(), scanZoom: scale }, '', location.href); }
+      catch { /* The close button still works without browser history. */ }
+    }
     lbVitrineMode = false;
     lbArchiveMode = true;
     populateArchiveLightbox();
     openModal('lightbox-modal');
+    // A touch activation or a Forward traversal may not focus the opener.
+    if (fromWall) lastFocusedEl = document.getElementById(scale > 1 ? 'archive-zoom-btn' : 'archive-stage-frame');
+    if (scale > 1) zoomLightboxTo(scale, null, null, true);
     showLightboxControls();
   }
   function getMemorialBackLabel(dict) {
@@ -5908,6 +5938,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   function closeModal(id, keepFocus) {
     const el = document.getElementById(id);
     if (!el || el.classList.contains('hidden')) return;
+    if (id === 'lightbox-modal' && lbArchiveMode && !keepFocus && history.state?.scanZoom) {
+      history.back();
+      return;
+    }
     if (id === 'booking-modal') resetBookingForm();
     el.classList.add('hidden');
     el.classList.remove('flex');
@@ -5976,8 +6010,11 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     } else {
       const baseW = img.offsetWidth || stage.clientWidth;
       const baseH = img.offsetHeight || stage.clientHeight;
-      const maxX = Math.max(0, (baseW * lbZoom.scale - stage.clientWidth) / 2);
-      const maxY = Math.max(0, (baseH * lbZoom.scale - stage.clientHeight) / 2);
+      // Allow the edges of a linked scan to move clear of the floating controls.
+      const edge = lbArchiveMode && archiveReturnTarget.type === 'memorial'
+        ? document.getElementById('lb-zoom-toolbar').offsetHeight + 24 : 0;
+      const maxX = Math.max(0, (baseW * lbZoom.scale - stage.clientWidth) / 2 + edge);
+      const maxY = Math.max(0, (baseH * lbZoom.scale - stage.clientHeight) / 2 + edge);
       lbZoom.tx = Math.max(-maxX, Math.min(maxX, lbZoom.tx));
       lbZoom.ty = Math.max(-maxY, Math.min(maxY, lbZoom.ty));
     }
@@ -6781,10 +6818,19 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     initBookingForm();
     document.addEventListener('click', (event) => {
       const link = event.target.closest('a.record-link');
-      if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-        // Leave the link native. Only its public target is needed when the reader goes back.
-        try { history.replaceState({ ...currentRoute(), readingLink: link.hash }, '', location.href); }
-        catch { /* Navigation also works when access to history is restricted. */ }
+      if (link && event.button === 0 && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        const origin = currentRoute();
+        try {
+          history.replaceState({ ...origin, readingLink: link.hash }, '', location.href);
+          if (origin.page !== 'memorial') return;
+          const pair = documentPeople.find(([doc, person]) =>
+            person === origin.id && link.hash === exhibitHash('archive', doc));
+          if (!pair) return;
+          // Keep the public link unchanged and store the source only in this tab.
+          history.pushState({ page: 'archive', id: pair[0], returnTarget: { type: 'memorial', id: origin.id } }, '', link.hash);
+        } catch { return; } // Fall back to the native link.
+        event.preventDefault();
+        restoreRoute();
       }
     });
 
@@ -7030,6 +7076,16 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     function restoreRoute() {
       closeMobileMenu();
+      // Back from the enlarged scan restores the document without rebuilding
+      // it, keeping the scroll position, focus and any page turned in the viewer.
+      const saved = history.state;
+      if (lbArchiveMode && archiveReturnTarget.type === 'memorial' && !saved?.scanZoom &&
+          saved?.page === 'archive' && saved.returnTarget?.id === archiveReturnTarget.id) {
+        closeModal('lightbox-modal');
+        renderedHref = location.href;
+        saveSelection('archive');
+        return;
+      }
       const target = history.state?.readingLink;
       const href = location.href;
       handleRouteFromHash();
@@ -7449,7 +7505,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       }
     });
     document.getElementById('archive-back-btn').addEventListener('click', () => {
-      if (archiveReturnTarget && archiveReturnTarget.type === 'section') {
+      if (archiveReturnTarget.type === 'memorial') {
+        history.back();
+      } else if (archiveReturnTarget && archiveReturnTarget.type === 'section') {
         openSectionPage(archiveReturnTarget.idx);
       } else {
         openPage((archiveReturnTarget && archiveReturnTarget.page) || 'collections');
@@ -7499,8 +7557,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       renderArchivePage();
       if (e.detail > 0) scrollToTopSafe();
     });
-    document.getElementById('archive-zoom-btn').addEventListener('click', openArchiveDocLightbox);
-    document.getElementById('archive-stage-frame').addEventListener('click', openArchiveDocLightbox);
+    document.getElementById('archive-zoom-btn').addEventListener('click', () =>
+      openArchiveDocLightbox(archiveReturnTarget.type === 'memorial' ? 4 : 1));
+    document.getElementById('archive-stage-frame').addEventListener('click', () => openArchiveDocLightbox());
     document.getElementById('archive-stage-frame').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openArchiveDocLightbox(); }
     });
@@ -7758,7 +7817,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         openMuseumSearchModal();
         return;
       }
-      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.shiftKey && !['+', '=', '-', '_'].includes(e.key))) return;
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === '/' && !isAnyModalOpen()) {

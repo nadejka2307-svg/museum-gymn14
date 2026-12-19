@@ -1524,6 +1524,31 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   }
 }
 
+/* Leave the scan, enlargement and return to the biography in the first view. */
+#archive-page-view.from-memorial #archive-filters { margin-bottom: 1rem; }
+#archive-page-view.from-memorial > .fullbleed-container { padding-top: 1rem; }
+#archive-page-view.from-memorial #archive-eyebrow { display: none; }
+#archive-page-view.from-memorial #archive-heading { font-size: clamp(1.15rem, 2vw, 1.625rem); }
+#archive-page-view.from-memorial .archive-heading-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  padding-bottom: .75rem;
+}
+#archive-page-view.from-memorial .archive-heading-row > :last-child { width: auto; flex: none; }
+#archive-page-view.from-memorial .archive-heading-row + div { margin-top: 1rem; }
+#archive-page-view.from-memorial #archive-main-img {
+  max-height: min(64vh, max(8rem, 100dvh - 20rem));
+}
+@media (max-height: 500px) {
+  #archive-page-view.from-memorial > .fullbleed-container { padding-top: .25rem; }
+  #archive-page-view.from-memorial .archive-heading-row { position: absolute; clip-path: inset(50%); }
+  #archive-page-view.from-memorial .archive-heading-row + div { margin-top: 0; }
+  #archive-page-view.from-memorial > .sticky .fullbleed-container { padding-block: .125rem; }
+  #archive-page-view.from-memorial #archive-stage-frame { padding-block: .25rem; }
+  #archive-page-view.from-memorial #archive-main-img { max-height: max(5rem, 100dvh - 12rem); }
+  #archive-page-view.from-memorial #archive-zoom-btn { margin-bottom: .25rem; }
+}
+
 /* Key facts in the four exhibition halls. */
 #sec-keyfacts .fact-symbol {
   display: inline-grid;
