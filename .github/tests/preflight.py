@@ -201,9 +201,22 @@ def counters(page, reduced=False):
     # фиксированный момент с машины, на которой запущен тест.
     numbers.evaluate_all(r"""els => {
         window.countedOnScreen = els.map(() => false);
+        const cards = els.map(el => el.closest('.stat-plaque-dark'));
+        const grid = cards[0].parentElement;
+        const geometry = () => {
+            const top = grid.getBoundingClientRect().top;
+            return cards.map((card, i) => {
+                const box = card.getBoundingClientRect();
+                return [box.top - top, box.height, els[i].offsetHeight, els[i].scrollHeight];
+            });
+        };
+        const initial = JSON.stringify(geometry());
+        window.statsStable = true;
         const observer = new MutationObserver(() => {
+            if (JSON.stringify(geometry()) !== initial) window.statsStable = false;
             els.forEach((el,i) => {
                 const rect = el.getBoundingClientRect();
+                if (el.scrollWidth > el.clientWidth) window.statsStable = false;
                 const n = Number(el.innerText.replace(/\s/g,''));
                 if (rect.bottom > 0 && rect.top < innerHeight && n > 0 && n < Number(el.dataset.count)) {
                     window.countedOnScreen[i] = true;
@@ -212,11 +225,14 @@ def counters(page, reduced=False):
         });
         els.forEach(el => observer.observe(el, {childList:true, characterData:true, subtree:true}));
         window.countObserverForTest = observer;
-        els[0].closest('.stat-plaque-dark').parentElement.scrollIntoView({block:'center', behavior:'instant'});
+        grid.scrollIntoView({block:'center', behavior:'instant'});
     }""")
+    if page.evaluate("matchMedia('(hover: hover)').matches"):
+        numbers.first.hover()
     page.wait_for_function(r"""selector => [...document.querySelectorAll(selector)].every(
         el => Number(el.innerText.replace(/\s/g,'')) === Number(el.dataset.count))""", arg=COUNTERS)
     observed = page.evaluate("() => { countObserverForTest.disconnect(); return countedOnScreen; }")
+    assert page.evaluate("statsStable"), "Карточки сдвинулись или число не помещается во время подсчёта"
     assert all(observed), f"Нет промежуточных значений в видимой области: {observed}"
     assert values() == targets
 
@@ -401,7 +417,12 @@ def exercise(browser, root, base, width, height, lang):
         navigation(page, "exposition")
         expect(find('[data-i18n="expoLabel"]')).to_contain_text("03 /")
         page.go_back()
+        if not mobile:
+            # Раньше шестизначное число занимало вторую строку при увеличении шрифта.
+            page.evaluate("document.documentElement.style.fontSize = '125%'")
         counters(page)
+        if not mobile:
+            page.evaluate("document.documentElement.style.removeProperty('font-size')")
         reveal(page)
         page.emulate_media(reduced_motion="reduce")
         navigation(page, "collections")

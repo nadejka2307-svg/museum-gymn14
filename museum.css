@@ -241,10 +241,12 @@ body::after {
   top: 0;
   left: 0;
   height: 2px;
-  width: 0%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
   background: linear-gradient(90deg, #9E2A2B 0%, #C8A25F 60%, #E5C585 100%);
   z-index: 70;
-  transition: width 0.08s linear;
+  transition: transform 0.08s linear;
 }
 
 /* Museum card hover shine & image zoom */
@@ -740,18 +742,30 @@ header nav a[data-nav-page].nav-active::after {
   background-color: rgba(18, 26, 22, 0.1);
 }
 .limestone-band .stat-plaque-dark {
+  container-type: inline-size;
   background: linear-gradient(155deg, #111B16 0%, #090F0C 100%) !important;
   border-color: rgba(197, 155, 87, 0.35) !important;
   box-shadow: 0 22px 46px -18px rgba(7, 12, 10, 0.58), inset 0 1px 0 rgba(227, 195, 135, 0.16);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+  transition: border-color 0.35s ease;
 }
 .limestone-band .stat-plaque-dark:hover {
-  transform: translateY(-4px);
   border-color: #E3C387 !important;
-  box-shadow: 0 28px 56px -18px rgba(7, 12, 10, 0.72), 0 0 26px -8px rgba(197, 155, 87, 0.35);
 }
 .limestone-band .stat-plaque-dark .stat-kicker { color: #C59B57 !important; }
-.limestone-band .stat-plaque-dark .stat-num { color: #F5D79B !important; text-shadow: 0 2px 18px rgba(197, 155, 87, 0.25); }
+.limestone-band .stat-plaque-dark .stat-num {
+  color: #F5D79B !important;
+  text-shadow: 0 2px 18px rgba(197, 155, 87, 0.25);
+  white-space: nowrap;
+  /* Leave space for six tabular digits and the thousands separator. */
+  font-size: min(2.25rem, 24cqi);
+}
+@media (min-width: 1280px) {
+  .limestone-band .stat-plaque-dark .stat-num { font-size: min(3rem, 24cqi); }
+}
+/* Keep text updates local to the reserved line, independent of the card grid. */
+@supports (height: 1lh) {
+  .stat-num { height: 1lh; contain: layout size; }
+}
 .limestone-band .stat-plaque-dark .stat-desc { color: #E8E3D8 !important; }
 .limestone-band .stat-plaque-dark .stat-svg { color: rgba(227, 195, 135, 0.16) !important; }
 .limestone-band .text-ash { color: #4A554E !important; }
@@ -1478,7 +1492,7 @@ main p, .hero-fs-bio { text-wrap: pretty; }
 /* Respect a live motion preference even when the pointer stays over a card. */
 @media (prefers-reduced-motion: reduce) {
   #hero-canvas, #cal-auto-bar, .museum-card::after { visibility: hidden; }
-  .museum-card, .museum-card img, .stat-plaque-dark:hover { transform: none !important; }
+  .museum-card, .museum-card img { transform: none !important; }
 }
 
 /* Archive and memorial filters */

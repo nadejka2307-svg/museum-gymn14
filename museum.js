@@ -4315,31 +4315,40 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     });
     if (!animate) return;
 
-    const frames = new Map();
+    // Batch visible counters into one frame without reading layout between writes.
+    const running = new Map();
+    let frame = 0;
+    function tick(now) {
+      for (const [el, counter] of running) {
+        counter.start ??= now;
+        const t = reducedMotion.matches ? 1 : Math.min(1, (now - counter.start) / 1400);
+        const value = Math.round(counter.target * (1 - (1 - t) ** 3));
+        if (value !== counter.last) {
+          counter.text.data = statFormat.format(value);
+          counter.last = value;
+        }
+        if (value === counter.target) running.delete(el);
+      }
+      frame = running.size ? requestAnimationFrame(tick) : 0;
+    }
+
     const threshold = 0.4;
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
-        if (entry.intersectionRatio < threshold || frames.has(entry.target)) continue;
         const el = entry.target;
+        if (entry.intersectionRatio < threshold || running.has(el)) continue;
         observer.unobserve(el);
-        const target = Number(el.dataset.count);
-        let start;
-        function tick(now) {
-          if (start === undefined) start = now;
-          const t = reducedMotion.matches ? 1 : Math.min(1, (now - start) / 1400);
-          el.textContent = statFormat.format(Math.round(target * (1 - (1 - t) ** 3)));
-          if (t < 1) frames.set(el, requestAnimationFrame(tick));
-          else frames.delete(el);
-        }
-        frames.set(el, requestAnimationFrame(tick));
+        running.set(el, { target: Number(el.dataset.count), text: el.firstChild, last: 0 });
       }
+      if (running.size && !frame) frame = requestAnimationFrame(tick);
     }, { threshold });
     counters.forEach((el) => observer.observe(el));
 
     return () => {
       observer.disconnect();
       observer.takeRecords();
-      frames.forEach((id) => cancelAnimationFrame(id));
+      cancelAnimationFrame(frame);
+      running.clear();
     };
   }
 
@@ -4354,7 +4363,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     }
     window.scrollTo(0, 0);
     const prog = document.getElementById('scroll-progress');
-    if (prog) prog.style.width = '0%';
+    if (prog) prog.style.transform = 'scaleX(0)';
   }
 
   function updatePageTitle() {
@@ -6371,17 +6380,13 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const header = document.getElementById('main-header');
     const progress = document.getElementById('scroll-progress');
 
-    let scrollRaf = 0;
+    // Read the scroll range before the counters' animation frame updates the text.
     window.addEventListener('scroll', () => {
-      if (scrollRaf) return;
-      scrollRaf = requestAnimationFrame(() => {
-        scrollRaf = 0;
-        const y = window.scrollY;
-        header.classList.toggle('nav-scrolled', activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen || y > 40);
-        const docH = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = docH > 0 ? Math.min(100, (y / docH) * 100) : 0;
-        progress.style.width = pct + '%';
-      });
+      const y = window.scrollY;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const fraction = docH > 0 ? Math.max(0, Math.min(1, y / docH)) : 0;
+      header.classList.toggle('nav-scrolled', activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen || y > 40);
+      progress.style.transform = `scaleX(${fraction})`;
     }, { passive: true });
   }
 
