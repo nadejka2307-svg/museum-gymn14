@@ -1524,24 +1524,8 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   }
 }
 
-/* Inline museum symbols keep the colour of their label or active control. */
-.museum-symbol {
-  display: block;
-  flex: none;
-  width: 1.125rem;
-  height: 1.125rem;
-  pointer-events: none;
-}
-.symbol-label {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
-  max-width: 100%;
-  vertical-align: middle;
-}
-.symbol-label > span { min-width: 0; }
-.symbol-label .museum-symbol { width: 1rem; height: 1rem; }
-.fact-symbol {
+/* Key facts in the four exhibition halls. */
+#sec-keyfacts .fact-symbol {
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -1552,16 +1536,16 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   background: rgba(197,155,87,.075);
   border-radius: 50%;
 }
-#sec-keyfacts > li, #search-guide-modal li { align-items: flex-start; }
-#sec-keyfacts > li > span:last-child, #search-guide-modal li > div { min-width: 0; }
-#sec-quick-nav button { display: inline-grid; place-items: center; }
-#sec-quick-nav button[aria-current="page"] { border: 1px solid #e3c387; }
-.hotspot-btn .museum-symbol { width: 22px; height: 22px; }
-@media (min-width: 1280px) {
-  #sec-quick-nav button { width: 2.5rem; height: 2.5rem; }
+#sec-keyfacts .museum-symbol {
+  display: block;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  pointer-events: none;
 }
+#sec-keyfacts > li > span:last-child { min-width: 0; }
 @media (max-width: 374px) {
-  #sec-keyfacts > li, #search-guide-modal li { gap: .625rem; }
-  .fact-symbol { width: 1.75rem; height: 1.75rem; }
-  .fact-symbol .museum-symbol { width: 1rem; height: 1rem; }
+  #sec-keyfacts > li { gap: .625rem; }
+  #sec-keyfacts .fact-symbol { width: 1.75rem; height: 1.75rem; }
+  #sec-keyfacts .museum-symbol { width: 1rem; height: 1rem; }
 }

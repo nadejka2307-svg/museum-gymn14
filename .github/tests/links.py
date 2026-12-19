@@ -25,9 +25,12 @@ def check_extra_links(page, base, lang):
             verify(index)
             if view in ("section", "dugout"):
                 button = find(f'[{attr}]{active}:visible')
-                expect(button.locator('svg[aria-hidden="true"]')).to_be_visible()
-                assert (button.get_attribute("aria-label") or "").strip() and not button.inner_text().strip()
+                number = f"{index + 1:02d}" if view == "section" else str(index + 1)
+                expect(button).to_have_text(number)
+                assert number in (button.get_attribute("aria-label") or "")
             if view == "section":
+                expect(find("#sec-1941-badge")).to_contain_text(number)
+                expect(find(".museum-symbol")).to_have_count(3)
                 rows = find("#sec-keyfacts li")
                 expect(rows).to_have_count(3)
                 symbols = set()
@@ -40,7 +43,8 @@ def check_extra_links(page, base, lang):
                 assert len(symbols) == 3, (lang, slug)
                 if slug == "2":
                     expect(rows.first).to_contain_text("70 000")
-                expect(find('[data-sec-col-id] [data-fund] .museum-symbol')).to_have_count(3)
+                for i, col in enumerate(("col-2", "col-3", "col-4"), 1):
+                    expect(find(f'[data-sec-col-id="{col}"]')).to_contain_text(f"ФОНД-{i:02d}")
         page.keyboard.press("ArrowLeft")
         verify(len(ids) - 2)
         page.reload()
