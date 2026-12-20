@@ -19,8 +19,8 @@
   <title>Музей Партызанскай славы — Гімназія № 14 г. Мінска</title>
   <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="utilities.css" />
-  <link rel="stylesheet" href="museum.css?v=f3365c96df" />
-  <link rel="preload" as="script" href="museum.js?v=02bda8ef44" />
+  <link rel="stylesheet" href="museum.css?v=d73df4fd94" />
+  <link rel="preload" as="script" href="museum.js?v=9b5fa6cdfe" />
 </head>
 <body class="bg-obsidian text-parchment selection:bg-bronze selection:text-obsidian">
   <a id="skip-link" href="#main-content">Да асноўнага зместу</a>
@@ -75,8 +75,8 @@
             <span class="hidden xl:inline font-mono text-[10px] uppercase tracking-wider opacity-80">/</span>
           </button>
           <div id="lang-switcher" class="flex items-center rounded-full border border-white/15 bg-charcoal/70 p-[2px] text-[9px] sm:text-[10px] font-mono" role="group" aria-label="Выбар мовы">
-            <button type="button" id="lang-be" lang="be" aria-label="Беларуская мова" aria-pressed="true" class="px-1.5 sm:px-2 py-0.5 rounded-full bg-bronze text-obsidian font-semibold transition-all leading-tight">БЕЛ</button>
-            <button type="button" id="lang-ru" lang="ru" aria-label="Русский язык" aria-pressed="false" class="px-1.5 sm:px-2 py-0.5 rounded-full text-ash hover:text-parchment transition-all leading-tight">РУС</button>
+            <button type="button" id="lang-be" lang="be" aria-label="БЕЛ — Беларуская мова" aria-pressed="true" class="px-1.5 sm:px-2 py-0.5 rounded-full bg-bronze text-obsidian font-semibold transition-all leading-tight">БЕЛ</button>
+            <button type="button" id="lang-ru" lang="ru" aria-label="РУС — Русский язык" aria-pressed="false" class="px-1.5 sm:px-2 py-0.5 rounded-full text-ash hover:text-parchment transition-all leading-tight">РУС</button>
           </div>
 
           <!-- Primary CTA -->
@@ -1115,7 +1115,7 @@
       </button>
 
       <!-- Interactive Zoom & Pan Viewport (Full Image Only, No Visible Caption) -->
-      <div id="lightbox-stage" class="relative bg-[#080C0A] flex-1 w-full h-full overflow-hidden flex items-center justify-center select-none cursor-zoom-in touch-none">
+      <div id="lightbox-stage" class="relative bg-[#080C0A] flex-1 w-full h-full overflow-hidden flex items-center justify-center select-none cursor-pointer touch-none">
         <!-- Prev / Next Close-Up Exhibit Buttons (shown when browsing Vitrine exhibits) -->
         <button type="button" id="lb-prev-btn" class="lb-overlay-ctrl hidden absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-obsidian/85 backdrop-blur border border-bronze/50 items-center justify-center text-parchment hover:bg-bronze hover:text-obsidian shadow-xl" aria-label="Папярэдні экспанат">
           <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="m15 18-6-6 6-6"></path></svg>
@@ -1137,8 +1137,12 @@
           <span id="lb-zoom-level" class="min-w-[52px] text-center font-mono text-xs text-bronzeLight">100%</span>
           <button type="button" id="lb-zoom-in" class="w-8 h-8 flex items-center justify-center text-parchment hover:text-bronzeLight hover:bg-white/5 transition-colors font-mono text-base" aria-label="Павялічыць маштаб">+</button>
           <span class="w-px h-4 bg-white/15 mx-1"></span>
-          <button type="button" id="lb-zoom-reset" class="px-2.5 h-8 font-mono text-[11px] uppercase tracking-wider text-ash hover:text-parchment transition-colors">1:1</button>
-          <span id="lb-zoom-hint" data-i18n="lbZoomHint" class="hidden md:inline-block pl-2 ml-1 border-l border-white/15 font-sans text-[11px] text-ash/90">Кола мышы або + / − · Перацягванне</span>
+          <button type="button" id="lb-zoom-reset" data-i18n="lbFit" class="px-2 h-8 font-sans text-xs font-medium text-parchment hover:text-bronzeLight transition-colors">Упісаць у акно</button>
+          <span id="lb-zoom-hint" class="pl-2 ml-1 border-l border-white/15 font-sans text-xs text-ash">
+            <span data-i18n="lbZoomHint">Двайны пстрык або кола мышы — змяніць маштаб</span>
+            <span data-i18n="lbClickHint">Адзін пстрык — схаваць панэль</span>
+            <span data-i18n="lbPanHint">Перацягвайце выяву мышшу</span>
+          </span>
         </div>
       </div>
 
@@ -1234,7 +1238,7 @@
   </div>
 
   <!-- Keep the fallback after the script so it only appears if startup fails. -->
-  <script src="museum.js?v=02bda8ef44"></script>
+  <script src="museum.js?v=9b5fa6cdfe"></script>
   <section id="static-info" lang="be">
     <h1>Музей Партызанскай славы</h1>
     <p>Гімназія № 14 г. Мінска, вул. Васняцова, 10</p>

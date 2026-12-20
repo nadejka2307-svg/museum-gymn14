@@ -279,8 +279,9 @@ def search(page, lang):
     expect(page.locator("#hero-detail-modal")).to_be_hidden()
 
 
-def gallery(page):
+def gallery(page, lang):
     find = page.locator
+    zoom, fit = ("Крупным планом", "Вписать в окно") if lang == "ru" else ("Буйным планам", "Упісаць у акно")
     navigation(page, "exposition")
     find("[data-hall-idx]").first.click()
     expect(find("#section-page-view")).to_be_visible()
@@ -308,11 +309,23 @@ def gallery(page):
             expect(main).not_to_have_attribute("src", front)
         src = main.get_attribute("src")
         show = find(f"#{view}-zoom-btn")
+        expect(show).to_have_text(zoom)
+        expect(show).to_have_accessible_name(re.compile(zoom, re.I))
         show.click()
         img = find("#lightbox-img")
         expect(img).to_be_visible()
         expect(img).to_have_attribute("src", src)
         img.evaluate("el => el.decode()")
+        reset = find("#lb-zoom-reset")
+        expect(reset).to_have_text(fit)
+        expect(reset).to_have_accessible_name(fit)
+        if page.evaluate("matchMedia('(any-pointer: fine) and (min-width: 640px)').matches"):
+            expect(find('[data-i18n="lbClickHint"]')).to_be_visible()
+            img.dblclick()
+            expect(find("#lb-zoom-level")).to_have_text("250%")
+            expect(find('[data-i18n="lbPanHint"]')).to_be_visible()
+            reset.click()
+            expect(find("#lb-zoom-level")).to_have_text("100%")
         find("#lb-zoom-in").click()
         expect(find("#lb-zoom-level")).not_to_have_text("100%")
         page.keyboard.press("0")
@@ -433,7 +446,7 @@ def exercise(browser, root, base, width, height, lang):
         if not mobile:
             verify_images(page, root)
         search(page, lang)
-        gallery(page)
+        gallery(page, lang)
         check_extra_links(page, base, lang)
         check_catalog(page, base, lang)
         reading_layout(page, base)

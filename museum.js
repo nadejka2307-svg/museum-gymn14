@@ -62,7 +62,10 @@
       secNextKicker: 'Наступны раздзел',
       sec1941Zoom: 'Разгледзець стэнд 1941 г. буйным планам',
       secStandZoom: 'Разгледзець стэнд буйным планам',
-      lbZoomHint: 'Кола мышы або + / − · Перацягванне',
+      lbFit: 'Упісаць у акно',
+      lbZoomHint: 'Двайны пстрык або кола мышы — змяніць маштаб',
+      lbClickHint: 'Адзін пстрык — схаваць панэль',
+      lbPanHint: 'Перацягвайце выяву мышшу',
       vitrineBack: 'Да калекцый',
       vitrineEyebrow: 'Фонд-03 · Інтэрактыўная вітрына музея',
       vitrineHeading: 'Вітрыны рэліквій',
@@ -78,7 +81,7 @@
       archiveBack: 'Да калекцый',
       archiveEyebrow: 'ФОНД-01 · АРХІЎ ДАКУМЕНТАЎ І ФОТАХРОНІКІ (1941–1944)',
       archiveHeading: 'Архіў дакументаў і фотахронікі',
-      archiveZoom: 'Чытаць буйным планам (400%)',
+      archiveZoom: 'Буйным планам',
       archivePrev: 'Папярэдні',
       archiveNext: 'Наступны',
       archiveShelfLabel: 'Усе дакументы і здымкі фонду',
@@ -268,7 +271,10 @@
       secNextKicker: 'Следующий раздел',
       sec1941Zoom: 'Рассмотреть стенд 1941 г. крупным планом',
       secStandZoom: 'Рассмотреть стенд крупным планом',
-      lbZoomHint: 'Колесо мыши или + / − · Перетаскивание',
+      lbFit: 'Вписать в окно',
+      lbZoomHint: 'Двойной щелчок или колесо мыши — изменить масштаб',
+      lbClickHint: 'Один щелчок — скрыть панель',
+      lbPanHint: 'Перетаскивайте изображение мышью',
       vitrineBack: 'К коллекциям',
       vitrineEyebrow: 'Фонд-03 · Интерактивная витрина музея',
       vitrineHeading: 'Витрины реликвий',
@@ -284,7 +290,7 @@
       archiveBack: 'К коллекциям',
       archiveEyebrow: 'ФОНД-01 · АРХИВ ДОКУМЕНТОВ И ФОТОХРОНИКИ (1941–1944)',
       archiveHeading: 'Архив документов и фотохроники',
-      archiveZoom: 'Читать крупным планом (400%)',
+      archiveZoom: 'Крупным планом',
       archivePrev: 'Предыдущий',
       archiveNext: 'Следующий',
       archiveShelfLabel: 'Все документы и снимки фонда',
@@ -2875,7 +2881,7 @@
     const dict = I18N[currentLang];
     const tabsEl = document.getElementById('hall-tabs');
     tabsEl.innerHTML = list.map((h, i) => `
-      <button type="button" data-hall-idx="${i}" aria-label="${escapeHtml(h.shortTitle)} · ${escapeHtml(dict.hallOpenPageCta)}"
+      <button type="button" data-hall-idx="${i}"
         style="--stagger:${i}" class="stagger-item museum-card group text-left rounded-2xl border border-white/10 bg-obsidian/90 flex flex-col cursor-pointer focus:outline-none focus:ring-2 focus:ring-bronze">
         <span class="pointer-events-none relative h-64 xl:h-72 w-full overflow-hidden">
           <img loading="lazy" decoding="async" src="${h.image}" alt="" class="w-full h-full object-cover" />
@@ -2891,7 +2897,7 @@
             <span class="font-mono text-[10px] uppercase tracking-wider text-ash">${h.meta}</span>
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-bronze/15 border border-bronze/45 text-[11px] font-mono uppercase tracking-wider text-bronzeLight group-hover:bg-bronze group-hover:text-obsidian transition-colors shrink-0">
               <span>${dict.hallOpenPageCta}</span>
-              <span>→</span>
+              <span aria-hidden="true">→</span>
             </span>
           </span>
         </span>
@@ -3362,6 +3368,7 @@
       const fill = isAct ? '#B82323' : (pt.isHQ ? '#9E2A2B' : '#2C2318');
       const strokeCol = isAct ? '#F5D79B' : '#FFF8EB';
       const pillText = pt.shortLabel;
+      const pinLabel = pt.isHQ ? pillText : `${num} ${pillText}`;
       const pillW = Math.max(66, pillText.length * 5.0 + 10);
       const pillH = 14.0;
       let pillX = pt.labelX - 5;
@@ -3379,7 +3386,7 @@
         : `<text x="${pt.x}" y="${pt.y + 3}" text-anchor="middle" fill="#FFF8EB" font-size="8.6" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" pointer-events="none">${num}</text>`;
 
       return `
-        <g class="brigade-map-node ${isAct ? 'active' : ''}" data-map-id="${escapeHtml(pt.id)}" aria-controls="bmap-detail-card" role="button" tabindex="0" aria-pressed="${isAct ? 'true' : 'false'}" aria-label="${escapeHtml(pt.title)}">
+        <g class="brigade-map-node ${isAct ? 'active' : ''}" data-map-id="${escapeHtml(pt.id)}" aria-controls="bmap-detail-card" role="button" tabindex="0" aria-pressed="${isAct ? 'true' : 'false'}" aria-label="${escapeHtml(pinLabel)}" aria-description="${escapeHtml(pt.title)}">
           ${leaderLine}
           <g class="map-pin" filter="url(#bmap-pin-shadow)">
             <circle class="map-core" cx="${pt.x}" cy="${pt.y}" r="${badgeR}" fill="${fill}" stroke="${strokeCol}" stroke-width="${isAct ? '1.35' : '1.05'}" />
@@ -4787,7 +4794,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       shelfGrid.innerHTML = items.map((item, idx) => {
         const isAct = item.id === current.id;
         return `
-          <button type="button" data-vit-id="${item.id}" aria-label="${escapeHtml(item.title)}" style="--stagger:${idx}" aria-current="${isAct ? 'true' : 'false'}"
+          <button type="button" data-vit-id="${item.id}" style="--stagger:${idx}" aria-current="${isAct ? 'true' : 'false'}"
             class="text-left group rounded-xl bg-[#121212] border transition-all duration-300 flex flex-col overflow-hidden cursor-pointer ${
               isAct ? 'border-bronze ring-1 ring-bronze shadow-xl shadow-bronze/15' : 'border-white/10 hover:border-bronze/50'
             }">
@@ -4798,7 +4805,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
             <span class="p-2.5 sm:p-3 flex-1 flex flex-col justify-between bg-charcoal/90 w-full border-t border-white/10">
               <span class="block">
                 <span class="block font-mono text-[8px] uppercase tracking-[0.14em] text-ash mb-0.5 truncate">${item.code}</span>
-                <span class="font-serif text-sm sm:text-[15px] text-parchment leading-snug group-hover:text-bronzeLight transition-colors line-clamp-2">${item.title}</span>
+                <span data-card-title class="font-serif text-sm sm:text-[15px] text-parchment leading-snug group-hover:text-bronzeLight transition-colors line-clamp-2">${item.title}</span>
               </span>
               <span class="block mt-1.5 font-mono text-[9px] text-bronze">${item.period}</span>
             </span>
@@ -5049,7 +5056,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       shelfGrid.innerHTML = items.map((item, idx) => {
         const isAct = item.id === current.id;
         return `
-          <button type="button" data-arc-id="${item.id}" aria-label="${escapeHtml(item.title)}" style="--stagger:${idx}" aria-current="${isAct ? 'true' : 'false'}"
+          <button type="button" data-arc-id="${item.id}" style="--stagger:${idx}" aria-current="${isAct ? 'true' : 'false'}"
             class="text-left group rounded-xl bg-[#111412] border transition-all duration-300 flex flex-col overflow-hidden cursor-pointer ${
               isAct ? 'border-bronze ring-1 ring-bronze shadow-xl shadow-bronze/15' : 'border-white/10 hover:border-bronze/50'
             }">
@@ -5061,7 +5068,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
             <span class="p-2.5 sm:p-3 flex-1 flex flex-col justify-between bg-charcoal/90 w-full border-t border-white/10">
               <span class="block">
                 <span class="block font-mono text-[8px] uppercase tracking-[0.14em] text-ash mb-0.5 truncate">${item.code}</span>
-                <span class="font-serif text-sm sm:text-[15px] text-parchment leading-snug group-hover:text-bronzeLight transition-colors line-clamp-2">${item.title}</span>
+                <span data-card-title class="font-serif text-sm sm:text-[15px] text-parchment leading-snug group-hover:text-bronzeLight transition-colors line-clamp-2">${item.title}</span>
               </span>
               <span class="block mt-1.5 font-mono text-[9px] text-bronze">${item.period}</span>
             </span>
@@ -5213,9 +5220,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
   function renderHeroAvatarHtml(h, sizeClass) {
     const mono = escapeHtml(h.monogram);
-    const fallback = `<span class="${sizeClass} rounded-xl border border-bronze/40 bg-gradient-to-br from-bronze/20 via-obsidian to-obsidian flex items-center justify-center shrink-0"><span class="font-serif text-base sm:text-lg font-semibold text-bronzeLight tracking-wide">${mono}</span></span>`;
+    const fallback = `<span aria-hidden="true" class="${sizeClass} rounded-xl border border-bronze/40 bg-gradient-to-br from-bronze/20 via-obsidian to-obsidian flex items-center justify-center shrink-0"><span class="font-serif text-base sm:text-lg font-semibold text-bronzeLight tracking-wide">${mono}</span></span>`;
     if (!h.photo) return fallback;
-    return `<span class="${sizeClass} rounded-xl border border-bronze/45 bg-obsidian overflow-hidden shrink-0 relative flex items-center justify-center">
+    return `<span aria-hidden="true" class="${sizeClass} rounded-xl border border-bronze/45 bg-obsidian overflow-hidden shrink-0 relative flex items-center justify-center">
       <span class="font-serif text-base sm:text-lg font-semibold text-bronzeLight/80">${mono}</span>
       <img src="${escapeHtml(h.photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover object-top hero-photo-filter" />
     </span>`;
@@ -5226,19 +5233,19 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       ? 'w-14 h-[70px] sm:w-16 sm:h-20'
       : (compact ? 'w-12 h-[60px] sm:w-14 sm:h-[70px]' : 'w-12 h-[60px] sm:w-14 sm:h-[72px]');
     return `
-      <button type="button" data-hero-id="${escapeHtml(h.id)}" aria-haspopup="dialog" aria-label="${escapeHtml(h.name)} · ${escapeHtml(h.shortRole)}" class="tree-node-card text-left w-full h-full rounded-2xl border ${isRoot ? 'border-bronze/45 bg-gradient-to-b from-[#151F1A] to-[#0E1512]' : 'border-white/[0.09] bg-[#101713]'} ${compact ? 'p-3.5 sm:p-4' : 'p-3.5 sm:p-4 lg:p-5'} flex flex-col justify-between gap-2.5 sm:gap-3 cursor-pointer relative overflow-hidden">
+      <button type="button" data-hero-id="${escapeHtml(h.id)}" aria-haspopup="dialog" aria-description="${escapeHtml(h.shortRole)}" class="tree-node-card text-left w-full h-full rounded-2xl border ${isRoot ? 'border-bronze/45 bg-gradient-to-b from-[#151F1A] to-[#0E1512]' : 'border-white/[0.09] bg-[#101713]'} ${compact ? 'p-3.5 sm:p-4' : 'p-3.5 sm:p-4 lg:p-5'} flex flex-col justify-between gap-2.5 sm:gap-3 cursor-pointer relative overflow-hidden">
         <span class="flex items-start gap-3 sm:gap-3.5">
           ${renderHeroAvatarHtml(h, avatarSize)}
           <span class="block min-w-0 flex-1">
             <span class="block font-mono text-[9px] uppercase tracking-[0.14em] text-bronze truncate mb-0.5">${escapeHtml(h.code)}</span>
-            <span class="block font-serif ${isRoot ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} text-parchment font-medium leading-snug mb-1">${escapeHtml(h.name)}</span>
+            <span data-card-title class="block font-serif ${isRoot ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} text-parchment font-medium leading-snug mb-1">${escapeHtml(h.name)}</span>
             ${h.years ? `<span class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="px-1.5 py-0.5 rounded bg-bronze/15 border border-bronze/30 font-mono text-[9px] text-bronzeLight">${escapeHtml(h.years)}</span></span>` : ''}
           </span>
         </span>
         <span class="text-xs text-ash leading-relaxed line-clamp-2 sm:line-clamp-3">${escapeHtml(h.shortDesc)}</span>
         <span class="pt-2 border-t border-white/[0.08] flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider text-bronzeLight">
           <span class="truncate">${escapeHtml(dict.memorialOpenCard)}</span>
-          <span class="shrink-0">→</span>
+          <span aria-hidden="true" class="shrink-0">→</span>
         </span>
       </button>
     `;
@@ -5756,7 +5763,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('hero-bg-img').alt = lang === 'be' ? 'Лясная партызанская зямлянка ў промнях світанку' : 'Партизанская землянка в лесу на рассвете';
     document.getElementById('about-panorama').alt = lang === 'be' ? 'Панарама музея Партызанскай славы гімназіі № 14 г. Мінска' : 'Панорама музея Партизанской славы гимназии № 14 Минска';
     document.getElementById('dugout-photo').alt = lang === 'be' ? 'Макет партызанскай зямлянкі ў цэнтры музейнай залы' : 'Макет партизанской землянки в центре музейного зала';
-    document.getElementById('lb-zoom-reset').setAttribute('aria-label', lang === 'be' ? 'Скінуць маштаб' : 'Сбросить масштаб');
     syncMobileLabel();
     syncCalendarPause();
 
@@ -5926,7 +5932,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (zInBtn) zInBtn.setAttribute('aria-disabled', String(lbZoom.scale >= 8));
     if (zOutBtn) zOutBtn.classList.toggle('opacity-40', lbZoom.scale <= 1);
     if (zInBtn) zInBtn.classList.toggle('opacity-40', lbZoom.scale >= 8);
-    stage.style.cursor = lbZoom.scale > 1 ? (lbZoom.dragging ? 'grabbing' : 'grab') : 'zoom-in';
+    stage.classList.toggle('lb-zoomed', lbZoom.scale > 1);
+    stage.style.cursor = lbZoom.scale > 1 ? (lbZoom.dragging ? 'grabbing' : 'grab') : '';
   }
 
   function zoomLightboxTo(nextScale, clientX, clientY, instant) {

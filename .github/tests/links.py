@@ -1,4 +1,6 @@
 """Проверки прямых ссылок и переходов между документами и биографиями."""
+import re
+
 from playwright.sync_api import expect
 
 
@@ -70,15 +72,19 @@ def check_catalog(page, base, lang):
         cards = page.locator(f"[{attr}]")
         expect(cards.first).to_be_visible()
         records = cards.evaluate_all("""(els, attr) => els.map(el =>
-            [el.getAttribute(attr), el.getAttribute('aria-label')])""", attr)
+            [el.getAttribute(attr), el.querySelector('[data-card-title]').textContent.trim()])""", attr)
         assert len(records) >= minimum and len(dict(records)) == len(records), (lang, view, records)
+        for i, (_, label) in enumerate(records):
+            assert label
+            words = r"\s+".join(map(re.escape, label.split()))
+            expect(cards.nth(i)).to_have_accessible_name(re.compile(words, re.I))
         for record, label in records:
             path = f"#/{view}/{record}"
             page.goto(base + path)
             expect(page).to_have_url(base + path)
             total += 1
             if view == "memorial":
-                expect(page.locator("#hero-modal-name")).to_have_text(label.split(" · ", 1)[0])
+                expect(page.locator("#hero-modal-name")).to_have_text(label)
                 check_no_copy_controls(page)
                 continue
             expect(page.locator(f"#{view}-item-title")).to_have_text(label)
