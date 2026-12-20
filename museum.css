@@ -71,6 +71,15 @@ select {
   object-fit: contain;
   flex-shrink: 0;
 }
+#lightbox-img.archive-scan {
+  position: relative;
+  max-width: none;
+  max-height: none;
+  will-change: auto;
+  transition-property: width, left, top;
+  transition-duration: .18s;
+  transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+}
 .lb-overlay-ctrl {
   transition: opacity 0.35s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }

@@ -111,6 +111,23 @@ def check_catalog(page, base, lang):
     print(f"OK {lang} — проверено прямых ссылок на материалы и обороты сканов: {total}", flush=True)
 
 
+def check_scan_size(page, percent):
+    """Масштаб скана задаётся от исходного файла, без повторного растяжения слоя."""
+    image = page.locator("#lightbox-img")
+    expect(page.locator("#lb-zoom-level")).to_have_text(f"{percent}%")
+    image.evaluate("el => el.decode()")
+    expect(image).to_have_css("transform", "none")
+    expect(image).to_have_css("will-change", "auto")
+    page.wait_for_function("""percent => {
+        const img = document.getElementById('lightbox-img');
+        const stage = document.getElementById('lightbox-stage').getBoundingClientRect();
+        const fit = Math.min(1, stage.width / img.naturalWidth, stage.height / img.naturalHeight);
+        const size = img.getBoundingClientRect();
+        return Math.abs(size.width - img.naturalWidth * fit * percent / 100) < 1 &&
+               Math.abs(size.height - img.naturalHeight * fit * percent / 100) < 1;
+    }""", arg=percent)
+
+
 def check_related_filters(page, base, lang):
     """Пройти отбор и вернуться к ссылке в документе и в биографии с клавиатуры."""
     find = page.locator
@@ -125,12 +142,16 @@ def check_related_filters(page, base, lang):
     expect(find("#archive-main-img")).to_be_visible()
     zoom = find("#archive-zoom-btn")
     zoom.press("Enter")
-    expect(find("#lb-zoom-level")).to_have_text("400%")
+    check_scan_size(page, 100)
+    for _ in range(10):
+        page.keyboard.press("=")
+    check_scan_size(page, 400)
     page.go_back()
     expect(find("#lightbox-modal")).to_be_hidden()
     expect(zoom).to_be_focused()
     page.go_forward()
     expect(find("#lightbox-modal")).to_be_visible()
+    check_scan_size(page, 100)
     page.keyboard.press("Escape")
     expect(zoom).to_be_focused()
     for link in (document, person):
@@ -180,7 +201,11 @@ def check_links(page, base, lang):
     direct("archive/arc-plakat-58/back")
     expect(find("#archive-side-back")).to_have_attribute("aria-pressed", "true")
     find("#archive-zoom-btn").click()
+    check_scan_size(page, 100)
+    find("#lb-zoom-in").click()
+    check_scan_size(page, 140)
     find("#lb-side-front").click()
+    check_scan_size(page, 100)
     page.keyboard.press("Escape")
     expect(page).to_have_url(base + "#/archive/arc-plakat-58")
     find("#archive-side-back").click()
@@ -215,9 +240,11 @@ def check_links(page, base, lang):
             expect(find("#archive-zoom-btn")).to_be_in_viewport(ratio=.99)
             find("#archive-zoom-btn").click()
             expect(find("#lightbox-img")).to_have_attribute("src", scan.get_attribute("src"))
-            expect(find("#lb-zoom-level")).to_have_text("400%")
+            check_scan_size(page, 100)
+            find("#lb-zoom-in").click()
+            check_scan_size(page, 140)
             find("#lb-zoom-reset").click()
-            expect(find("#lb-zoom-level")).to_have_text("100%")
+            check_scan_size(page, 100)
             find("#close-lightbox").click()
             expect(find("#archive-zoom-btn")).to_be_focused()
             find("#archive-back-btn").click()

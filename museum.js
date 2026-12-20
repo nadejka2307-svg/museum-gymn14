@@ -4479,7 +4479,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const route = currentRoute();
     if (route.page !== page) return;
     // Turning the page in the viewer keeps a single Back step for the scan.
-    if (page === 'archive' && lightboxShelf === 'archive' && history.state?.scanZoom) route.scanZoom = 1;
+    if (page === 'archive' && lightboxShelf === 'archive' && history.state?.scanZoom) {
+      route.scanZoom = history.state.scanZoom;
+    }
     if (page === 'chronicle' && activeTimelineIdx === DEFAULT_TIMELINE_IDX &&
         !location.hash.startsWith('#/chronicle/')) return;
     writeRoute(route, false, true);
@@ -5130,19 +5132,22 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     resetLightboxZoom();
   }
 
-  function openArchiveDocLightbox(scale = 1) {
+  function openArchiveDocLightbox(opener = 'frame') {
     const fromWall = archiveReturnTarget.type === 'memorial';
     if (fromWall && !history.state?.scanZoom) {
-      try { history.pushState({ ...currentRoute(), scanZoom: scale }, '', location.href); }
+      try { history.pushState({ ...currentRoute(), scanZoom: opener }, '', location.href); }
       catch { /* The close button still works without browser history. */ }
     }
     lightboxShelf = 'archive';
     populateArchiveLightbox();
     openModal('lightbox-modal');
-    // A touch activation or a Forward traversal may not focus the opener.
-    if (fromWall) lastFocusedEl = document.getElementById(scale > 1 ? 'archive-zoom-btn' : 'archive-stage-frame');
-    if (scale > 1) zoomLightboxTo(scale, null, null, true);
-    showLightboxControls();
+    // Measure the visible stage even when the scan was already cached.
+    applyLightboxTransform(true);
+    if (fromWall) {
+      // Older history entries used the initial zoom (4) to identify the button.
+      const button = opener === 'button' || opener === 4;
+      lastFocusedEl = document.getElementById(button ? 'archive-zoom-btn' : 'archive-stage-frame');
+    }
   }
 
   let activeHeroModalId = null;
@@ -5910,23 +5915,43 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const zInBtn = document.getElementById('lb-zoom-in');
     const zOutBtn = document.getElementById('lb-zoom-out');
     if (!img || !stage) return;
+    const archive = lightboxShelf === 'archive';
+    const bounds = archive ? stage.getBoundingClientRect() : null;
+    // Always measure from the source, never from the previous zoom level.
+    const fit = archive && img.naturalWidth && img.naturalHeight
+      ? Math.min(1, bounds.width / img.naturalWidth, bounds.height / img.naturalHeight) : 0;
     if (lbZoom.scale <= 1.001) {
       lbZoom.scale = 1;
       lbZoom.tx = 0;
       lbZoom.ty = 0;
     } else {
-      const baseW = img.offsetWidth || stage.clientWidth;
-      const baseH = img.offsetHeight || stage.clientHeight;
+      const baseW = fit ? img.naturalWidth * fit : img.offsetWidth || stage.clientWidth;
+      const baseH = fit ? img.naturalHeight * fit : img.offsetHeight || stage.clientHeight;
       // Allow the edges of a linked scan to move clear of the floating controls.
-      const edge = lightboxShelf === 'archive' && archiveReturnTarget.type === 'memorial'
+      const edge = archive && archiveReturnTarget.type === 'memorial'
         ? document.getElementById('lb-zoom-toolbar').offsetHeight + 24 : 0;
-      const maxX = Math.max(0, (baseW * lbZoom.scale - stage.clientWidth) / 2 + edge);
-      const maxY = Math.max(0, (baseH * lbZoom.scale - stage.clientHeight) / 2 + edge);
+      const maxX = Math.max(0, (baseW * lbZoom.scale - (bounds?.width ?? stage.clientWidth)) / 2 + edge);
+      const maxY = Math.max(0, (baseH * lbZoom.scale - (bounds?.height ?? stage.clientHeight)) / 2 + edge);
       lbZoom.tx = Math.max(-maxX, Math.min(maxX, lbZoom.tx));
       lbZoom.ty = Math.max(-maxY, Math.min(maxY, lbZoom.ty));
     }
-    img.style.transition = instant ? 'none' : 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
-    img.style.transform = `translate3d(${lbZoom.tx.toFixed(1)}px, ${lbZoom.ty.toFixed(1)}px, 0) scale(${lbZoom.scale})`;
+    if (archive) {
+      // Lay out the original JPEG at its requested size. Scaling a cached
+      // composited layer softens fine lettering, even at small magnifications.
+      img.classList.toggle('archive-scan', Boolean(fit));
+      img.style.transition = instant ? 'none' : '';
+      img.style.transform = 'none';
+      img.style.width = fit ? `${img.naturalWidth * fit * lbZoom.scale}px` : '';
+      img.style.left = `${lbZoom.tx}px`;
+      img.style.top = `${lbZoom.ty}px`;
+    } else {
+      if (img.classList.contains('archive-scan')) {
+        img.classList.remove('archive-scan');
+        img.style.width = img.style.left = img.style.top = '';
+      }
+      img.style.transition = instant ? 'none' : 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
+      img.style.transform = `translate3d(${lbZoom.tx.toFixed(1)}px, ${lbZoom.ty.toFixed(1)}px, 0) scale(${lbZoom.scale})`;
+    }
     if (label) label.textContent = `${Math.round(lbZoom.scale * 100)}%`;
     if (zOutBtn) zOutBtn.setAttribute('aria-disabled', String(lbZoom.scale <= 1));
     if (zInBtn) zInBtn.setAttribute('aria-disabled', String(lbZoom.scale >= 8));
@@ -7435,8 +7460,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       scrollToTopSafe();
       document.getElementById('archive-stage-frame').focus({ preventScroll: true });
     });
-    document.getElementById('archive-zoom-btn').addEventListener('click', () =>
-      openArchiveDocLightbox(archiveReturnTarget.type === 'memorial' ? 4 : 1));
+    document.getElementById('archive-zoom-btn').addEventListener('click', () => openArchiveDocLightbox('button'));
     document.getElementById('archive-stage-frame').addEventListener('click', () => openArchiveDocLightbox());
     document.getElementById('archive-stage-frame').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openArchiveDocLightbox(); }
@@ -7518,6 +7542,12 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       if (getOpenModalEl()?.id === 'lightbox-modal') applyLightboxTransform(true);
     };
     window.addEventListener('resize', clampPan, { passive: true });
+    // Text scaling and mobile browser controls can resize the stage alone.
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(() => {
+        if (lightboxShelf === 'archive') clampPan();
+      }).observe(lbStage);
+    }
     document.getElementById('lightbox-img').addEventListener('load', clampPan);
     lbStage.addEventListener('focusin', showLightboxControls);
     let lbSuppressClickUntil = 0;
