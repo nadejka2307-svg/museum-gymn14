@@ -2778,21 +2778,18 @@
   // =========================================================================
   let currentLang = 'be';
   let activeDateIdx = 0;
-  let activeHallIdx = 0;
   let activeHotspotIdx = null;
   let activeTimelineIdx = 0;
   let activeFilter = 'all';
   let openLightboxId = null;
+  let lightboxShelf = null;
   let activePage = 'hero';
   let activeSectionPageIdx = null;
-  let vitrineOpen = false;
   let vitrineFilter = 'all';
   let activeVitrineId = 'vit-nagrady';
-  let archiveOpen = false;
   let archiveFilter = 'all';
   let activeArchiveId = 'arc-plakat-58';
   let activeArchiveSide = 'front';
-  let memorialOpen = false;
   let memorialReturnTarget = { type: 'page', page: 'collections' };
 
   function escapeHtml(str) {
@@ -4012,7 +4009,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (tlYears) tlYears.scrollLeft = 0;
     const chronEl = document.getElementById('chronicle');
     if (chronEl && document.activeElement && chronEl.contains(document.activeElement)) {
-      try { document.activeElement.blur(); } catch (e) {}
+      try { document.activeElement.blur(); } catch {}
     }
   }
 
@@ -4366,12 +4363,36 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (prog) prog.style.transform = 'scaleX(0)';
   }
 
+  // The selected route is the single source of truth for the visible page.
+  // Detail views share the header tab of their parent, but keep their own URL.
+  const detailParents = {
+    section: 'exposition', vitrine: 'collections', archive: 'collections', memorial: 'collections'
+  };
+  const homeView = document.getElementById('home-view');
+  const detailViews = new Map(Object.keys(detailParents).map(page =>
+    [page, document.getElementById(`${page}-page-view`)]));
+  const viewRoots = [homeView, ...detailViews.values()];
+
+  function activatePage(page, sectionIndex = null) {
+    if (page !== 'chronicle') resetChroniclePage();
+    if (page !== 'dugout') resetDugoutSelection();
+    activePage = page;
+    activeSectionPageIdx = sectionIndex;
+    const current = detailViews.get(page) || homeView;
+    for (const view of viewRoots) {
+      view.classList.toggle('hidden', view !== current);
+      view.style.display = view === current ? 'block' : 'none';
+    }
+    current.classList.remove('page-enter');
+    return current;
+  }
+
   function updatePageTitle() {
     const dict = I18N[currentLang];
     const title = {
       about: dict.navAbout, exposition: dict.navExpo, dugout: dict.navDugoutFull,
       chronicle: dict.navChronicle, collections: dict.navCollections, visit: dict.navVisit
-    }[activePage];
+    }[detailParents[activePage] || activePage];
     document.title = title ? `${title} — ${dict.brandTitle}` : dict.pageTitle;
   }
 
@@ -4436,10 +4457,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
   // Store only public exhibit selections. Search queries and form fields stay out of history.
   function currentRoute() {
-    if (vitrineOpen) return { page: 'vitrine', returnTarget: vitrineReturnTarget, filter: vitrineFilter, id: activeVitrineId };
-    if (archiveOpen) return { page: 'archive', returnTarget: archiveReturnTarget, filter: archiveFilter, id: activeArchiveId, side: activeArchiveSide };
-    if (memorialOpen) return { page: 'memorial', returnTarget: memorialReturnTarget, id: activeHeroModalId, linked: memorialLinked };
-    if (activeSectionPageIdx !== null) return { page: 'section', sectionIdx: activeSectionPageIdx };
+    if (activePage === 'vitrine') return { page: activePage, returnTarget: vitrineReturnTarget, filter: vitrineFilter, id: activeVitrineId };
+    if (activePage === 'archive') return { page: activePage, returnTarget: archiveReturnTarget, filter: archiveFilter, id: activeArchiveId, side: activeArchiveSide };
+    if (activePage === 'memorial') return { page: activePage, returnTarget: memorialReturnTarget, id: activeHeroModalId, linked: memorialLinked };
+    if (activePage === 'section') return { page: activePage, sectionIdx: activeSectionPageIdx };
     if (activePage === 'chronicle') return { page: activePage, id: TIMELINE_EVENTS[currentLang][activeTimelineIdx].id };
     if (activePage === 'dugout') return { page: activePage, id: DUGOUT_HOTSPOTS[currentLang][activeHotspotIdx]?.id };
     if (activePage === 'collections') return { page: activePage, filter: activeFilter };
@@ -4451,7 +4472,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const route = currentRoute();
     if (route.page !== page) return;
     // Turning the page in the viewer keeps a single Back step for the scan.
-    if (page === 'archive' && lbArchiveMode && history.state?.scanZoom) route.scanZoom = 1;
+    if (page === 'archive' && lightboxShelf === 'archive' && history.state?.scanZoom) route.scanZoom = 1;
     if (page === 'chronicle' && activeTimelineIdx === DEFAULT_TIMELINE_IDX &&
         !location.hash.startsWith('#/chronicle/')) return;
     writeRoute(route, false, true);
@@ -4469,14 +4490,14 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       }
       if (push && !unchanged) history.pushState(route, '', hash);
       else history.replaceState(route, '', unchanged ? location.href : hash);
-    } catch (e) {
+    } catch {
       if (push && location.hash !== hash) location.hash = hash;
     }
     renderedHref = location.href;
   }
 
   function updateActiveNavStyles() {
-    const activeNavKey = (vitrineOpen || archiveOpen || memorialOpen) ? 'collections' : (activeSectionPageIdx !== null ? 'exposition' : activePage);
+    const activeNavKey = detailParents[activePage] || activePage;
     document.querySelectorAll('header nav a[data-nav-page]').forEach((a) => {
       const isAct = a.getAttribute('data-nav-page') === activeNavKey;
       a.classList.toggle('text-bronzeLight', isAct);
@@ -4531,41 +4552,22 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   function _applyOpenPage(pageId, selectedIndex) {
     const validPages = ['hero', 'about', 'exposition', 'dugout', 'chronicle', 'collections', 'visit'];
     const target = validPages.includes(pageId) ? pageId : 'hero';
-    if (target !== 'chronicle') resetChroniclePage();
-    if (target !== 'dugout') resetDugoutSelection();
-    activePage = target;
-    activeSectionPageIdx = null;
-    vitrineOpen = false;
-    archiveOpen = false;
-    const vitEl = document.getElementById('vitrine-page-view');
-    if (vitEl) { vitEl.classList.add('hidden'); vitEl.style.display = 'none'; }
-    memorialOpen = false;
-    const arcEl = document.getElementById('archive-page-view');
-    if (arcEl) { arcEl.classList.add('hidden'); arcEl.style.display = 'none'; }
-    const memEl = document.getElementById('memorial-page-view');
-    if (memEl) { memEl.classList.add('hidden'); memEl.style.display = 'none'; }
-
-    const homeEl = document.getElementById('home-view');
-    const secView = document.getElementById('section-page-view');
-    secView.classList.add('hidden');
-    secView.style.display = 'none';
-    homeEl.classList.remove('hidden');
-    homeEl.style.display = 'block';
-
-    let firstShown = null;
+    const root = activatePage(target);
+    const visible = [];
     document.querySelectorAll('[data-page-view]').forEach((el) => {
-      const show = el.getAttribute('data-page-view') === target;
+      const show = el.dataset.pageView === target;
+      el.classList.toggle('hidden', !show);
       if (show) {
-        el.classList.remove('hidden', 'page-enter');
+        el.classList.remove('page-enter');
         el.style.display = el.classList.contains('flex') ? 'flex' : 'block';
-        void el.offsetWidth;
-        el.classList.add('page-enter');
-        if (!firstShown) firstShown = el;
+        visible.push(el);
       } else {
-        el.classList.add('hidden');
         el.style.display = 'none';
       }
     });
+    // Restart the entrance animation with one layout read, even on multi-part pages.
+    void root.offsetWidth;
+    visible.forEach(el => el.classList.add('page-enter'));
 
     updatePageTitle();
     if (target === 'chronicle' && (selectedIndex === null || TIMELINE_EVENTS[currentLang][selectedIndex])) {
@@ -4579,7 +4581,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     updateActiveNavStyles();
     syncHeroCanvas();
 
-    scrollToTopSafe(firstShown || homeEl);
+    scrollToTopSafe(visible[0] || root);
     // On a phone the selected card can be below a full screen of controls.
     if (Number.isInteger(selectedIndex) && (target === 'chronicle' || target === 'dugout')) {
       const card = document.getElementById(target === 'chronicle' ? 'timeline-card-body' : 'hotspot-details');
@@ -4597,36 +4599,13 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   function _applyOpenSectionPage(idx) {
     const total = HALLS[currentLang].length;
     const safeIdx = ((idx % total) + total) % total;
-    resetChroniclePage();
-    resetDugoutSelection();
-    activePage = 'exposition';
-    activeHallIdx = safeIdx;
-    activeSectionPageIdx = safeIdx;
-    vitrineOpen = false;
-    archiveOpen = false;
-    const vitEl = document.getElementById('vitrine-page-view');
-    if (vitEl) { vitEl.classList.add('hidden'); vitEl.style.display = 'none'; }
-    memorialOpen = false;
-    const arcEl = document.getElementById('archive-page-view');
-    if (arcEl) { arcEl.classList.add('hidden'); arcEl.style.display = 'none'; }
-    const memEl = document.getElementById('memorial-page-view');
-    if (memEl) { memEl.classList.add('hidden'); memEl.style.display = 'none'; }
-    const homeEl = document.getElementById('home-view');
-    const secView = document.getElementById('section-page-view');
-    homeEl.classList.add('hidden');
-    homeEl.style.display = 'none';
-    secView.classList.remove('hidden', 'page-enter');
-    secView.style.display = 'block';
+    const secView = activatePage('section', safeIdx);
     renderSectionPage();
     void secView.offsetWidth;
     secView.classList.add('page-enter');
     updateActiveNavStyles();
     syncHeroCanvas();
     scrollToTopSafe(secView);
-  }
-
-  function showHomeView(scrollTargetId, pushState) {
-    openPage(scrollTargetId || 'hero', pushState);
   }
 
   function handleRouteFromHash() {
@@ -4709,12 +4688,21 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   let lastVitrineGridKey = '';
   let vitrineReturnTarget = { type: 'page', page: 'collections' };
 
-  function getVitrineBackLabel(dict) {
-    if (vitrineReturnTarget && vitrineReturnTarget.type === 'section') {
-      const secNum = `0${vitrineReturnTarget.idx + 1}`;
-      return currentLang === 'be' ? `Да раздзела ${secNum}` : `К разделу ${secNum}`;
-    }
-    return dict.vitrineBack;
+  function getCollectionBackLabel(target, fallback) {
+    if (target?.type === 'memorial') return recordLabels[currentLang].back;
+    if (target?.type !== 'section') return fallback;
+    const secNum = `0${target.idx + 1}`;
+    return currentLang === 'be' ? `Да раздзела ${secNum}` : `К разделу ${secNum}`;
+  }
+
+  function showCollectionPage(page, render) {
+    const view = activatePage(page);
+    render();
+    scrollToTopSafe(view);
+    void view.offsetWidth;
+    view.classList.add('page-enter');
+    updateActiveNavStyles();
+    syncHeroCanvas();
   }
 
   function renderShelfFilters(page, attr, filters, selected, list, labels, count) {
@@ -4739,7 +4727,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function renderVitrinePage() {
-    if (!vitrineOpen) return;
+    if (activePage !== 'vitrine') return;
     const dict = I18N[currentLang];
     const items = getFilteredVitrineItems();
     if (!items.some((x) => x.id === activeVitrineId) && items.length > 0) {
@@ -4749,7 +4737,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const curIdx = items.indexOf(current);
 
     document.title = `${current.title} — ${dict.brandTitle}`;
-    document.getElementById('vitrine-back-label').textContent = getVitrineBackLabel(dict);
+    document.getElementById('vitrine-back-label').textContent = getCollectionBackLabel(vitrineReturnTarget, dict.vitrineBack);
     document.getElementById('vitrine-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
       <span class="text-bronze">/</span>
@@ -4834,7 +4822,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function openVitrinePage(pushState, returnTarget, initialId) {
-    const source = returnTarget || collectionSource(vitrineOpen, vitrineReturnTarget);
+    const source = returnTarget || collectionSource(activePage === 'vitrine', vitrineReturnTarget);
     runSmoothPageTransition(() => {
       vitrineReturnTarget = source;
       _applyOpenVitrinePage(pushState, initialId);
@@ -4842,45 +4830,13 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function _applyOpenVitrinePage(pushState, initialId) {
-    const wasAlreadyOpen = vitrineOpen;
-    vitrineOpen = true;
-    archiveOpen = false;
-    memorialOpen = false;
-    const arcEl = document.getElementById('archive-page-view');
-    if (arcEl) { arcEl.classList.add('hidden'); arcEl.style.display = 'none'; }
-    const memEl = document.getElementById('memorial-page-view');
-    if (memEl) { memEl.classList.add('hidden'); memEl.style.display = 'none'; }
-    resetChroniclePage();
-    resetDugoutSelection();
-    activePage = 'collections';
-    activeSectionPageIdx = null;
-    if (initialId) {
+    if (initialId || (activePage !== 'vitrine' && pushState !== false)) {
       vitrineFilter = 'all';
-      activeVitrineId = initialId;
-      lastVitrineGridKey = '';
-    } else if (!wasAlreadyOpen && pushState !== false) {
-      vitrineFilter = 'all';
-      activeVitrineId = VITRINE_EXHIBITS[currentLang][0].id;
+      activeVitrineId = initialId || VITRINE_EXHIBITS[currentLang][0].id;
       lastVitrineGridKey = '';
     }
-    const homeEl = document.getElementById('home-view');
-    const secView = document.getElementById('section-page-view');
-    const vitView = document.getElementById('vitrine-page-view');
-    homeEl.classList.add('hidden');
-    homeEl.style.display = 'none';
-    secView.classList.add('hidden');
-    secView.style.display = 'none';
-    vitView.classList.remove('hidden', 'page-enter');
-    vitView.style.display = 'block';
-    renderVitrinePage();
-    scrollToTopSafe(vitView);
-    void vitView.offsetWidth;
-    vitView.classList.add('page-enter');
-    updateActiveNavStyles();
-    syncHeroCanvas();
+    showCollectionPage('vitrine', renderVitrinePage);
   }
-
-  let lbVitrineMode = false;
 
   function setLightboxNavVisible(show, counterText) {
     const prevBtn = document.getElementById('lb-prev-btn');
@@ -4895,7 +4851,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       counterEl.classList.toggle('hidden', !show);
       if (counterText) counterEl.textContent = counterText;
     }
-    if (!show || !lbArchiveMode) {
+    if (!show || lightboxShelf !== 'archive') {
       const lbSide = document.getElementById('lb-side-toggle');
       if (lbSide) { lbSide.classList.add('hidden'); lbSide.classList.remove('flex'); }
     }
@@ -4906,7 +4862,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const btnF = document.getElementById('lb-side-front');
     const btnB = document.getElementById('lb-side-back');
     if (!wrap || !btnF || !btnB) return;
-    if (hasBack && lbArchiveMode) {
+    if (hasBack && lightboxShelf === 'archive') {
       const dict = I18N[currentLang];
       wrap.classList.remove('hidden');
       wrap.classList.add('flex');
@@ -4944,20 +4900,33 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     resetLightboxZoom();
   }
 
-  function stepVitrineLightbox(delta) {
-    const items = getFilteredVitrineItems();
-    if (!items.length) return;
-    const idx = items.findIndex((x) => x.id === activeVitrineId);
-    const nextIdx = (idx + delta + items.length) % items.length;
-    activeVitrineId = items[nextIdx].id;
-    renderVitrinePage();
-    populateVitrineLightbox();
+  function stepShelfItem(page, delta) {
+    const archive = page === 'archive';
+    const items = archive ? getFilteredArchiveItems() : getFilteredVitrineItems();
+    if (!items.length) return false;
+    const id = archive ? activeArchiveId : activeVitrineId;
+    const index = items.findIndex(item => item.id === id);
+    const next = items[(index + delta + items.length) % items.length];
+    if (archive) {
+      activeArchiveId = next.id;
+      activeArchiveSide = 'front';
+      renderArchivePage();
+    } else {
+      activeVitrineId = next.id;
+      renderVitrinePage();
+    }
+    return true;
+  }
+
+  function stepShelfLightbox(delta) {
+    if (!lightboxShelf || !stepShelfItem(lightboxShelf, delta)) return;
+    if (lightboxShelf === 'archive') populateArchiveLightbox();
+    else populateVitrineLightbox();
     showLightboxControls();
   }
 
   function openVitrineArtifactLightbox() {
-    lbArchiveMode = false;
-    lbVitrineMode = true;
+    lightboxShelf = 'vitrine';
     populateVitrineLightbox();
     openModal('lightbox-modal');
     showLightboxControls();
@@ -4965,7 +4934,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
   let lastArchiveGridKey = '';
   let archiveReturnTarget = { type: 'page', page: 'collections' };
-  let lbArchiveMode = false;
 
   function getFilteredArchiveItems() {
     const all = ARCHIVE_DOCS[currentLang];
@@ -4973,17 +4941,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     return archiveFilter === 'all' ? all : all.filter(item => item.category === archiveFilter);
   }
 
-  function getArchiveBackLabel(dict) {
-    if (archiveReturnTarget.type === 'memorial') return recordLabels[currentLang].back;
-    if (archiveReturnTarget && archiveReturnTarget.type === 'section') {
-      const secNum = `0${archiveReturnTarget.idx + 1}`;
-      return currentLang === 'be' ? `Да раздзела ${secNum}` : `К разделу ${secNum}`;
-    }
-    return dict.archiveBack;
-  }
-
   function renderArchivePage() {
-    if (!archiveOpen) return;
+    if (activePage !== 'archive') return;
     const dict = I18N[currentLang];
     const items = getFilteredArchiveItems();
     if (!items.some((x) => x.id === activeArchiveId) && items.length > 0) {
@@ -4995,7 +4954,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (!current.backImage) activeArchiveSide = 'front';
 
     document.title = `${current.title} — ${dict.brandTitle}`;
-    document.getElementById('archive-back-label').textContent = getArchiveBackLabel(dict);
+    document.getElementById('archive-back-label').textContent = getCollectionBackLabel(archiveReturnTarget, dict.archiveBack);
     document.getElementById('archive-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
       <span class="text-bronze">/</span>
@@ -5126,7 +5085,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function openArchivePage(pushState, returnTarget, initialId) {
-    const source = returnTarget || collectionSource(archiveOpen, archiveReturnTarget);
+    const source = returnTarget || collectionSource(activePage === 'archive', archiveReturnTarget);
     runSmoothPageTransition(() => {
       archiveReturnTarget = source;
       _applyOpenArchivePage(pushState, initialId);
@@ -5134,45 +5093,13 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function _applyOpenArchivePage(pushState, initialId) {
-    const wasAlreadyOpen = archiveOpen;
-    archiveOpen = true;
-    vitrineOpen = false;
-    memorialOpen = false;
-    const memEl = document.getElementById('memorial-page-view');
-    if (memEl) { memEl.classList.add('hidden'); memEl.style.display = 'none'; }
-    resetChroniclePage();
-    resetDugoutSelection();
-    activePage = 'collections';
-    activeSectionPageIdx = null;
-    if (initialId) {
+    if (initialId || (activePage !== 'archive' && pushState !== false)) {
       archiveFilter = 'all';
-      activeArchiveId = initialId;
-      activeArchiveSide = 'front';
-      lastArchiveGridKey = '';
-    } else if (!wasAlreadyOpen && pushState !== false) {
-      archiveFilter = 'all';
-      activeArchiveId = ARCHIVE_DOCS[currentLang][0].id;
+      activeArchiveId = initialId || ARCHIVE_DOCS[currentLang][0].id;
       activeArchiveSide = 'front';
       lastArchiveGridKey = '';
     }
-    const homeEl = document.getElementById('home-view');
-    const secView = document.getElementById('section-page-view');
-    const vitView = document.getElementById('vitrine-page-view');
-    const arcView = document.getElementById('archive-page-view');
-    homeEl.classList.add('hidden');
-    homeEl.style.display = 'none';
-    secView.classList.add('hidden');
-    secView.style.display = 'none';
-    vitView.classList.add('hidden');
-    vitView.style.display = 'none';
-    arcView.classList.remove('hidden', 'page-enter');
-    arcView.style.display = 'block';
-    renderArchivePage();
-    scrollToTopSafe(arcView);
-    void arcView.offsetWidth;
-    arcView.classList.add('page-enter');
-    updateActiveNavStyles();
-    syncHeroCanvas();
+    showCollectionPage('archive', renderArchivePage);
   }
 
   function populateArchiveLightbox() {
@@ -5196,39 +5123,19 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     resetLightboxZoom();
   }
 
-  function stepArchiveLightbox(delta) {
-    const items = getFilteredArchiveItems();
-    if (!items.length) return;
-    const idx = items.findIndex((x) => x.id === activeArchiveId);
-    const nextIdx = (idx + delta + items.length) % items.length;
-    activeArchiveId = items[nextIdx].id;
-    activeArchiveSide = 'front';
-    renderArchivePage();
-    populateArchiveLightbox();
-    showLightboxControls();
-  }
-
   function openArchiveDocLightbox(scale = 1) {
     const fromWall = archiveReturnTarget.type === 'memorial';
     if (fromWall && !history.state?.scanZoom) {
       try { history.pushState({ ...currentRoute(), scanZoom: scale }, '', location.href); }
       catch { /* The close button still works without browser history. */ }
     }
-    lbVitrineMode = false;
-    lbArchiveMode = true;
+    lightboxShelf = 'archive';
     populateArchiveLightbox();
     openModal('lightbox-modal');
     // A touch activation or a Forward traversal may not focus the opener.
     if (fromWall) lastFocusedEl = document.getElementById(scale > 1 ? 'archive-zoom-btn' : 'archive-stage-frame');
     if (scale > 1) zoomLightboxTo(scale, null, null, true);
     showLightboxControls();
-  }
-  function getMemorialBackLabel(dict) {
-    if (memorialReturnTarget && memorialReturnTarget.type === 'section') {
-      const secNum = `0${memorialReturnTarget.idx + 1}`;
-      return currentLang === 'be' ? `Да раздзела ${secNum}` : `К разделу ${secNum}`;
-    }
-    return dict.memorialBack;
   }
 
   let activeHeroModalId = null;
@@ -5247,55 +5154,61 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     };
   }
 
-  function getOrderedMemorialHeroes() {
-    const heroes = MEMORIAL_HEROES[currentLang];
-    const st = BRIGADE_STRUCTURE[currentLang];
-    if (!st) return heroes;
-    const byId = Object.create(null);
-    heroes.forEach((h) => { byId[h.id] = h; });
-    const orderedIds = [
-      ...(st.tier1Ids || []),
-      ...(st.tier2Ids || []),
-      ...(st.detachments || []).flatMap((d) => d.heroIds || []),
-      ...(st.spunOff || []).flatMap((s) => s.heroIds || [])
-    ];
-    const seen = new Set();
-    const ordered = [];
-    orderedIds.forEach((id) => {
-      if (byId[id] && !seen.has(id)) {
-        seen.add(id);
-        ordered.push(byId[id]);
+  // Catalog data is static. Cache only museum records, never visitors' queries.
+  const memorialCatalogs = new Map();
+  const memorialSearchText = new Map();
+
+  function getMemorialCatalog(lang) {
+    if (memorialCatalogs.has(lang)) return memorialCatalogs.get(lang);
+    const brigade = BRIGADE_STRUCTURE[lang];
+    const byId = new Map(MEMORIAL_HEROES[lang].map(hero => [hero.id, hero]));
+    const order = new Set([...brigade.tier1Ids, ...brigade.tier2Ids]);
+    const unitNames = new Map();
+    for (const unit of [...brigade.detachments, ...brigade.spunOff]) {
+      for (const id of unit.heroIds) {
+        order.add(id);
+        if (!unitNames.has(id)) unitNames.set(id, []);
+        unitNames.get(id).push(unit.name);
       }
-    });
-    heroes.forEach((h) => {
-      if (!seen.has(h.id)) ordered.push(h);
-    });
-    return ordered;
+    }
+    // Keep biographies outside the brigade tree available at the end of the list.
+    for (const id of byId.keys()) order.add(id);
+    const ordered = Array.from(order, id => byId.get(id)).filter(Boolean);
+    const catalog = { byId, ordered, unitNames };
+    memorialCatalogs.set(lang, catalog);
+    return catalog;
+  }
+
+  function getMemorialSearchText(id) {
+    if (memorialSearchText.has(id)) return memorialSearchText.get(id);
+    const parts = [];
+    for (const lang of ['be', 'ru']) {
+      const { byId, unitNames } = getMemorialCatalog(lang);
+      const h = byId.get(id);
+      if (!h) continue;
+      parts.push(h.name, h.code, h.shortRole, h.shortDesc, h.unit, h.role, h.born, h.bio,
+        ...(h.awards || []), ...(unitNames.get(id) || []));
+    }
+    const text = normalizeSearchText(parts.join(' '));
+    memorialSearchText.set(id, text);
+    return text;
   }
 
   function getFilteredMemorialHeroes() {
-    const all = getOrderedMemorialHeroes();
-    const heroes = memorialLinked ? all.filter(hero => linkedHeroes.has(hero.id)) : all;
+    const { ordered } = getMemorialCatalog(currentLang);
     const terms = normalizeSearchText(memorialQuery).split(/[^a-zа-я0-9]+/).filter(Boolean);
-    if (!terms.length) return heroes;
-    const altLang = currentLang === 'be' ? 'ru' : 'be';
-    const altById = Object.create(null);
-    (MEMORIAL_HEROES[altLang] || []).forEach((item) => { altById[item.id] = item; });
-    const unitNames = Object.create(null);
-    [currentLang, altLang].forEach((lang) => {
-      const structure = BRIGADE_STRUCTURE[lang];
-      [...structure.detachments, ...structure.spunOff].forEach((unit) => {
-        unit.heroIds.forEach((id) => { unitNames[id] = `${unitNames[id] || ''} ${unit.name}`; });
-      });
+    if (!terms.length && !memorialLinked) return ordered;
+    return ordered.filter(hero => {
+      if (memorialLinked && !linkedHeroes.has(hero.id)) return false;
+      if (!terms.length) return true;
+      const text = getMemorialSearchText(hero.id);
+      return terms.every(term => text.includes(term));
     });
-    return heroes.filter((h) => {
-      const alt = altById[h.id];
-      const parts = [h.name, h.code, h.shortRole, h.shortDesc, h.unit, h.role, h.born, h.bio, (h.awards || []).join(' ')];
-      if (alt) parts.push(alt.name, alt.code, alt.shortRole, alt.shortDesc, alt.unit, alt.role, alt.born, alt.bio, (alt.awards || []).join(' '));
-      parts.push(unitNames[h.id]);
-      const text = normalizeSearchText(parts.join(' '));
-      return terms.every((term) => text.includes(term));
-    });
+  }
+
+  function getHeroPool(id) {
+    const filtered = getFilteredMemorialHeroes();
+    return filtered.some(hero => hero.id === id) ? filtered : getMemorialCatalog(currentLang).ordered;
   }
 
   function renderHeroAvatarHtml(h, sizeClass) {
@@ -5332,8 +5245,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function renderHeroModal(heroId) {
-    const filtered = getFilteredMemorialHeroes();
-    const pool = filtered.some((x) => x.id === heroId) ? filtered : getOrderedMemorialHeroes();
+    const pool = getHeroPool(heroId);
     const idx = Math.max(0, pool.findIndex((x) => x.id === heroId));
     const h = pool[idx];
     if (!h) return;
@@ -5442,8 +5354,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function stepHeroModal(delta) {
-    const filtered = getFilteredMemorialHeroes();
-    const pool = filtered.some((x) => x.id === activeHeroModalId) ? filtered : getOrderedMemorialHeroes();
+    const pool = getHeroPool(activeHeroModalId);
     if (pool.length < 2) return;
     const idx = Math.max(0, pool.findIndex((x) => x.id === activeHeroModalId));
     const nextHero = pool[(idx + delta + pool.length) % pool.length];
@@ -5584,7 +5495,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   };
 
   function renderMemorialGridOnly() {
-    if (!memorialOpen) return;
+    if (activePage !== 'memorial') return;
     const dict = I18N[currentLang];
     const ui = getMemorialUiText();
     const filtered = getFilteredMemorialHeroes();
@@ -5707,12 +5618,12 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function renderMemorialPage() {
-    if (!memorialOpen) return;
+    if (activePage !== 'memorial') return;
     const dict = I18N[currentLang];
     const ui = getMemorialUiText();
 
     document.title = `${dict.memorialHeading} — ${dict.brandTitle}`;
-    document.getElementById('memorial-back-label').textContent = getMemorialBackLabel(dict);
+    document.getElementById('memorial-back-label').textContent = getCollectionBackLabel(memorialReturnTarget, dict.memorialBack);
     document.getElementById('memorial-breadcrumb').innerHTML = `
       <button type="button" data-crumb-page="hero" class="hover:text-bronzeLight transition-colors">${dict.secBreadcrumbHome}</button>
       <span class="text-bronze">/</span>
@@ -5739,7 +5650,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function openMemorialPage(pushState, returnTarget, heroId) {
-    const source = returnTarget || collectionSource(memorialOpen, memorialReturnTarget);
+    const source = returnTarget || collectionSource(activePage === 'memorial', memorialReturnTarget);
     runSmoothPageTransition(() => {
       memorialReturnTarget = source;
       _applyOpenMemorialPage(pushState, heroId);
@@ -5753,29 +5664,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         !getFilteredMemorialHeroes().some((hero) => hero.id === heroId))) {
       memorialQuery = '';
     }
-    memorialOpen = true;
-    vitrineOpen = false;
-    archiveOpen = false;
-    resetChroniclePage();
-    resetDugoutSelection();
-    activePage = 'collections';
-    activeSectionPageIdx = null;
-    const homeEl = document.getElementById('home-view');
-    const secView = document.getElementById('section-page-view');
-    const vitView = document.getElementById('vitrine-page-view');
-    const arcView = document.getElementById('archive-page-view');
-    const memView = document.getElementById('memorial-page-view');
-    [homeEl, secView, vitView, arcView].forEach((el) => {
-      if (el) { el.classList.add('hidden'); el.style.display = 'none'; }
-    });
-    memView.classList.remove('hidden', 'page-enter');
-    memView.style.display = 'block';
-    renderMemorialPage();
-    scrollToTopSafe(memView);
-    void memView.offsetWidth;
-    memView.classList.add('page-enter');
-    updateActiveNavStyles();
-    syncHeroCanvas();
+    showCollectionPage('memorial', renderMemorialPage);
     if (heroId) openHeroDetailModal(heroId);
   }
 
@@ -5882,7 +5771,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       btnRu.className = 'px-1.5 sm:px-2 py-0.5 rounded-full bg-bronze text-obsidian font-semibold transition-all leading-tight';
       btnBe.className = 'px-1.5 sm:px-2 py-0.5 rounded-full text-ash hover:text-parchment transition-all leading-tight';
     }
-    try { localStorage.setItem('gymn14_museum_lang', lang); } catch (e) {}
+    try { localStorage.setItem('gymn14_museum_lang', lang); } catch {}
 
     renderCalendarDate(false);
     renderHalls();
@@ -5892,11 +5781,11 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     renderBookingSelect();
     if (openLightboxId) populateLightbox(openLightboxId);
     if (activeSectionPageIdx !== null) renderSectionPage();
-    if (vitrineOpen) renderVitrinePage();
-    if (lbVitrineMode) populateVitrineLightbox();
-    if (archiveOpen) renderArchivePage();
-    if (lbArchiveMode) populateArchiveLightbox();
-    if (memorialOpen) renderMemorialPage();
+    if (activePage === 'vitrine') renderVitrinePage();
+    if (lightboxShelf === 'vitrine') populateVitrineLightbox();
+    if (activePage === 'archive') renderArchivePage();
+    if (lightboxShelf === 'archive') populateArchiveLightbox();
+    if (activePage === 'memorial') renderMemorialPage();
     if (activeHeroModalId && !document.getElementById('hero-detail-modal').classList.contains('hidden')) renderHeroModal(activeHeroModalId);
     observeMuseumDetails();
   }
@@ -5947,7 +5836,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   function closeModal(id, keepFocus) {
     const el = document.getElementById(id);
     if (!el || el.classList.contains('hidden')) return;
-    if (id === 'lightbox-modal' && lbArchiveMode && !keepFocus && history.state?.scanZoom) {
+    if (id === 'lightbox-modal' && lightboxShelf === 'archive' && !keepFocus && history.state?.scanZoom) {
       history.back();
       return;
     }
@@ -5972,11 +5861,14 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
       const exit = document.exitFullscreen || document.webkitExitFullscreen;
       if (fullscreen === el && exit) {
-        try { Promise.resolve(exit.call(document)).catch(() => {}); } catch (e) { /* Already closed. */ }
+        try { Promise.resolve(exit.call(document)).catch(() => {}); } catch { /* Already closed. */ }
       }
     }
     if (id === 'lightbox-modal') {
-      openLightboxId = null; lbVitrineMode = false; lbArchiveMode = false; setLightboxNavVisible(false); resetLightboxZoom();
+      openLightboxId = null;
+      lightboxShelf = null;
+      setLightboxNavVisible(false);
+      resetLightboxZoom();
       const st = document.getElementById('lightbox-stage');
       if (st) st.classList.remove('lb-controls-hidden');
     }
@@ -6020,7 +5912,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       const baseW = img.offsetWidth || stage.clientWidth;
       const baseH = img.offsetHeight || stage.clientHeight;
       // Allow the edges of a linked scan to move clear of the floating controls.
-      const edge = lbArchiveMode && archiveReturnTarget.type === 'memorial'
+      const edge = lightboxShelf === 'archive' && archiveReturnTarget.type === 'memorial'
         ? document.getElementById('lb-zoom-toolbar').offsetHeight + 24 : 0;
       const maxX = Math.max(0, (baseW * lbZoom.scale - stage.clientWidth) / 2 + edge);
       const maxY = Math.max(0, (baseH * lbZoom.scale - stage.clientHeight) / 2 + edge);
@@ -6094,8 +5986,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       openMemorialPage();
       return;
     }
-    lbVitrineMode = false;
-    lbArchiveMode = false;
+    lightboxShelf = null;
     setLightboxNavVisible(false);
     openLightboxId = colId;
     populateLightbox(colId);
@@ -6116,10 +6007,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const altLang = currentLang === 'be' ? 'ru' : 'be';
     const results = [];
     const addGroup = (type, data, label, describe, getText) => {
+      const translations = new Map(data[altLang].map(item => [item.id, item]));
       data[currentLang].forEach((entry, idx) => {
-        const alternate = entry.id
-          ? data[altLang].find((item) => item.id === entry.id)
-          : data[altLang][idx];
+        const alternate = entry.id ? translations.get(entry.id) : data[altLang][idx];
         const [code, title, sub] = describe(entry);
         const headings = [code, title, sub];
         const details = [getText(entry, currentLang, idx)];
@@ -6149,12 +6039,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       });
     addGroup('memorial', MEMORIAL_HEROES, dict.searchGroupMemorial,
       (m) => [m.code, m.name, m.shortRole || m.role],
-      (m, lang) => {
-        const brigade = BRIGADE_STRUCTURE[lang];
-        const units = [...brigade.detachments, ...brigade.spunOff]
-          .filter((unit) => unit.heroIds.includes(m.id)).map((unit) => unit.name);
-        return [m.years, m.shortDesc, m.unit, m.role, m.born, m.bio, m.awards, m.sourceLabel, units];
-      });
+      (m, lang) => [m.years, m.shortDesc, m.unit, m.role, m.born, m.bio, m.awards, m.sourceLabel,
+        getMemorialCatalog(lang).unitNames.get(m.id) || []]);
     addGroup('chronicle', TIMELINE_EVENTS, dict.searchGroupChronicle,
       (t) => [t.year, t.title, t.date],
       (t, lang, idx) => [t.body, t.tags, t.quote, t.source, TIMELINE_SUBLABELS[lang][idx]]);
@@ -6165,32 +6051,30 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     return results;
   }
 
-  function matchesQuery(item, query) {
-    return item.haystack.includes(query) || query.split(' ').every((word) => item.haystack.includes(word));
+  function findMuseumResults(query) {
+    const index = buildMuseumSearchIndex();
+    if (!query) return index;
+    const terms = query.split(' ');
+    const headings = [];
+    const details = [];
+    // Prioritize exact heading phrases and keep catalog order within each group.
+    for (const item of index) {
+      if (item.headings.includes(query)) headings.push(item);
+      else if (terms.every(term => item.haystack.includes(term))) details.push(item);
+    }
+    return headings.concat(details);
   }
 
-  function highlightActiveSearchResult() {
-    const btns = Array.from(document.querySelectorAll('#museum-search-results [data-search-type]'));
-    if (!btns.length) return;
-    activeSearchResultIdx = Math.max(0, Math.min(btns.length - 1, activeSearchResultIdx));
-    btns.forEach((btn, idx) => {
-      const isAct = idx === activeSearchResultIdx;
-      btn.classList.toggle('border-bronze/50', isAct);
-      btn.classList.toggle('bg-obsidian/90', isAct);
-      btn.classList.toggle('border-transparent', !isAct);
-      btn.setAttribute('aria-selected', String(isAct));
-    });
-    const active = btns[activeSearchResultIdx];
-    document.getElementById('museum-search-input').setAttribute('aria-activedescendant', active.id);
-    active.scrollIntoView({ block: 'nearest' });
+  function setSearchOptionSelected(option, selected) {
+    option.classList.toggle('border-bronze/50', selected);
+    option.classList.toggle('bg-obsidian/90', selected);
+    option.classList.toggle('border-transparent', !selected);
+    option.setAttribute('aria-selected', String(selected));
   }
 
   function renderMuseumSearchResults(rawQuery) {
     const dict = I18N[currentLang];
-    const q = normalizeSearchText(rawQuery);
-    const index = buildMuseumSearchIndex();
-    const matched = q ? index.filter((item) => matchesQuery(item, q))
-      .sort((a, b) => Number(b.headings.includes(q)) - Number(a.headings.includes(q))) : index;
+    const matched = findMuseumResults(normalizeSearchText(rawQuery));
     activeSearchResultIdx = 0;
     const countEl = document.getElementById('museum-search-count');
     const listEl = document.getElementById('museum-search-results');
@@ -6236,22 +6120,30 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   // =========================================================================
   // 5. HERO ATMOSPHERIC CANVAS
   // =========================================================================
-  let animFrameId = null;
   let syncHeroCanvas = () => {};
   function initHeroCanvas() {
+    const hero = document.getElementById('hero');
     const canvas = document.getElementById('hero-canvas');
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!hero || !ctx) return;
+    const canAnimate = () => activePage === 'hero' && !document.hidden && !reducedMotion.matches;
+    let animFrameId = null;
     let width = 0;
     let height = 0;
     let particles = [];
     const mouse = { x: -999, y: -999 };
 
+    function particleColor() {
+      const alpha = Math.random() * 0.55 + 0.18;
+      return Math.random() > 0.22
+        ? `rgba(229, 197, 133, ${alpha})`
+        : `rgba(196, 69, 54, ${alpha * 0.85})`;
+    }
+
     let lastHeroW = 0;
     let lastHeroH = 0;
     function resize() {
-      const hero = document.getElementById('hero');
-      if (reducedMotion.matches || !hero || hero.offsetWidth === 0) return;
+      if (reducedMotion.matches || hero.offsetWidth === 0) return;
       lastHeroW = hero.offsetWidth;
       lastHeroH = hero.offsetHeight;
       const scale = lastHeroW > 2560 ? 2560 / lastHeroW : 1;
@@ -6264,13 +6156,12 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         r: Math.random() * 2.1 + 0.6,
         vx: (Math.random() - 0.5) * 0.28,
         vy: -(Math.random() * 0.42 + 0.14),
-        alpha: Math.random() * 0.55 + 0.18,
-        warm: Math.random() > 0.22
+        color: particleColor()
       }));
     }
 
     function draw() {
-      if (document.hidden || activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen || reducedMotion.matches) {
+      if (!canAnimate()) {
         animFrameId = null;
         return;
       }
@@ -6282,8 +6173,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
         const dx = p.x - mouse.x;
         const dy = p.y - mouse.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 110 && dist > 0) {
+        const distanceSquared = dx * dx + dy * dy;
+        if (distanceSquared < 110 * 110 && distanceSquared > 0) {
+          const dist = Math.sqrt(distanceSquared);
           p.x += (dx / dist) * 0.6;
           p.y += (dy / dist) * 0.6;
         }
@@ -6294,27 +6186,24 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.warm
-          ? `rgba(229, 197, 133, ${p.alpha})`
-          : `rgba(196, 69, 54, ${p.alpha * 0.85})`;
+        ctx.fillStyle = p.color;
         ctx.fill();
       }
       animFrameId = requestAnimationFrame(draw);
     }
 
     syncHeroCanvas = () => {
-      if (reducedMotion.matches || document.hidden || activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen) {
+      if (!canAnimate()) {
         if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
         if (reducedMotion.matches) ctx.clearRect(0, 0, width, height);
       } else {
-        const hero = document.getElementById('hero');
-        if (width === 0 || (hero && (hero.offsetWidth !== lastHeroW || hero.offsetHeight !== lastHeroH))) resize();
+        if (width === 0 || hero.offsetWidth !== lastHeroW || hero.offsetHeight !== lastHeroH) resize();
         if (!animFrameId) animFrameId = requestAnimationFrame(draw);
       }
     };
 
     window.addEventListener('mousemove', (e) => {
-      if (reducedMotion.matches || activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen || document.hidden) return;
+      if (!canAnimate()) return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       mouse.x = (e.clientX - rect.left) * (width / rect.width);
@@ -6385,7 +6274,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       const y = window.scrollY;
       const docH = document.documentElement.scrollHeight - window.innerHeight;
       const fraction = docH > 0 ? Math.max(0, Math.min(1, y / docH)) : 0;
-      header.classList.toggle('nav-scrolled', activePage !== 'hero' || activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen || y > 40);
+      header.classList.toggle('nav-scrolled', activePage !== 'hero' || y > 40);
       progress.style.transform = `scaleX(${fraction})`;
     }, { passive: true });
   }
@@ -6414,7 +6303,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const duration = 1240;
     const ease = 'cubic-bezier(.42, 0, .22, 1)';
     let done = false;
-    let launchTimer, deadline;
+    let launchTimer;
     let fitObserver;
 
     function animate(el, frames, timing = {}) {
@@ -6560,7 +6449,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         if (!done) requestAnimationFrame(fly);
       });
     }, hold);
-    deadline = setTimeout(skip, hold + duration + 1300);
+    const deadline = setTimeout(skip, hold + duration + 1300);
   }
 
   function initInteractiveMotion() {
@@ -6586,7 +6475,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
           glow.style.opacity = '1';
           glow.style.transform = `translate3d(${lastMx}px, ${lastMy}px, 0)`;
         }
-        if (heroImg && activePage === 'hero' && activeSectionPageIdx === null && !vitrineOpen && !archiveOpen && !memorialOpen) {
+        if (heroImg && activePage === 'hero') {
           const nx = (lastMx / window.innerWidth - 0.5) * -14;
           const ny = (lastMy / window.innerHeight - 0.5) * -10;
           heroImg.style.transform = `scale(1.06) translate3d(${nx.toFixed(1)}px, ${ny.toFixed(1)}px, 0)`;
@@ -6717,7 +6606,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const legacy = document.getElementById('legacy-bookings');
     try {
       if (Object.keys(localStorage).includes(oldKey)) legacy.classList.remove('hidden');
-    } catch (err) { /* Browser storage is unavailable. */ }
+    } catch { /* Browser storage is unavailable. */ }
     document.getElementById('clear-legacy-bookings').addEventListener('click', e => {
       const dict = I18N[currentLang];
       if (!window.confirm(dict.legacyConfirm)) return;
@@ -6727,7 +6616,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         e.currentTarget.classList.add('hidden');
         legacy.querySelector('[data-i18n="legacyNotice"]').classList.add('hidden');
         status.dataset.i18n = 'legacyDone';
-      } catch (err) {
+      } catch {
         status.dataset.i18n = 'legacyFail';
       }
       status.textContent = dict[status.dataset.i18n];
@@ -6788,7 +6677,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
             });
             const body = response.ok && await response.json();
             accepted = body && (body.success === true || body.success === 'true');
-          } catch (err) {
+          } catch {
             // Leave a local copy for manual sending if the service cannot confirm receipt.
           } finally {
             clearTimeout(timeout);
@@ -6844,7 +6733,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     try {
       const savedLang = localStorage.getItem('gymn14_museum_lang');
       if (savedLang === 'be' || savedLang === 'ru') initialLang = savedLang;
-    } catch (e) {}
+    } catch {}
     setLanguage(initialLang);
     document.body.classList.add('app-ready');
     initHeroCanvas();
@@ -6919,23 +6808,29 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     searchInputEl.addEventListener('input', (e) => {
       renderMuseumSearchResults(e.target.value);
     });
+    const searchResultsEl = document.getElementById('museum-search-results');
     searchInputEl.addEventListener('keydown', (e) => {
       if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
-      const btns = document.querySelectorAll('#museum-search-results [data-search-type]');
-      if (e.key === 'ArrowDown' && btns.length) {
-        e.preventDefault();
-        activeSearchResultIdx = (activeSearchResultIdx + 1) % btns.length;
-        highlightActiveSearchResult();
-      } else if (e.key === 'ArrowUp' && btns.length) {
-        e.preventDefault();
-        activeSearchResultIdx = (activeSearchResultIdx - 1 + btns.length) % btns.length;
-        highlightActiveSearchResult();
-      } else if (e.key === 'Enter' && btns.length) {
-        e.preventDefault();
-        activateSearchResultBtn(btns[activeSearchResultIdx] || btns[0]);
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter') return;
+      const options = searchResultsEl.children;
+      if (!options.length) return;
+      e.preventDefault();
+      if (e.key === 'Enter') {
+        activateSearchResultBtn(options[activeSearchResultIdx]);
+        return;
       }
+      const previous = options[activeSearchResultIdx];
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      activeSearchResultIdx = (activeSearchResultIdx + delta + options.length) % options.length;
+      const active = options[activeSearchResultIdx];
+      if (previous !== active) {
+        setSearchOptionSelected(previous, false);
+        setSearchOptionSelected(active, true);
+        searchInputEl.setAttribute('aria-activedescendant', active.id);
+      }
+      active.scrollIntoView({ block: 'nearest' });
     });
-    document.getElementById('museum-search-results').addEventListener('click', (e) => {
+    searchResultsEl.addEventListener('click', (e) => {
       activateSearchResultBtn(e.target.closest('[data-search-type]'));
     });
 
@@ -6975,8 +6870,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         const resuming = document.activeElement?.id === 'date-pause';
         if (calendarStopped || (!resuming && (heroCalCard.matches(':focus-within') ||
             (matchMedia('(hover: hover)').matches && heroCalCard.matches(':hover')))) ||
-            document.hidden || isAnyModalOpen() || activePage !== 'hero' ||
-            activeSectionPageIdx !== null || vitrineOpen || archiveOpen || memorialOpen) return;
+            document.hidden || isAnyModalOpen() || activePage !== 'hero') return;
         calElapsed += 250;
         if (calAutoBar) calAutoBar.style.width = `${Math.min(100, (calElapsed / 6500) * 100)}%`;
         if (calElapsed >= 6500) {
@@ -7023,7 +6917,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     });
 
     // Dedicated section page controls
-    document.getElementById('sec-back-home').addEventListener('click', () => showHomeView('exposition'));
+    document.getElementById('sec-back-home').addEventListener('click', () => openPage('exposition'));
     document.getElementById('sec-prev-btn').addEventListener('click', () => {
       if (activeSectionPageIdx !== null) openSectionPage(activeSectionPageIdx - 1);
     });
@@ -7041,8 +6935,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       document.getElementById('lightbox-cat').textContent = hall.meta;
       document.getElementById('lightbox-title').textContent = hall.title;
       document.getElementById('lightbox-desc').textContent = page.paragraphs.join(' ');
-      lbVitrineMode = false;
-      lbArchiveMode = false;
+      lightboxShelf = null;
       openLightboxId = null;
       setLightboxNavVisible(false);
       resetLightboxZoom();
@@ -7084,7 +6977,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       // Back from the enlarged scan restores the document without rebuilding
       // it, keeping the scroll position, focus and any page turned in the viewer.
       const saved = history.state;
-      if (lbArchiveMode && archiveReturnTarget.type === 'memorial' && !saved?.scanZoom &&
+      if (lightboxShelf === 'archive' && archiveReturnTarget.type === 'memorial' && !saved?.scanZoom &&
           saved?.page === 'archive' && saved.returnTarget?.id === archiveReturnTarget.id) {
         closeModal('lightbox-modal');
         renderedHref = location.href;
@@ -7405,22 +7298,13 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       scrollToTopSafe();
       document.getElementById('vitrine-stage-frame').focus({ preventScroll: true });
     });
-    document.getElementById('vitrine-prev-btn').addEventListener('click', (e) => {
-      const items = getFilteredVitrineItems();
-      if (!items.length) return;
-      const idx = items.findIndex((x) => x.id === activeVitrineId);
-      activeVitrineId = items[(idx - 1 + items.length) % items.length].id;
-      renderVitrinePage();
-      if (e.detail > 0) scrollToTopSafe();
-    });
-    document.getElementById('vitrine-next-btn').addEventListener('click', (e) => {
-      const items = getFilteredVitrineItems();
-      if (!items.length) return;
-      const idx = items.findIndex((x) => x.id === activeVitrineId);
-      activeVitrineId = items[(idx + 1) % items.length].id;
-      renderVitrinePage();
-      if (e.detail > 0) scrollToTopSafe();
-    });
+    for (const page of ['vitrine', 'archive']) {
+      for (const [direction, delta] of [['prev', -1], ['next', 1]]) {
+        document.getElementById(`${page}-${direction}-btn`).addEventListener('click', (e) => {
+          if (stepShelfItem(page, delta) && e.detail > 0) scrollToTopSafe();
+        });
+      }
+    }
     document.getElementById('vitrine-zoom-btn').addEventListener('click', openVitrineArtifactLightbox);
     document.getElementById('vitrine-stage-frame').addEventListener('click', openVitrineArtifactLightbox);
     document.getElementById('vitrine-stage-frame').addEventListener('keydown', (e) => {
@@ -7544,24 +7428,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       scrollToTopSafe();
       document.getElementById('archive-stage-frame').focus({ preventScroll: true });
     });
-    document.getElementById('archive-prev-btn').addEventListener('click', (e) => {
-      const items = getFilteredArchiveItems();
-      if (!items.length) return;
-      const idx = items.findIndex((x) => x.id === activeArchiveId);
-      activeArchiveId = items[(idx - 1 + items.length) % items.length].id;
-      activeArchiveSide = 'front';
-      renderArchivePage();
-      if (e.detail > 0) scrollToTopSafe();
-    });
-    document.getElementById('archive-next-btn').addEventListener('click', (e) => {
-      const items = getFilteredArchiveItems();
-      if (!items.length) return;
-      const idx = items.findIndex((x) => x.id === activeArchiveId);
-      activeArchiveId = items[(idx + 1) % items.length].id;
-      activeArchiveSide = 'front';
-      renderArchivePage();
-      if (e.detail > 0) scrollToTopSafe();
-    });
     document.getElementById('archive-zoom-btn').addEventListener('click', () =>
       openArchiveDocLightbox(archiveReturnTarget.type === 'memorial' ? 4 : 1));
     document.getElementById('archive-stage-frame').addEventListener('click', () => openArchiveDocLightbox());
@@ -7617,17 +7483,15 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     });
     document.getElementById('lb-prev-btn').addEventListener('click', (e) => {
       e.stopPropagation();
-      if (lbVitrineMode) stepVitrineLightbox(-1);
-      else if (lbArchiveMode) stepArchiveLightbox(-1);
+      stepShelfLightbox(-1);
     });
     document.getElementById('lb-next-btn').addEventListener('click', (e) => {
       e.stopPropagation();
-      if (lbVitrineMode) stepVitrineLightbox(1);
-      else if (lbArchiveMode) stepArchiveLightbox(1);
+      stepShelfLightbox(1);
     });
     document.getElementById('lb-side-front').addEventListener('click', (e) => {
       e.stopPropagation();
-      if (!lbArchiveMode) return;
+      if (lightboxShelf !== 'archive') return;
       activeArchiveSide = 'front';
       renderArchivePage();
       populateArchiveLightbox();
@@ -7635,7 +7499,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     });
     document.getElementById('lb-side-back').addEventListener('click', (e) => {
       e.stopPropagation();
-      if (!lbArchiveMode) return;
+      if (lightboxShelf !== 'archive') return;
       activeArchiveSide = 'back';
       renderArchivePage();
       populateArchiveLightbox();
@@ -7721,7 +7585,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         lbZoom.startX = e.touches[0].clientX - lbZoom.tx;
         lbZoom.startY = e.touches[0].clientY - lbZoom.ty;
         touchSwipeTracking = false;
-      } else if (e.touches.length === 1 && (lbVitrineMode || lbArchiveMode) && lbZoom.scale <= 1) {
+      } else if (e.touches.length === 1 && lightboxShelf && lbZoom.scale <= 1) {
         touchSwipeStartX = e.touches[0].clientX;
         touchSwipeStartY = e.touches[0].clientY;
         touchSwipeTracking = true;
@@ -7753,13 +7617,12 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     }, { passive: false });
 
     function handleLightboxTouchEnd(e) {
-      if (e.type !== 'touchcancel' && touchSwipeTracking && e.changedTouches && e.changedTouches.length === 1 && (lbVitrineMode || lbArchiveMode) && lbZoom.scale <= 1) {
+      if (e.type !== 'touchcancel' && touchSwipeTracking && e.changedTouches && e.changedTouches.length === 1 && lightboxShelf && lbZoom.scale <= 1) {
         const dx = e.changedTouches[0].clientX - touchSwipeStartX;
         const dy = e.changedTouches[0].clientY - touchSwipeStartY;
         if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
           lbSuppressClickUntil = performance.now() + 350;
-          if (lbVitrineMode) stepVitrineLightbox(dx < 0 ? 1 : -1);
-          else if (lbArchiveMode) stepArchiveLightbox(dx < 0 ? 1 : -1);
+          stepShelfLightbox(dx < 0 ? 1 : -1);
         }
       }
       if (pinchStartDist > 0 || lbZoom.dragging) {
@@ -7848,11 +7711,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
           else if (e.key === 'ArrowRight') { e.preventDefault(); lbZoom.tx -= panStep; applyLightboxTransform(false); }
           else if (e.key === 'ArrowUp') { e.preventDefault(); lbZoom.ty += panStep; applyLightboxTransform(false); }
           else if (e.key === 'ArrowDown') { e.preventDefault(); lbZoom.ty -= panStep; applyLightboxTransform(false); }
-        } else if ((lbVitrineMode || lbArchiveMode) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        } else if (lightboxShelf && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
           e.preventDefault();
-          const d = e.key === 'ArrowRight' ? 1 : -1;
-          if (lbVitrineMode) stepVitrineLightbox(d);
-          else stepArchiveLightbox(d);
+          stepShelfLightbox(e.key === 'ArrowRight' ? 1 : -1);
         }
         return;
       }
@@ -7874,27 +7735,13 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       if (anyModalOpen) return;
 
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        if (vitrineOpen || archiveOpen || activeSectionPageIdx !== null || activePage === 'chronicle' || activePage === 'dugout') {
+        const shelf = activePage === 'vitrine' || activePage === 'archive';
+        if (shelf || activeSectionPageIdx !== null || activePage === 'chronicle' || activePage === 'dugout') {
           e.preventDefault();
         }
         const delta = e.key === 'ArrowRight' ? 1 : -1;
-        if (vitrineOpen) {
-          const items = getFilteredVitrineItems();
-          const idx = items.findIndex((x) => x.id === activeVitrineId);
-          if (items.length > 0) {
-            activeVitrineId = items[(idx + delta + items.length) % items.length].id;
-            renderVitrinePage();
-            if (document.activeElement === document.body) scrollToTopSafe();
-          }
-        } else if (archiveOpen) {
-          const items = getFilteredArchiveItems();
-          const idx = items.findIndex((x) => x.id === activeArchiveId);
-          if (items.length > 0) {
-            activeArchiveId = items[(idx + delta + items.length) % items.length].id;
-            activeArchiveSide = 'front';
-            renderArchivePage();
-            if (document.activeElement === document.body) scrollToTopSafe();
-          }
+        if (shelf) {
+          if (stepShelfItem(activePage, delta) && document.activeElement === document.body) scrollToTopSafe();
         } else if (activeSectionPageIdx !== null) {
           openSectionPage(activeSectionPageIdx + delta);
         } else if (activePage === 'chronicle') {
