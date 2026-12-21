@@ -1,5 +1,5 @@
 /* Exhibition catalogue and the four rooms. The shared shell stays in museum.css. */
-#exposition, #section-page-view {
+#exposition, #collections, #section-page-view {
   /* Match the museum's parchment, ash, bronze and charcoal utilities. */
   --paper: #F4F0E6;
   --body: #A6B0A8;
@@ -34,7 +34,7 @@
 .expo-label { color: var(--bronze); }
 .expo-label::before { content: ""; width: 2.2rem; height: 1px; background: currentColor; }
 .expo-imprint { color: var(--body); letter-spacing: .09em; }
-#exposition {
+#exposition, #collections {
   padding-top: calc(5rem + clamp(2.25rem, 3.6vw, 4rem));
   background-image: radial-gradient(ellipse at 25% 14rem, var(--charcoal), transparent 43rem);
 }
@@ -116,6 +116,25 @@
   .expo-stop:is(:hover,:focus-visible) .expo-link svg { transform:translateX(6px); }
   .expo-stop:is(:hover,:focus-visible) .expo-plate::before, button.expo-plate:hover::before { outline-color:var(--gold); }
   .expo-stop:is(:hover,:focus-visible) .expo-link { color:var(--paper); border-color:currentColor; }
+}
+
+/* A collection keeps the same plate, including its original proportions, after filtering. */
+#collections .expo-intro { grid-template-columns: 1.4fr 1fr; }
+.fund-intro { display: grid; justify-self: end; gap: 1rem; }
+.fund-intro p { justify-self: start; }
+#collections #collection-filters { gap: .5rem; }
+#collections #collection-filters button { min-height: 2.65rem; }
+#collection-grid .expo-preview { overflow: visible; box-shadow: none; }
+#collection-grid .expo-preview::before, #collection-grid .expo-preview::after { content: none; }
+#collection-grid .expo-preview:hover img { transform: none; }
+#collection-grid .expo-stop:focus-visible { outline: 2px solid var(--gold); outline-offset: .2rem; }
+@media (max-width: 62rem) {
+  #collections .expo-intro { grid-template-columns: 1fr; }
+  .fund-intro { justify-self: stretch; }
+}
+@media (max-width: 40rem) {
+  #collections .expo-intro { padding-bottom: 1.5rem; }
+  .fund-intro { gap: .9rem; }
 }
 
 /* Shared room structure. Layout follows the proportions of each original stand. */
@@ -223,7 +242,7 @@
 #sec-prev-kicker, #sec-next-kicker { margin-bottom:.36rem; font-size:var(--size-caption); color:var(--gold); }
 
 @media (max-width: 62rem) {
-  #exposition, #section-page-view { --gutter:4vw; }
+  #exposition, #collections, #section-page-view { --gutter:4vw; }
   .expo-intro { grid-template-columns:1fr; gap:.75rem; }
   .expo-intro p { max-width:68ch; justify-self:start; }
   .expo-stop, .expo-stop:nth-child(n), .hall-layout, [data-hall] .hall-layout { column-gap:4vw; }
@@ -236,7 +255,7 @@
   .hall-figure figcaption { gap:.25rem 1rem; }
 }
 @media (max-width: 49rem) {
-  #exposition, #section-page-view { --gutter:clamp(1rem,5.35vw,2.5rem); --inset:2.2rem; --space:2.5rem; }
+  #exposition, #collections, #section-page-view { --gutter:clamp(1rem,5.35vw,2.5rem); --inset:2.2rem; --space:2.5rem; }
   .expo-stop, .expo-stop:nth-child(n) {
     grid-template-columns:100%; grid-template-rows:auto; grid-template-areas:"title" "image" "text";
     gap:1.5rem; padding-block:2rem;
@@ -269,7 +288,7 @@
   #sec-quick-nav button { width:2.35rem; height:2.5rem; }
 }
 @media (max-width: 40rem) {
-  #exposition { padding-top:5.85rem; }
+  #exposition, #collections { padding-top:5.85rem; }
   .expo-intro h1 { font-size:min(10.9vw, 3.25rem); line-height:1.1; }
   .expo-name, #sec-1941-title, [data-hall="1"] #sec-1941-title { font-size:min(10.5vw, 1rem + 4.1vw); }
   .expo-intro p { line-height:1.56; }

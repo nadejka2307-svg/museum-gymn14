@@ -125,7 +125,8 @@
       chronicleSub: 'Ад стварэння падпольных груп у Дзяржынскім раёне і разгортвання брыгады імя І. В. Сталіна да захавання яе памяці ў сценах гімназіі № 14.',
       chronicleQuoteLabel: 'Імёны і дакументы эпохі',
       collectionsLabel: '04 / Калекцыі і фонды',
-      collectionsHeading: 'Рэліквіі і архіў музея',
+      collectionsHeading: 'Рэліквіі і <em>архіў музея</em>',
+      collectionsIntro: 'Тры фонды аб’ядноўваюць дакументы ваенных гадоў, гісторыі партызан і рэчы, якія захоўвае музей.',
       filterAll: 'Усе',
       filterRelics: 'Рэчавыя',
       filterDocs: 'Дакументы',
@@ -332,7 +333,8 @@
       chronicleSub: 'От создания подпольных групп в Дзержинском районе и развёртывания бригады имени И. В. Сталина до сохранения её памяти в стенах гимназии № 14.',
       chronicleQuoteLabel: 'Имена и документы эпохи',
       collectionsLabel: '04 / Коллекции и фонды',
-      collectionsHeading: 'Реликвии и архив музея',
+      collectionsHeading: 'Реликвии и <em>архив музея</em>',
+      collectionsIntro: 'Три фонда объединяют документы военных лет, истории партизан и вещи, которые хранит музей.',
       filterAll: 'Все',
       filterRelics: 'Вещевые',
       filterDocs: 'Документы',
@@ -2783,6 +2785,7 @@
   let activeHotspotIdx = null;
   let activeTimelineIdx = 0;
   let activeFilter = 'all';
+  let fundMark = null;
   let openLightboxId = null;
   let lightboxShelf = null;
   let activePage = 'hero';
@@ -2910,38 +2913,44 @@
   // Intrinsic stand dimensions keep the room index stable before lazy images arrive.
   const standSizes = [[1448, 1086], [1024, 512], [1024, 341], [1024, 512]];
 
-  function renderHalls() {
-    const dict = I18N[currentLang];
-    const tabs = document.getElementById('hall-tabs');
-    tabs.innerHTML = HALLS[currentLang].map((hall, i) => {
-      const [width, height] = standSizes[i];
-      return `
-        <button type="button" class="expo-stop" data-hall-idx="${i}"
-          aria-label="${escapeHtml(hall.code + ' · ' + hall.shortTitle + '. ' + dict.hallOpenPageCta)}">
+  // One catalogue layout for exhibition halls and museum collections.
+  function catalogueRow({ hallIndex, collectionId, label, number, meta, title, image, size, caption, text, action }) {
+    const target = collectionId ? `data-col-id="${collectionId}"` : `data-hall-idx="${hallIndex}"`;
+    return `
+        <button type="button" class="expo-stop" ${target} aria-label="${escapeHtml(label)}">
           <span class="expo-stop-top">
             <span class="expo-index">
-              <span class="expo-number">${hall.code.slice(-2)}</span>
+              <span class="expo-number">${number}</span>
               <span class="expo-rule"></span>
-              <span class="expo-imprint">${escapeHtml(hall.years)}</span>
+              <span class="expo-imprint">${escapeHtml(meta)}</span>
             </span>
-            <span class="expo-display expo-name">${escapeHtml(readingText(hall.shortTitle, true))}</span>
+            <span class="expo-display expo-name">${escapeHtml(readingText(title, true))}</span>
           </span>
-          <span class="expo-preview">
+          <span class="expo-preview${collectionId ? ' museum-card' : ''}">
             <span class="expo-plate">
-              <img loading="lazy" decoding="async" width="${width}" height="${height}" src="${hall.image}" alt="">
+              <img loading="lazy" decoding="async" width="${size[0]}" height="${size[1]}" src="${escapeHtml(image)}" alt="">
             </span>
-            <span class="expo-imprint">${escapeHtml(hall.meta)}</span>
+            <span class="expo-imprint">${escapeHtml(caption)}</span>
           </span>
           <span class="expo-stop-bottom">
-            <span class="expo-abstract">${escapeHtml(readingText(hall.text))}</span>
+            <span class="expo-abstract">${escapeHtml(readingText(text))}</span>
             <span class="expo-link">
-              ${dict.hallOpenPageCta}
+              ${escapeHtml(action)}
               <svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h31M25 1l7 7-7 7"/></svg>
             </span>
           </span>
         </button>`;
-    }).join('');
   }
+
+  function renderHalls() {
+    const action = I18N[currentLang].hallOpenPageCta;
+    document.getElementById('hall-tabs').innerHTML = HALLS[currentLang].map((hall, i) => catalogueRow({
+      hallIndex: i, label: hall.code + ' · ' + hall.shortTitle + '. ' + action,
+      number: hall.code.slice(-2), meta: hall.years, title: hall.shortTitle, image: hall.image,
+      size: standSizes[i], caption: hall.meta, text: hall.text, action
+    })).join('');
+  }
+
 
   const DUGOUT_FOCUS_ORIGINS = ['50% 21%', '63% 54%', '60% 66%', '28% 49%'];
   const DUGOUT_EMPTY_CARD = {
@@ -4130,7 +4139,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const filtered = activeFilter === 'all'
       ? list
       : list.filter((c) => c.category === activeFilter);
-    const moreLabel = I18N[currentLang].colMore;
     const countLabel = (n, forms) => {
       const rem = n % 10;
       const plural = n % 100 >= 11 && n % 100 <= 14;
@@ -4143,35 +4151,33 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const memCountLabel = countLabel(MEMORIAL_HEROES[currentLang].length, be ? ['герой', 'героі', 'герояў'] : ['герой', 'героя', 'героев']);
 
     const grid = document.getElementById('collection-grid');
-    grid.className = filtered.length === 1
-      ? 'grid grid-cols-1 max-w-md mx-auto gap-6'
-      : 'grid sm:grid-cols-2 lg:grid-cols-3 gap-6';
-    grid.innerHTML = filtered.map((c, idx) => {
-      const isVitrine = c.id === 'col-4';
-      const isArchive = c.id === 'col-2';
-      const isMemorial = c.id === 'col-3';
-      const badgeText = isVitrine ? vitCountLabel : (isArchive ? arcCountLabel : (isMemorial ? memCountLabel : ''));
-      return `
-      <div style="--stagger:${idx}" class="stagger-item museum-card rounded-2xl border ${(isVitrine || isArchive || isMemorial) ? 'border-bronze/50 shadow-2xl shadow-black/20' : 'border-black/15 shadow-xl shadow-black/10'} bg-obsidian text-parchment flex flex-col cursor-pointer overflow-hidden" data-col-id="${c.id}" tabindex="0" role="button">
-        <div class="relative aspect-[3/2] w-full overflow-hidden bg-[#121212]">
-          <img loading="lazy" decoding="async" src="${c.image}" alt="" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]" />
-          <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-transparent pointer-events-none"></div>
-          <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-obsidian/85 backdrop-blur border border-white/15 type-meta text-bronzeLight">${c.catLabel}</span>
-          ${badgeText ? `<span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-bronze text-obsidian type-meta font-medium">${badgeText}</span>` : ''}
-        </div>
-        <div class="p-6 flex-1 flex flex-col justify-between">
-          <div>
-            <div class="type-meta text-ash mb-1.5">${c.code}</div>
-            <h2 class="font-serif text-2xl text-parchment font-medium leading-snug mb-2">${escapeHtml(readingText(c.title, true))}</h2>
-            <p class="type-body text-ash">${escapeHtml(readingText(c.short))}</p>
-          </div>
-          <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between type-action text-bronzeLight">
-            <span>${moreLabel}</span>
-            <span>→</span>
-          </div>
-        </div>
-      </div>
-    `;
+    const funds = {
+      'col-2': {
+        number: '01', size: [1024, 693], count: arcCountLabel,
+        action: be ? 'Адкрыць архіў' : 'Открыть архив',
+        text: be ? 'Фотаздымкі Мінска ваенных гадоў, падпольныя лістоўкі, газеты-плакаты і партызанскія пасведчанні на тканіне.'
+          : 'Фотографии Минска военных лет, подпольные листовки, газеты-плакаты и партизанские удостоверения на ткани.'
+      },
+      'col-3': {
+        number: '02', size: [2336, 1752], count: memCountLabel,
+        action: be ? 'Перайсці да Сцяны памяці' : 'Перейти к Стене памяти',
+        text: be ? 'Партрэты і біяграфіі ўдзельнікаў брыгады імя І. В. Сталіна. З некаторых картак можна перайсці да дакументаў з асабістымі подпісамі партызан.'
+          : 'Портреты и биографии участников бригады имени И. В. Сталина. Из некоторых карточек можно перейти к документам с личными подписями партизан.'
+      },
+      'col-4': {
+        number: '03', size: [1706, 1137], count: vitCountLabel,
+        action: be ? 'Адкрыць вітрыны' : 'Открыть витрины',
+        text: be ? 'Узнагароды, палявы планшэт, ліхтар, радыёпрыёмнік і патэфон. Кожны прадмет можна разгледзець буйным планам.'
+          : 'Награды, полевой планшет, фонарь, радиоприёмник и патефон. Каждый предмет можно рассмотреть крупным планом.'
+      }
+    };
+    grid.innerHTML = filtered.map(c => {
+      const fund = funds[c.id];
+      return catalogueRow({
+        collectionId: c.id, label: [c.code, c.title, fund.count, fund.action].join('. '),
+        number: fund.number, meta: fund.count, title: c.title, image: c.image, size: fund.size,
+        caption: c.code, text: fund.text, action: fund.action
+      });
     }).join('');
     saveSelection('collections');
   }
@@ -4570,6 +4576,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const room = entering ? index : activeSectionPageIdx;
     const row = room === null ? null : document.querySelector(`[data-hall-idx="${room}"]`);
     const visit = { row, entering, leaving };
+    if (to === 'collections') {
+      visit.fund = returning ? saved.fundMark : detailParents[activePage] === 'collections' && fundMark;
+    }
+    if (to) fundMark = null;
     if (activePage === 'section' && to === 'section' && index !== room) {
       const last = HALLS[currentLang].length - 1;
       const step = index - room;
@@ -4598,6 +4608,21 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     if (route.page === 'section' && Number.isFinite(visit.scroll)) {
       route.hallScroll = visit.scroll;
       window.scrollTo({ top: visit.scroll, behavior: 'instant' });
+    }
+    if (route.page === 'collections' && visit.fund) {
+      const fund = Array.from(document.querySelectorAll('#collection-grid [data-col-id]'))
+        .find(el => el.dataset.colId === visit.fund.id);
+      if (fund) {
+        const rect = fund.getBoundingClientRect();
+        const offset = visit.fund.offset;
+        if (Number.isFinite(offset) && offset < innerHeight && offset + rect.height > 80) {
+          window.scrollBy({ top: rect.top - offset, behavior: 'instant' });
+        } else {
+          fund.scrollIntoView({ behavior: 'instant', block: 'center' });
+        }
+        fund.focus({ preventScroll: true });
+        route.fundMark = visit.fund;
+      }
     }
     if (route.page !== 'exposition') return;
     const row = Number.isInteger(mark?.index)
@@ -7459,8 +7484,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('collection-filters').addEventListener('click', (e) => {
       const pill = e.target.closest('.filter-pill');
       if (!pill) return;
-      activeFilter = pill.getAttribute('data-filter');
+      if (activeFilter === pill.dataset.filter) return;
+      activeFilter = pill.dataset.filter;
       renderCollections();
+      observeMuseumDetails();
     });
 
     // Virtual Vitrine Page controls (returns to the exact source page or section)
@@ -7633,15 +7660,12 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const colGrid = document.getElementById('collection-grid');
     colGrid.addEventListener('click', (e) => {
       const card = e.target.closest('[data-col-id]');
-      if (card) openLightbox(card.getAttribute('data-col-id'));
+      if (!card) return;
+      fundMark = { id: card.dataset.colId, offset: card.getBoundingClientRect().top };
+      try { history.replaceState({ ...history.state, fundMark }, '', location.href); }
+      catch { /* Local browsing may have no history API. */ }
+      openLightbox(card.dataset.colId);
     });
-    colGrid.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        const card = e.target.closest('[data-col-id]');
-        if (card) { e.preventDefault(); openLightbox(card.getAttribute('data-col-id')); }
-      }
-    });
-
     // Booking modal openers
     ['open-booking-header', 'open-booking-mobile', 'open-booking-hero', 'open-booking-visit'].forEach((id) => {
       const el = document.getElementById(id);
