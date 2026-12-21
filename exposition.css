@@ -107,7 +107,7 @@
 }
 .expo-plate::before {
   content:""; position:absolute; inset:0;
-  outline:1px solid var(--frame, rgb(197 155 87 / .4)); outline-offset:6px; pointer-events:none;
+  outline:1px solid rgb(197 155 87 / .4); outline-offset:6px; pointer-events:none;
 }
 .expo-plate img { display:block; width:100%; height:auto; }
 .expo-preview, .hall-figure { margin-inline:.45rem; }
@@ -166,7 +166,7 @@
              linear-gradient(var(--grid) 1px,transparent 1px) 50% 0 / 48px 48px,
              radial-gradient(ellipse at 77% 54%,var(--charcoal),var(--bg-primary) 78%);
 }
-[data-hall="3"] .hall-front { background:linear-gradient(175deg,var(--charcoal),var(--bg-primary)); }
+:is([data-hall="3"], [data-hall="4"]) .hall-front { background:linear-gradient(175deg,var(--charcoal),var(--bg-primary)); }
 [data-hall="3"] .hall-layout {
   grid-template-columns:1.35fr 1fr;
   grid-template-areas:"heading lead" "image image";
@@ -176,15 +176,7 @@
 [data-hall="3"] .hall-dateline { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1.25rem; }
 [data-hall="3"] #sec-period { font:500 .75rem/1.55 var(--mono); letter-spacing:.09em; text-transform:uppercase; margin:0; }
 [data-hall="3"] .hall-figure { width:min(calc(100% - 1rem), 1024px); justify-self:center; }
-[data-hall="4"] .hall-front {
-  /* The same light theme as .limestone-band in About and Collections. */
-  --paper:#121A16; --body:#4A554E; --bronze:#8B5E22; --gold:#7C521B; --frame:rgb(139 94 34 / .55);
-  background:#EFEADF;
-  color:var(--paper);
-}
 [data-hall="4"] #sec-1941-title { font-style:italic; }
-[data-hall="4"] .expo-plate { box-shadow:0 9px 28px rgb(18 26 22 / .2); }
-[data-hall="4"] .hall-figure button:focus-visible { outline-color:var(--gold); box-shadow:none; }
 
 /* The date strip, reading columns and supporting material share an editorial grid. */
 #sec-stats-grid {
