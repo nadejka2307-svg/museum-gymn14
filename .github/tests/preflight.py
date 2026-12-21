@@ -258,6 +258,30 @@ def reveal(page):
 
 
 
+def check_motion_controls(page, mobile):
+    """Повторная навигация не должна обрывать фокус или блокировать наведение."""
+    navigation(page, "chronicle")
+    selected = page.locator('#timeline-years [aria-pressed="true"]')
+    selected.focus()
+    original = selected.element_handle()
+    page.keyboard.press("ArrowRight")
+    expect(selected).to_be_focused()
+    expect(selected).not_to_have_attribute("data-tl-idx", original.get_attribute("data-tl-idx"))
+    page.keyboard.press("ArrowLeft")
+    assert original.evaluate("button => button === document.activeElement")
+    navigation(page, "collections")
+    if not mobile:
+        card = page.locator("#collection-grid .museum-card").first
+        card.evaluate("el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {})))")
+        card.hover(position={"x": 50, "y": 60})
+        expect(card).to_have_css("transform", re.compile(r"^matrix3d\("))
+        page.mouse.move(4, 4)
+        expect(card).to_have_css("transform", "none")
+    page.emulate_media(reduced_motion="reduce")
+    expect(page.locator("#collection-grid .museum-card").first).to_have_css("opacity", "1")
+    print("OK Фокус при смене дат и поведение карточек после анимации", flush=True)
+
+
 def search(page, lang):
     field = page.locator("#museum-search-input")
     page.keyboard.press("Control+k")
@@ -339,10 +363,47 @@ def gallery(page, lang):
         expect(find("#section-page-view")).to_be_visible()
 
 
+def typography(page, base, lang):
+    """Проверка наборных правил и смены подписей при увеличении карты."""
+    previous = page.viewport_size
+    try:
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(base + "#/about")
+        text = page.locator('[data-i18n-html="aboutP1"]')
+        expect(text).to_be_visible()
+        page.evaluate("document.fonts.ready")
+        date, founder = ("28\u00a0октября", "К.\u00a0А.\u00a0Писарика") if lang == "ru" else (
+            "28\u00a0кастрычніка", "К.\u00a0А.\u00a0Пісарыка")
+        assert date in text.text_content() and founder in text.text_content()
+        assert text.evaluate("p => parseFloat(getComputedStyle(p).fontSize) >= 17")
+        assert page.locator('#open-booking-visit').evaluate("b => getComputedStyle(b).textTransform === 'none'")
+        page.goto(base + "#/chronicle")
+        svg = page.locator("#brigade-svg-map")
+        expect(svg).to_have_attribute("data-labels", "overview")
+        capital = svg.locator(".place-minsk")
+        assert capital.evaluate("""el => {
+            const m = el.getScreenCTM();
+            return parseFloat(getComputedStyle(el).fontSize) * Math.hypot(m.a, m.b) >= 11.5;
+        }""")
+        expect(svg.locator(".place-rakov")).to_be_hidden()
+        for _ in range(2):
+            page.locator("#bmap-zoom-in").click()
+        expect(svg).to_have_attribute("data-labels", "towns")
+        expect(svg.locator(".place-rakov")).to_be_visible()
+        for _ in range(2):
+            page.locator("#bmap-zoom-in").click()
+        expect(svg).to_have_attribute("data-labels", "detail")
+        page.locator("#bmap-zoom-reset").click()
+        expect(svg).to_have_attribute("data-labels", "overview")
+    finally:
+        page.set_viewport_size(previous)
+    print("OK Переносы, размеры текста и адаптивные подписи карты", flush=True)
+
+
 def reading_layout(page, base):
     """Проверяем реальный размер текста и границы элементов после загрузки шрифтов."""
     original = page.viewport_size
-    for width, height, scale in [(320, 640, 100), (320, 640, 150), (568, 268, 100),
+    for width, height, scale in [(320, 640, 100), (320, 640, 150), (320, 640, 200), (568, 268, 100),
                                  (1024, 768, 100), (1366, 768, 100)]:
         page.set_viewport_size({"width": width, "height": height})
         page.evaluate("scale => document.documentElement.style.fontSize = scale + '%'", scale)
@@ -437,8 +498,7 @@ def exercise(browser, root, base, width, height, lang):
         if not mobile:
             page.evaluate("document.documentElement.style.removeProperty('font-size')")
         reveal(page)
-        page.emulate_media(reduced_motion="reduce")
-        navigation(page, "collections")
+        check_motion_controls(page, mobile)
         expect(find("#collection-grid [data-col-id]")).to_contain_text(["ФОНД-01", "ФОНД-02", "ФОНД-03"])
         navigation(page, "about")
         counters(page, reduced=True)
@@ -449,6 +509,7 @@ def exercise(browser, root, base, width, height, lang):
         gallery(page, lang)
         check_extra_links(page, base, lang)
         check_catalog(page, base, lang)
+        typography(page, base, lang)
         reading_layout(page, base)
         check_links(page, base, lang)
         navigation(page, "chronicle")

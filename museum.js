@@ -2803,6 +2803,21 @@
       .replace(/'/g, '&#39;');
   }
 
+  // Format only displayed text. Keep search keys, catalogue data and form values intact.
+  const monthName = /(\d{1,2}) (?=(?:января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря|студзеня|лютага|сакавіка|красавіка|чэрвеня|ліпеня|жніўня|верасня|кастрычніка|лістапада|снежня)(?!\p{L}))/giu;
+
+  function readingText(text, heading = false) {
+    const formatted = text
+      .replace(monthName, '$1\u00a0')
+      .replace(/(\d) (?=(?:гг?\.|км|см|мм|кг|м²?|га|т|ч|мин|хв)(?!\p{L}))/giu, '$1\u00a0')
+      .replace(/№ (?=\d)/gu, '№\u00a0')
+      .replace(/(\d+[-‑](?:я|й|е|го|га|му|ы|ая|ым|ом|ай|ой)) (?=(?:партызанск|партизанск|рот[аы]|отряд|атрад|бригад|брыгад|полк|дивизи|дывізі|фронт|батальон|батальён))/giu, '$1\u00a0')
+      .replace(/(^|[ (\u00a0«])((?:[А-ЯЁІЎ]\.[ \u00a0]){1,2})(?=[А-ЯЁІЎ][а-яёіў])/gu,
+        (_, prefix, initials) => prefix + initials.replace(/ /g, '\u00a0'));
+    return heading ? formatted.replace(/(^|[ «])((?:в|к|с|у|ў|з|і|и|о|на|об|из|да|за|па|по|ад|от|аб)) (?=\S)/giu, '$1$2\u00a0') : formatted;
+  }
+
+
   function normalizeSearchText(str) {
     return String(str == null ? '' : str)
       .toLowerCase()
@@ -2826,6 +2841,26 @@
     if (appliedMotion === reducedMotion.matches) return;
     appliedMotion = reducedMotion.matches;
     motionListeners.forEach(callback => callback());
+  }
+
+  // Only the latest selection owns an entrance. Never hide content to wait for motion.
+  const itemMotions = new Map();
+  function stopItemMotions() {
+    itemMotions.forEach(motion => motion.cancel());
+    itemMotions.clear();
+  }
+  onMotionChange(() => { if (reducedMotion.matches) stopItemMotions(); });
+
+  function enterItem(element, transform, duration = 460, delay = 0) {
+    itemMotions.get(element)?.cancel();
+    if (reducedMotion.matches || document.hidden || !element?.animate) return;
+    const motion = element.animate([{ opacity: .15, transform }, { opacity: 1 }], {
+      duration, delay, easing: 'cubic-bezier(.2,.72,.22,1)', fill: 'backwards'
+    });
+    itemMotions.set(element, motion);
+    motion.onfinish = motion.oncancel = () => {
+      if (itemMotions.get(element) === motion) itemMotions.delete(element);
+    };
   }
 
   let calendarStopped = reducedMotion.matches;
@@ -2854,9 +2889,9 @@
     const item = MEMORABLE_DATES[currentLang][activeDateIdx];
     const container = document.getElementById('calendar-card-content');
     const apply = () => {
-      document.getElementById('cal-date').textContent = item.date;
-      document.getElementById('cal-title').textContent = item.title;
-      document.getElementById('cal-desc').textContent = item.desc;
+      document.getElementById('cal-date').textContent = readingText(item.date);
+      document.getElementById('cal-title').textContent = readingText(item.title, true);
+      document.getElementById('cal-desc').textContent = readingText(item.desc);
     };
     if (calAnimTimer) { clearTimeout(calAnimTimer); calAnimTimer = null; }
     if (animate && !reducedMotion.matches) {
@@ -2889,7 +2924,7 @@
               <span class="expo-rule"></span>
               <span class="expo-imprint">${escapeHtml(hall.years)}</span>
             </span>
-            <span class="expo-display expo-name">${escapeHtml(hall.shortTitle)}</span>
+            <span class="expo-display expo-name">${escapeHtml(readingText(hall.shortTitle, true))}</span>
           </span>
           <span class="expo-preview">
             <span class="expo-plate">
@@ -2898,7 +2933,7 @@
             <span class="expo-imprint">${escapeHtml(hall.meta)}</span>
           </span>
           <span class="expo-stop-bottom">
-            <span class="expo-abstract">${escapeHtml(hall.text)}</span>
+            <span class="expo-abstract">${escapeHtml(readingText(hall.text))}</span>
             <span class="expo-link">
               ${dict.hallOpenPageCta}
               <svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h31M25 1l7 7-7 7"/></svg>
@@ -2934,9 +2969,9 @@
     const hasSelection = activeHotspotIdx !== null && activeHotspotIdx >= 0 && activeHotspotIdx < list.length;
     const hs = hasSelection ? list[activeHotspotIdx] : DUGOUT_EMPTY_CARD[currentLang];
     document.getElementById('hotspot-index').textContent = hs.index;
-    document.getElementById('hotspot-title').textContent = hs.title;
-    document.getElementById('hotspot-desc').textContent = hs.desc;
-    document.getElementById('hotspot-fact').textContent = hs.fact;
+    document.getElementById('hotspot-title').textContent = readingText(hs.title, true);
+    document.getElementById('hotspot-desc').textContent = readingText(hs.desc);
+    document.getElementById('hotspot-fact').textContent = readingText(hs.fact);
 
     const dugoutImg = document.getElementById('dugout-photo');
     if (dugoutImg) {
@@ -2971,6 +3006,9 @@
       dotsEl.children[activeHotspotIdx].focus({ preventScroll: true });
     } else if (hasSelection && document.activeElement.matches('.hotspot-btn')) {
       document.querySelector(`[data-hotspot="${activeHotspotIdx}"]`).focus({ preventScroll: true });
+    }
+    if (hasSelection && activePage === 'dugout') {
+      enterItem(document.getElementById('hotspot-details'), 'translateY(18px)');
     }
     saveSelection('dugout');
   }
@@ -3256,7 +3294,7 @@
     if (!svg) return;
     const data = BRIGADE_MAP_DATA[currentLang];
     document.getElementById('bmap-eyebrow').textContent = data.eyebrow;
-    document.getElementById('bmap-heading').textContent = data.heading;
+    document.getElementById('bmap-heading').textContent = readingText(data.heading, true);
     document.getElementById('bmap-hint').textContent = data.hint;
     const pointSelect = document.getElementById('bmap-point-select');
     if (renderedMapLang !== currentLang) {
@@ -3275,12 +3313,12 @@
 
     pointSelect.value = activeMapPointId || '';
     const cardData = activePt || data.emptyCard;
-    document.getElementById('bmap-point-period').textContent = cardData.period;
+    document.getElementById('bmap-point-period').textContent = readingText(cardData.period);
     document.getElementById('bmap-point-idx').textContent = `${activePt ? idx + 1 : 0} / ${data.points.length}`;
-    document.getElementById('bmap-point-title').textContent = cardData.title;
+    document.getElementById('bmap-point-title').textContent = readingText(cardData.title, true);
     document.getElementById('bmap-point-coords').textContent = cardData.coords;
-    document.getElementById('bmap-point-summary').textContent = cardData.summary;
-    document.getElementById('bmap-point-units').textContent = cardData.units;
+    document.getElementById('bmap-point-summary').textContent = readingText(cardData.summary);
+    document.getElementById('bmap-point-units').textContent = readingText(cardData.units);
 
     const legendEl = document.getElementById('bmap-legend');
     if (legendEl && renderedMapLang !== currentLang) {
@@ -3752,7 +3790,7 @@ fill="url(#urban-blocks)" stroke="#2D2217" stroke-width="0.95" />
 <path d="${pSvislochMinsk}" stroke="#1C5C87" stroke-width="1.75" />
 <path d="${pSvislochMinsk}" stroke="#A9D5EA" stroke-width="0.78" />
 </g>
-<text x="884.4" y="156" text-anchor="middle" fill="#1B150E" font-size="12" font-weight="700" letter-spacing="0.8" font-family="ui-monospace, monospace" class="bmap-halo">${escapeHtml(data.minskLabel)}</text>
+<text x="884.4" y="156" text-anchor="middle" fill="#1B150E" font-size="12" font-weight="700" letter-spacing="0.8" font-family="ui-monospace, monospace" class="map-major place-minsk bmap-halo">${escapeHtml(data.minskLabel)}</text>
 </g>
 
 ${townFootprint(650.0, 322.5, 1.0, -18)}
@@ -3890,18 +3928,18 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 <text x="83" y="142" text-anchor="start" fill="#2A2016" font-size="8.0" font-weight="400" letter-spacing="0.15" font-family="'Inter', 'Segoe UI', system-ui, sans-serif" class="bmap-halo-forest">${escapeHtml(data.dovnaryName)}</text>
 <text x="135" y="180" text-anchor="middle" fill="#2A2016" font-size="7.8" font-weight="400" letter-spacing="0.15" font-family="'Inter', 'Segoe UI', system-ui, sans-serif" class="bmap-halo-forest">${escapeHtml(data.bakshtyName)}</text>
 <g fill="#2A2016" font-size="8.4" font-weight="400" letter-spacing="0.15" font-family="'Inter', 'Segoe UI', system-ui, sans-serif" class="bmap-halo">
-<text x="329.6" y="74" fill="#1C150E" font-size="9.2" font-weight="500" letter-spacing="0.25">${escapeHtml(data.towns.volozhin)}</text>
-<text x="445.1" y="193" fill="#1C150E" font-size="9.2" font-weight="500" letter-spacing="0.25">${escapeHtml(data.towns.ivenets)}</text>
-<text x="620.0" y="146">${escapeHtml(data.towns.rakov)}</text>
-<text x="743.8" y="122" fill="#1C150E" font-size="9.1" font-weight="500" letter-spacing="0.25">${escapeHtml(data.towns.zaslavl)}</text>
+<text x="329.6" y="74" fill="#1C150E" font-size="9.2" font-weight="500" letter-spacing="0.25" class="map-major place-volozhin">${escapeHtml(data.towns.volozhin)}</text>
+<text x="445.1" y="193" fill="#1C150E" font-size="9.2" font-weight="500" letter-spacing="0.25" class="map-major place-ivenets">${escapeHtml(data.towns.ivenets)}</text>
+<text x="620.0" y="146" class="map-secondary place-rakov">${escapeHtml(data.towns.rakov)}</text>
+<text x="743.8" y="122" fill="#1C150E" font-size="9.1" font-weight="500" letter-spacing="0.25" class="map-secondary place-zaslavl">${escapeHtml(data.towns.zaslavl)}</text>
 <text x="770.6" y="292">${escapeHtml(data.towns.fanipol)}</text>
-<text x="625.0" y="376">${escapeHtml(data.towns.negoreloe)}</text>
+<text x="625.0" y="376" class="map-secondary place-negoreloe">${escapeHtml(data.towns.negoreloe)}</text>
 <text x="581.5" y="420" fill="#84191A" font-size="7.1" font-weight="500" letter-spacing="0.15" font-family="'Inter', 'Segoe UI', system-ui, sans-serif" class="bmap-halo">${escapeHtml(data.towns.komolovo)}</text>
 <text x="495.5" y="314" text-anchor="end" font-size="8.2">${escapeHtml(data.towns.rubezhevichi)}</text>
 <text x="711.2" y="357">${escapeHtml(data.towns.stankovo)}</text>
-<text x="705.4" y="460" fill="#1C150E" font-size="9.1" font-weight="500" letter-spacing="0.25">${escapeHtml(data.towns.uzda)}</text>
-<text x="447.6" y="460" fill="#1C150E" font-size="9.2" font-weight="500" letter-spacing="0.25">${escapeHtml(data.towns.stolbtsy)}</text>
-<text x="654" y="343" fill="#1C150E" font-size="9.2" font-weight="500" letter-spacing="0.25">${escapeHtml(data.towns.dzerzhinsk)}</text>
+<text x="705.4" y="460" fill="#1C150E" font-size="9.1" font-weight="500" letter-spacing="0.25" class="map-secondary place-uzda">${escapeHtml(data.towns.uzda)}</text>
+<text x="447.6" y="460" fill="#1C150E" font-size="9.2" font-weight="500" letter-spacing="0.25" class="map-major place-stolbtsy">${escapeHtml(data.towns.stolbtsy)}</text>
+<text x="654" y="343" fill="#1C150E" font-size="9.2" font-weight="500" letter-spacing="0.25" class="map-major place-dzerzhinsk">${escapeHtml(data.towns.dzerzhinsk)}</text>
 <text x="295.5" y="279" text-anchor="start" fill="#84191A" font-size="7.1" font-weight="500" letter-spacing="0.15" font-family="'Inter', 'Segoe UI', system-ui, sans-serif" class="bmap-halo-forest">${escapeHtml(data.towns.naliboki)}</text>
 <text x="411.6" y="106" fill="#3B2F22" font-size="7.5" font-weight="300">${escapeHtml(data.towns.pershai)}</text>
 <text x="347.2" y="318" text-anchor="start" fill="#3B2F22" font-size="7.5" font-weight="300" class="bmap-halo-forest">${escapeHtml(data.towns.derevnaya)}</text>
@@ -3909,7 +3947,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 <text x="241.8" y="266" fill="#3B2F22" font-size="7.1" font-weight="300" class="bmap-halo-forest">${escapeHtml(data.towns.kletishche)}</text>
 <text x="243.4" y="206" font-size="7.1" font-style="italic" font-weight="400" font-family="Georgia, serif" fill="#5E3D1C" opacity="0.9" class="bmap-halo-forest">${escapeHtml(data.towns.kozipeno)}</text>
 <text x="483.6" y="484" text-anchor="start" fill="#3B2F22" font-size="7.4" font-weight="300">${escapeHtml(data.towns.mikalaeushchyna)}</text>
-<text x="286.9" y="449.5" text-anchor="middle" fill="#1C150E" font-size="8.6" font-weight="500" letter-spacing="0.2">${escapeHtml(data.towns.mir)}</text>
+<text x="286.9" y="449.5" text-anchor="middle" fill="#1C150E" font-size="8.6" font-weight="500" letter-spacing="0.2" class="map-secondary place-mir">${escapeHtml(data.towns.mir)}</text>
 <text x="207.1" y="497.5" text-anchor="middle" fill="#3B2F22" font-size="7.3" font-weight="300">${escapeHtml(data.towns.zhukhovichi)}</text>
 <text x="117.9" y="502.5" text-anchor="middle" fill="#3B2F22" font-size="7.3" font-weight="300">${escapeHtml(data.towns.tsyrin)}</text>
 <text x="54.5" y="447.0" text-anchor="start" fill="#3B2F22" font-size="7.3" font-weight="300">${escapeHtml(data.towns.raitsa)}</text>
@@ -4023,67 +4061,58 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     }
   }
 
-  function renderTimeline() {
+  function selectEvent(index, direction = Math.sign(index - activeTimelineIdx)) {
+    const count = TIMELINE_EVENTS[currentLang].length;
+    const next = (index + count) % count;
+    if (next === activeTimelineIdx) return;
+    activeTimelineIdx = next;
+    renderTimeline(direction);
+  }
+
+  function renderTimeline(direction = 0) {
     const list = TIMELINE_EVENTS[currentLang];
     const subs = TIMELINE_SUBLABELS[currentLang];
     const yearsEl = document.getElementById('timeline-years');
     const keepYearFocus = yearsEl.contains(document.activeElement);
-    yearsEl.innerHTML = list.map((ev, i) => {
-      const active = i === activeTimelineIdx;
-      const passed = i < activeTimelineIdx;
-      return `
-        <button type="button" data-tl-idx="${i}" aria-controls="timeline-card-body" aria-pressed="${active ? 'true' : 'false'}"
-          class="group flex flex-col items-center text-center focus:outline-none focus-visible:ring-1 focus-visible:ring-bronze rounded-lg px-1 cursor-pointer transition-all">
-          <span class="font-serif text-sm sm:text-base lg:text-[15px] whitespace-nowrap tracking-wide mb-2 transition-all duration-300 ${
-            active
-              ? 'text-[#F5D79B] font-bold scale-110'
-              : (passed ? 'text-parchment/85 font-medium group-hover:text-bronzeLight' : 'text-ash group-hover:text-parchment')
-          }">${ev.year}</span>
+    // Preserve the buttons, focus and the current marker's transition on a date change.
+    if (yearsEl.dataset.language !== currentLang) {
+      yearsEl.dataset.language = currentLang;
+      yearsEl.innerHTML = list.map((ev, i) => `
+        <button type="button" data-tl-idx="${i}" aria-controls="timeline-card-body"
+          class="group flex flex-col items-center text-center focus:outline-none focus-visible:ring-1 focus-visible:ring-bronze rounded-lg px-1 cursor-pointer">
+          <span class="font-serif text-sm sm:text-base lg:text-[15px] whitespace-nowrap tracking-wide mb-2 transition-all duration-300">${ev.year}</span>
           <span class="relative flex items-center justify-center w-5 h-5 mb-2.5">
-            ${active ? '<span class="absolute inset-[-5px] rounded-full border border-bronze/70 animate-ping opacity-45"></span>' : ''}
-            <span class="w-3.5 h-3.5 rounded-full border-2 transition-all duration-300 ${
-              active
-                ? 'bg-bronzeLight border-white scale-125 shadow-[0_0_16px_rgba(227,195,135,0.95),0_0_0_4px_rgba(166,38,38,0.5)]'
-                : (passed
-                    ? 'bg-bronze border-bronze group-hover:scale-110'
-                    : 'bg-obsidian border-white/35 group-hover:border-bronze')
-            }"></span>
+            <span class="timeline-dot w-3.5 h-3.5 rounded-full border-2 transition-all duration-300"></span>
           </span>
-          <span class="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider leading-tight transition-colors ${
-            active ? 'text-bronzeLight font-semibold' : 'text-ash/75 group-hover:text-parchment/90'
-          }">${subs[i] || ''}</span>
-        </button>
-      `;
-    }).join('');
+          <span class="timeline-caption transition-colors">${subs[i] || ''}</span>
+        </button>`).join('');
+    }
+    for (const [i, button] of Array.from(yearsEl.children).entries()) {
+      button.setAttribute('aria-pressed', String(i === activeTimelineIdx));
+      button.toggleAttribute('data-past', i < activeTimelineIdx);
+    }
 
     if (keepYearFocus) yearsEl.children[activeTimelineIdx].focus();
     const ev = list[activeTimelineIdx];
-    const pct = list.length > 1 ? (activeTimelineIdx / (list.length - 1)) * 100 : 100;
-    const tlProg = document.getElementById('timeline-progress');
-    if (tlProg) tlProg.style.width = pct + '%';
-    const tlProgMob = document.getElementById('timeline-progress-mobile');
-    if (tlProgMob) tlProgMob.style.width = pct + '%';
+    const progress = list.length > 1 ? activeTimelineIdx / (list.length - 1) : 1;
+    for (const id of ['timeline-progress', 'timeline-progress-mobile']) {
+      document.getElementById(id).style.transform = `scaleX(${progress})`;
+    }
     const bgYr = document.getElementById('timeline-bg-year');
     bgYr.textContent = ev.year;
-    bgYr.classList.remove('page-enter');
-    void bgYr.offsetWidth;
-    bgYr.classList.add('page-enter');
-    const tlBody = document.getElementById('timeline-card-body');
-    if (tlBody && !reducedMotion.matches) {
-      tlBody.style.opacity = '0.35';
-      tlBody.style.transform = 'translateY(6px)';
-      requestAnimationFrame(() => {
-        tlBody.style.opacity = '1';
-        tlBody.style.transform = 'translateY(0)';
-      });
+    if (direction) {
+      const [event, quotation] = document.getElementById('timeline-card-body').children;
+      enterItem(bgYr, `translateY(${direction * 22}%)`, 600);
+      enterItem(event, `translateX(${direction * 32}px)`);
+      enterItem(quotation, `translateX(${direction * 40}px)`, 510, 65);
     }
-    document.getElementById('timeline-date').textContent = ev.date;
-    document.getElementById('timeline-title').textContent = ev.title;
-    document.getElementById('timeline-body').textContent = ev.body;
-    document.getElementById('timeline-quote').textContent = ev.quote;
-    document.getElementById('timeline-source').textContent = ev.source;
+    document.getElementById('timeline-date').textContent = readingText(ev.date);
+    document.getElementById('timeline-title').textContent = readingText(ev.title, true);
+    document.getElementById('timeline-body').textContent = readingText(ev.body);
+    document.getElementById('timeline-quote').textContent = readingText(ev.quote);
+    document.getElementById('timeline-source').textContent = readingText(ev.source);
     document.getElementById('timeline-tags').innerHTML = ev.tags.map((t) => `
-      <span class="px-3 py-1 rounded-full border border-bronze/30 bg-bronze/10 font-mono text-[10px] uppercase tracking-wider text-bronzeLight">${t}</span>
+      <span class="px-3 py-1 rounded-full border border-bronze/30 bg-bronze/10 type-meta text-bronzeLight">${t}</span>
     `).join('');
     if (renderedMapLang !== currentLang) renderBrigadeMap();
     saveSelection('chronicle');
@@ -4094,8 +4123,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       const isAct = p.dataset.filter === activeFilter;
       p.setAttribute('aria-pressed', String(isAct));
       p.className = isAct
-        ? 'filter-pill px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider bg-bronze text-obsidian font-semibold transition-all'
-        : 'filter-pill px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider border border-white/15 text-ash hover:text-parchment transition-all';
+        ? 'filter-pill px-4 py-2 rounded-full type-filter bg-bronze text-obsidian font-semibold transition-all'
+        : 'filter-pill px-4 py-2 rounded-full type-filter border border-white/15 text-ash hover:text-parchment transition-all';
     });
     const list = COLLECTIONS[currentLang];
     const filtered = activeFilter === 'all'
@@ -4127,16 +4156,16 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         <div class="relative aspect-[3/2] w-full overflow-hidden bg-[#121212]">
           <img loading="lazy" decoding="async" src="${c.image}" alt="" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]" />
           <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-transparent pointer-events-none"></div>
-          <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-obsidian/85 backdrop-blur border border-white/15 font-mono text-[10px] uppercase tracking-wider text-bronzeLight">${c.catLabel}</span>
-          ${badgeText ? `<span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-bronze text-obsidian font-mono text-[10px] font-semibold uppercase tracking-wider">${badgeText}</span>` : ''}
+          <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-obsidian/85 backdrop-blur border border-white/15 type-meta text-bronzeLight">${c.catLabel}</span>
+          ${badgeText ? `<span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-bronze text-obsidian type-meta font-medium">${badgeText}</span>` : ''}
         </div>
         <div class="p-6 flex-1 flex flex-col justify-between">
           <div>
-            <div class="font-mono text-[10px] tracking-[0.18em] text-ash mb-1.5">${c.code}</div>
-            <h2 class="font-serif text-2xl text-parchment font-medium leading-snug mb-2">${c.title}</h2>
-            <p class="text-xs text-ash leading-relaxed">${c.short}</p>
+            <div class="type-meta text-ash mb-1.5">${c.code}</div>
+            <h2 class="font-serif text-2xl text-parchment font-medium leading-snug mb-2">${escapeHtml(readingText(c.title, true))}</h2>
+            <p class="type-body text-ash">${escapeHtml(readingText(c.short))}</p>
           </div>
-          <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-bronzeLight">
+          <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between type-action text-bronzeLight">
             <span>${moreLabel}</span>
             <span>→</span>
           </div>
@@ -4197,7 +4226,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
   function factText(text) {
     // Keep thousands groups together without changing the text visitors copy.
-    return escapeHtml(text).replace(/\b\d{1,3}(?: \d{3})+\b/g, '<span class="whitespace-nowrap">$&</span>');
+    return escapeHtml(readingText(text)).replace(/\b\d{1,3}(?: \d{3})+\b/g, '<span class="whitespace-nowrap">$&</span>');
   }
 
   function renderSectionPage() {
@@ -4228,19 +4257,19 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('sec-1941-badge').textContent = first
       ? hall.code + ' · ' + hall.years.split(' ')[0] : hall.code;
     document.getElementById('sec-period').textContent = first ? '1941' : hall.years;
-    document.getElementById('sec-1941-title').textContent = hall.title;
-    document.getElementById('sec-1941-lead').textContent = page.lead;
+    document.getElementById('sec-1941-title').textContent = readingText(hall.title, true);
+    document.getElementById('sec-1941-lead').textContent = readingText(page.lead);
     document.getElementById('sec-1941-meta').textContent = hall.meta;
     document.getElementById('sec-1941-zoom-label').textContent = currentLang === 'be' ? 'Буйным планам' : 'Крупным планом';
 
     document.getElementById('sec-stats-grid').innerHTML = page.stats.map(st => `
-      <div><strong>${factText(st.val)}</strong><span>${escapeHtml(st.label)}</span></div>
+      <div><strong>${factText(st.val)}</strong><span>${escapeHtml(readingText(st.label))}</span></div>
     `).join('');
 
-    document.getElementById('sec-paragraphs').innerHTML = page.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+    document.getElementById('sec-paragraphs').innerHTML = page.paragraphs.map((p) => `<p>${escapeHtml(readingText(p))}</p>`).join('');
     document.getElementById('sec-quote-label').textContent = dict.secQuoteLabel;
-    document.getElementById('sec-quote').textContent = page.quote;
-    document.getElementById('sec-quote-source').textContent = page.quoteSource;
+    document.getElementById('sec-quote').textContent = readingText(page.quote);
+    document.getElementById('sec-quote-source').textContent = readingText(page.quoteSource);
 
     document.getElementById('sec-keyfacts-label').textContent = dict.secKeyFactsLabel;
     document.getElementById('sec-keyfacts').innerHTML = page.facts.map((f, idx) => `
@@ -4271,16 +4300,16 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         <div class="relative aspect-[3/2] w-full overflow-hidden bg-[#121212]">
           <img loading="lazy" decoding="async" src="${c.image}" alt="" class="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-[1.03]" />
           <div class="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-transparent pointer-events-none"></div>
-          <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-obsidian/85 border border-white/15 font-mono text-[10px] uppercase text-bronzeLight">${c.catLabel}</span>
-          ${badge ? `<span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-bronze text-obsidian font-mono text-[10px] font-semibold uppercase">${badge}</span>` : ''}
+          <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-obsidian/85 border border-white/15 type-meta text-bronzeLight">${c.catLabel}</span>
+          ${badge ? `<span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-bronze text-obsidian type-meta font-medium">${badge}</span>` : ''}
         </div>
         <div class="p-5 flex-1 flex flex-col justify-between">
           <div>
-            <div class="font-mono text-[10px] tracking-[0.16em] text-ash mb-1">${c.code}</div>
-            <h3 class="font-serif text-xl text-parchment font-medium mb-1.5">${c.title}</h3>
-            <p class="text-xs text-ash leading-relaxed">${c.short}</p>
+            <div class="type-meta text-ash mb-1">${c.code}</div>
+            <h3 class="font-serif text-xl text-parchment font-medium mb-1.5">${escapeHtml(readingText(c.title, true))}</h3>
+            <p class="type-body text-ash">${escapeHtml(readingText(c.short))}</p>
           </div>
-          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-bronzeLight">
+          <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between type-action text-bronzeLight">
             <span>${dict.colMore}</span>
             <span>→</span>
           </div>
@@ -4293,15 +4322,15 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       <button type="button" data-quick-sec="${i}" aria-label="${escapeHtml(h.code + ' · ' + h.shortTitle)}" title="${h.shortTitle}" aria-current="${i === activeSectionPageIdx ? 'page' : 'false'}"
         class="w-7 h-7 rounded-full font-mono text-[11px] transition-all ${
           i === activeSectionPageIdx
-            ? 'bg-bronze text-obsidian font-semibold'
+            ? 'bg-bronze text-obsidian font-medium'
             : 'border border-white/15 text-ash hover:border-bronze hover:text-parchment'
         }">0${i + 1}</button>
     `).join('');
 
     document.getElementById('sec-prev-kicker').textContent = dict.secPrevKicker;
-    document.getElementById('sec-prev-name').textContent = HALLS[currentLang][prevIdx].shortTitle;
+    document.getElementById('sec-prev-name').textContent = readingText(HALLS[currentLang][prevIdx].shortTitle, true);
     document.getElementById('sec-next-kicker').textContent = dict.secNextKicker;
-    document.getElementById('sec-next-name').textContent = HALLS[currentLang][nextIdx].shortTitle;
+    document.getElementById('sec-next-name').textContent = readingText(HALLS[currentLang][nextIdx].shortTitle, true);
   }
 
   const statFormat = new Intl.NumberFormat('ru-RU', { useGrouping: true });
@@ -4395,7 +4424,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       view.classList.toggle('hidden', view !== current);
       view.style.display = view === current ? 'block' : 'none';
     }
-    current.classList.remove('page-enter');
+    current.classList.toggle('page-enter', current !== homeView && !roomTransition);
     return current;
   }
 
@@ -4460,7 +4489,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       links.push(`
         <a class="record-link" href="${href}">
           <span aria-hidden="true">${image}</span>
-          <span>${escapeHtml(people ? item.name : item.title)}<small>${labels[role]}</small></span>
+          <span>${escapeHtml(readingText(people ? item.name : item.title))}<small>${labels[role]}</small></span>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </a>`);
     }
@@ -4541,6 +4570,12 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const room = entering ? index : activeSectionPageIdx;
     const row = room === null ? null : document.querySelector(`[data-hall-idx="${room}"]`);
     const visit = { row, entering, leaving };
+    if (activePage === 'section' && to === 'section' && index !== room) {
+      const last = HALLS[currentLang].length - 1;
+      const step = index - room;
+      // The previous and next controls wrap at the ends of the exhibition.
+      visit.direction = (Math.abs(step) === last ? -step : step) < 0 ? 'back' : 'forward';
+    }
 
     if (entering && row && push) {
       visit.mark = { index, offset: row.getBoundingClientRect().top };
@@ -4582,12 +4617,17 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   let roomTransition = null;
   let navigationSequence = 0;
 
+  function clearRoomTransition() {
+    roomTransition = null;
+    const root = document.documentElement;
+    root.classList.remove('moving-room', 'moving-stand');
+    delete root.dataset.roomDirection;
+    document.querySelector('.expo-transfer')?.classList.remove('expo-transfer');
+  }
   function stopRoomTransition() {
     if (!roomTransition) return;
     roomTransition.skipTransition();
-    roomTransition = null;
-    document.documentElement.classList.remove('moving-room', 'moving-stand');
-    document.querySelector('.expo-transfer')?.classList.remove('expo-transfer');
+    clearRoomTransition();
   }
 
   onMotionChange(() => { if (reducedMotion.matches) stopRoomTransition(); });
@@ -4612,17 +4652,22 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       row.classList.add('expo-transfer');
       if (visit.leaving) row.querySelector('img').loading = 'eager';
     }
+    if (visit.direction) root.dataset.roomDirection = visit.direction;
     root.classList.add('moving-room');
-    const transition = document.startViewTransition(swap);
-    roomTransition = transition;
+    try {
+      roomTransition = document.startViewTransition(swap);
+    } catch {
+      clearRoomTransition();
+      swap();
+      return;
+    }
+    const transition = roomTransition;
     // Skipping a snapshot still runs the route change. Never replay the swap.
     transition.ready.catch(() => {});
-    transition.finished.finally(() => {
-      if (roomTransition !== transition) return;
-      roomTransition = null;
-      root.classList.remove('moving-room', 'moving-stand');
-      row?.classList.remove('expo-transfer');
-    });
+    const cleanup = () => {
+      if (roomTransition === transition) clearRoomTransition();
+    };
+    transition.finished.then(cleanup, cleanup);
   }
 
   function runSmoothPageTransition(doSwap, push, includeItem = false, to = null, index = null) {
@@ -4641,6 +4686,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       try {
         stopStatCounters?.();
         stopStatCounters = undefined;
+        stopItemMotions();
         doSwap();
         const route = currentRoute();
         restoreExhibitionVisit(visit, route);
@@ -4652,7 +4698,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         veil?.classList.remove('veil-active');
       }
     };
-    const roomChange = visit.entering || visit.leaving || (to === 'section' && activePage === 'section');
+    const roomChange = visit.entering || visit.leaving || visit.direction;
     if (roomChange && renderedHref !== null && !reducedMotion.matches && !document.hidden) {
       // A popstate may be followed immediately by hashchange for the same URL.
       if (!push) renderedHref = location.href;
@@ -4678,17 +4724,13 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       const show = el.dataset.pageView === target;
       el.classList.toggle('hidden', !show);
       if (show) {
-        el.classList.remove('page-enter');
+        el.classList.toggle('page-enter', !roomTransition);
         el.style.display = el.classList.contains('flex') ? 'flex' : 'block';
         visible.push(el);
       } else {
         el.style.display = 'none';
       }
     });
-    // Restart the entrance animation with one layout read, even on multi-part pages.
-    void root.offsetWidth;
-    if (!roomTransition) visible.forEach(el => el.classList.add('page-enter'));
-
     updatePageTitle();
     if (target === 'chronicle' && (selectedIndex === null || TIMELINE_EVENTS[currentLang][selectedIndex])) {
       activeTimelineIdx = selectedIndex ?? DEFAULT_TIMELINE_IDX;
@@ -4721,8 +4763,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   function _applyOpenSectionPage(safeIdx) {
     const secView = activatePage('section', safeIdx);
     renderSectionPage();
-    void secView.offsetWidth;
-    if (!roomTransition) secView.classList.add('page-enter');
     updateActiveNavStyles();
     syncHeroCanvas();
     scrollToTopSafe(secView);
@@ -4815,12 +4855,30 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     return currentLang === 'be' ? `Да раздзела ${secNum}` : `К разделу ${secNum}`;
   }
 
+  // Wait for the selected file before turning it. A newer selection replaces the handler.
+  function showStageImage(img, item, side = '') {
+    const sameItem = img.dataset.curId === item.id;
+    if (sameItem && (img.dataset.curSide || '') === side) return;
+    itemMotions.get(img)?.cancel();
+    img.dataset.curId = item.id;
+    img.dataset.curSide = side;
+    img.onload = () => {
+      img.onload = null;
+      if (img.closest('.hidden') || isAnyModalOpen()) return;
+      if (sameItem && side) {
+        const angle = side === 'back' ? -36 : 36;
+        enterItem(img, `perspective(1150px) rotateY(${angle}deg) scale(.96)`, 580);
+      } else {
+        enterItem(img, 'translateY(14px) scale(.967)', 490);
+      }
+    };
+    img.src = side === 'back' && item.backImage ? item.backImage : item.image;
+  }
+
   function showCollectionPage(page, render) {
     const view = activatePage(page);
     render();
     scrollToTopSafe(view);
-    void view.offsetWidth;
-    view.classList.add('page-enter');
     updateActiveNavStyles();
     syncHeroCanvas();
   }
@@ -4835,7 +4893,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         const n = k === 'all' ? list.length : k === 'linked' ? linkedDocuments.size :
           list.filter((item) => item.category === k).length;
         return `<button type="button" data-${attr}-filter="${k}" aria-pressed="${active}"
-          aria-controls="${page}-shelf-grid" ${n ? '' : 'disabled'} class="px-3.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider transition-all ${
+          aria-controls="${page}-shelf-grid" ${n ? '' : 'disabled'} class="px-3.5 py-1.5 rounded-full type-filter transition-all ${
             active ? 'bg-bronze text-obsidian font-semibold' : 'border border-white/15 text-ash hover:text-parchment hover:border-bronze/50'
           }">${escapeHtml(labels[k])} <span class="opacity-75">(${n})</span></button>`;
       }).join('');
@@ -4866,34 +4924,27 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       <span class="text-parchment">${dict.vitrineHeading}</span>
     `;
     document.getElementById('vitrine-eyebrow').textContent = dict.vitrineEyebrow;
-    document.getElementById('vitrine-heading').textContent = dict.vitrineHeading;
+    document.getElementById('vitrine-heading').textContent = readingText(dict.vitrineHeading, true);
     document.getElementById('vitrine-counter').textContent = `${curIdx + 1} / ${items.length}`;
 
     renderShelfFilters('vitrine', 'vit', ['all', 'tech', 'life', 'arch', 'awards'],
       vitrineFilter, VITRINE_EXHIBITS[currentLang], dict.vitrineFilters, items.length);
 
-    // Featured pedestal with smooth crossfade on exhibit switch
     const mainImg = document.getElementById('vitrine-main-img');
-    if (mainImg.getAttribute('data-cur-id') !== current.id) {
-      mainImg.setAttribute('data-cur-id', current.id);
-      mainImg.classList.remove('stage-crossfade');
-      void mainImg.offsetWidth;
-      mainImg.classList.add('stage-crossfade');
-    }
-    mainImg.src = current.image;
+    showStageImage(mainImg, current);
     mainImg.alt = current.title;
     document.getElementById('vitrine-stage-frame').setAttribute('aria-label', `${dict.vitrineZoom} · ${mainImg.alt}`);
     document.getElementById('vitrine-zoom-label').textContent = dict.vitrineZoom;
     document.getElementById('vitrine-item-code').textContent = current.code;
     document.getElementById('vitrine-item-cat').textContent = current.catLabel;
-    document.getElementById('vitrine-item-title').textContent = current.title;
-    document.getElementById('vitrine-item-desc').textContent = current.desc;
+    document.getElementById('vitrine-item-title').textContent = readingText(current.title, true);
+    document.getElementById('vitrine-item-desc').textContent = readingText(current.desc);
     document.getElementById('vitrine-meta-period-lbl').textContent = dict.vitrineMetaPeriod;
-    document.getElementById('vitrine-item-period').textContent = current.period;
+    document.getElementById('vitrine-item-period').textContent = readingText(current.period);
     document.getElementById('vitrine-meta-mat-lbl').textContent = dict.vitrineMetaMat;
     document.getElementById('vitrine-item-material').textContent = current.material;
     document.getElementById('vitrine-meta-role-lbl').textContent = dict.vitrineMetaRole;
-    document.getElementById('vitrine-item-role').textContent = current.role;
+    document.getElementById('vitrine-item-role').textContent = readingText(current.role);
     document.getElementById('vitrine-prev-label').textContent = dict.vitrinePrev;
     document.getElementById('vitrine-next-label').textContent = dict.vitrineNext;
     document.getElementById('vitrine-shelf-label').textContent = dict.vitrineShelfLabel;
@@ -4913,14 +4964,14 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
             }">
             <span class="relative aspect-[3/2] w-full bg-[#121212] overflow-hidden">
               <img src="${item.image}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
-              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-obsidian/85 border border-white/15 font-mono text-[8px] uppercase tracking-wider text-bronzeLight">${item.catLabel}</span>
+              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-obsidian/85 border border-white/15 type-meta text-bronzeLight">${item.catLabel}</span>
             </span>
             <span class="p-2.5 sm:p-3 flex-1 flex flex-col justify-between bg-charcoal/90 w-full border-t border-white/10">
               <span class="block">
-                <span class="block font-mono text-[8px] uppercase tracking-[0.14em] text-ash mb-0.5 truncate">${item.code}</span>
-                <span data-card-title class="font-serif text-sm sm:text-[15px] text-parchment leading-snug group-hover:text-bronzeLight transition-colors line-clamp-2">${item.title}</span>
+                <span class="block type-meta text-ash mb-0.5 truncate">${item.code}</span>
+                <span data-card-title class="font-serif text-sm sm:text-[15px] text-parchment leading-snug group-hover:text-bronzeLight transition-colors line-clamp-2">${escapeHtml(readingText(item.title, true))}</span>
               </span>
-              <span class="block mt-1.5 font-mono text-[9px] text-bronze">${item.period}</span>
+              <span class="block mt-1.5 type-meta text-bronze">${escapeHtml(readingText(item.period))}</span>
             </span>
           </button>
         `;
@@ -4991,11 +5042,11 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       btnF.setAttribute('aria-pressed', String(activeArchiveSide === 'front'));
       btnB.setAttribute('aria-pressed', String(activeArchiveSide === 'back'));
       btnF.className = activeArchiveSide === 'front'
-        ? 'px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap bg-bronze text-obsidian font-semibold transition-all'
-        : 'px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap text-ash hover:text-parchment transition-all';
+        ? 'px-3 py-1 rounded-full type-filter bg-bronze text-obsidian font-semibold transition-all'
+        : 'px-3 py-1 rounded-full type-filter text-ash hover:text-parchment transition-all';
       btnB.className = activeArchiveSide === 'back'
-        ? 'px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap bg-bronze text-obsidian font-semibold transition-all'
-        : 'px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap text-ash hover:text-parchment transition-all';
+        ? 'px-3 py-1 rounded-full type-filter bg-bronze text-obsidian font-semibold transition-all'
+        : 'px-3 py-1 rounded-full type-filter text-ash hover:text-parchment transition-all';
     } else {
       wrap.classList.add('hidden');
       wrap.classList.remove('flex');
@@ -5013,8 +5064,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     lbImgEl.alt = current.title;
     document.getElementById('lightbox-code').textContent = `${current.code} · ${current.period}`;
     document.getElementById('lightbox-cat').textContent = current.catLabel;
-    document.getElementById('lightbox-title').textContent = current.title;
-    document.getElementById('lightbox-desc').textContent = current.desc;
+    document.getElementById('lightbox-title').textContent = readingText(current.title, true);
+    document.getElementById('lightbox-desc').textContent = readingText(current.desc);
     setLightboxNavVisible(items.length > 1, `${idx + 1} / ${items.length}`);
     syncLightboxSideToggle(false);
     resetLightboxZoom();
@@ -5083,7 +5134,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       <span class="text-parchment">${dict.archiveHeading}</span>
     `;
     document.getElementById('archive-eyebrow').textContent = dict.archiveEyebrow;
-    document.getElementById('archive-heading').textContent = dict.archiveHeading;
+    document.getElementById('archive-heading').textContent = readingText(dict.archiveHeading, true);
     document.getElementById('archive-counter').textContent = `${curIdx + 1} / ${items.length}`;
 
     // From a biography the scan and its controls come first. The filters
@@ -5113,32 +5164,18 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       btnFront.setAttribute('aria-pressed', String(activeArchiveSide === 'front'));
       btnBack.setAttribute('aria-pressed', String(activeArchiveSide === 'back'));
       btnFront.className = activeArchiveSide === 'front'
-        ? 'px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap bg-bronze text-obsidian font-semibold transition-all'
-        : 'px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap text-ash hover:text-parchment transition-all';
+        ? 'px-3 py-1 rounded-full type-filter bg-bronze text-obsidian font-semibold transition-all'
+        : 'px-3 py-1 rounded-full type-filter text-ash hover:text-parchment transition-all';
       btnBack.className = activeArchiveSide === 'back'
-        ? 'px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap bg-bronze text-obsidian font-semibold transition-all'
-        : 'px-3 py-1 rounded-full font-mono text-[10px] uppercase tracking-wider whitespace-nowrap text-ash hover:text-parchment transition-all';
+        ? 'px-3 py-1 rounded-full type-filter bg-bronze text-obsidian font-semibold transition-all'
+        : 'px-3 py-1 rounded-full type-filter text-ash hover:text-parchment transition-all';
     } else {
       sideWrap.classList.add('hidden');
       sideWrap.classList.remove('flex');
     }
 
-    // Featured document scan with 3D paper-turn on side flip & crossfade on doc switch
     const mainImg = document.getElementById('archive-main-img');
-    const prevDocId = mainImg.getAttribute('data-cur-id');
-    const prevSide = mainImg.getAttribute('data-cur-side');
-    if (prevDocId === current.id && prevSide && prevSide !== activeArchiveSide) {
-      mainImg.classList.remove('stage-crossfade', 'archive-paper-flip');
-      void mainImg.offsetWidth;
-      mainImg.classList.add('archive-paper-flip');
-    } else if (prevDocId !== current.id) {
-      mainImg.classList.remove('stage-crossfade', 'archive-paper-flip');
-      void mainImg.offsetWidth;
-      mainImg.classList.add('stage-crossfade');
-    }
-    mainImg.setAttribute('data-cur-id', current.id);
-    mainImg.setAttribute('data-cur-side', activeArchiveSide);
-    mainImg.src = (current.backImage && activeArchiveSide === 'back') ? current.backImage : current.image;
+    showStageImage(mainImg, current, activeArchiveSide);
     mainImg.alt = current.backImage
       ? `${current.title} · ${activeArchiveSide === 'back' ? dict.archiveSideBack : dict.archiveSideFront}`
       : current.title;
@@ -5147,14 +5184,14 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('archive-zoom-label').textContent = dict.archiveZoom;
     document.getElementById('archive-item-code').textContent = current.code;
     document.getElementById('archive-item-cat').textContent = current.catLabel;
-    document.getElementById('archive-item-title').textContent = current.title;
-    document.getElementById('archive-item-desc').textContent = current.desc;
+    document.getElementById('archive-item-title').textContent = readingText(current.title, true);
+    document.getElementById('archive-item-desc').textContent = readingText(current.desc);
     document.getElementById('archive-meta-period-lbl').textContent = dict.archiveMetaPeriod;
-    document.getElementById('archive-item-period').textContent = current.period;
+    document.getElementById('archive-item-period').textContent = readingText(current.period);
     document.getElementById('archive-meta-source-lbl').textContent = dict.archiveMetaSource;
-    document.getElementById('archive-item-source').textContent = current.source;
+    document.getElementById('archive-item-source').textContent = readingText(current.source);
     document.getElementById('archive-meta-note-lbl').textContent = dict.archiveMetaNote;
-    document.getElementById('archive-item-note').textContent = current.note;
+    document.getElementById('archive-item-note').textContent = readingText(current.note);
     document.getElementById('archive-people').innerHTML = relatedRecords('archive', current.id);
     document.getElementById('archive-prev-label').textContent = dict.archivePrev;
     document.getElementById('archive-next-label').textContent = dict.archiveNext;
@@ -5175,15 +5212,15 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
             }">
             <span class="relative aspect-[3/2] w-full bg-[#0E1110] overflow-hidden flex items-center justify-center p-2">
               <img src="${item.image}" alt="" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" />
-              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-obsidian/85 border border-white/15 font-mono text-[8px] uppercase tracking-wider text-bronzeLight">${item.catLabel}</span>
-              ${item.backImage ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-bronze text-obsidian font-mono text-[8px] font-semibold uppercase">${dict.archiveTwoSides}</span>` : ''}
+              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-obsidian/85 border border-white/15 type-meta text-bronzeLight">${item.catLabel}</span>
+              ${item.backImage ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-bronze text-obsidian type-meta font-medium">${dict.archiveTwoSides}</span>` : ''}
             </span>
             <span class="p-2.5 sm:p-3 flex-1 flex flex-col justify-between bg-charcoal/90 w-full border-t border-white/10">
               <span class="block">
-                <span class="block font-mono text-[8px] uppercase tracking-[0.14em] text-ash mb-0.5 truncate">${item.code}</span>
-                <span data-card-title class="font-serif text-sm sm:text-[15px] text-parchment leading-snug group-hover:text-bronzeLight transition-colors line-clamp-2">${item.title}</span>
+                <span class="block type-meta text-ash mb-0.5 truncate">${item.code}</span>
+                <span data-card-title class="font-serif text-sm sm:text-[15px] text-parchment leading-snug group-hover:text-bronzeLight transition-colors line-clamp-2">${escapeHtml(readingText(item.title, true))}</span>
               </span>
-              <span class="block mt-1.5 font-mono text-[9px] text-bronze">${item.period}</span>
+              <span class="block mt-1.5 type-meta text-bronze">${escapeHtml(readingText(item.period))}</span>
             </span>
           </button>
         `;
@@ -5236,8 +5273,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     lbImgEl.alt = current.title + sideSuffix;
     document.getElementById('lightbox-code').textContent = `${current.code} · ${current.period}${sideSuffix}`;
     document.getElementById('lightbox-cat').textContent = current.catLabel;
-    document.getElementById('lightbox-title').textContent = current.title;
-    document.getElementById('lightbox-desc').textContent = current.desc;
+    document.getElementById('lightbox-title').textContent = readingText(current.title, true);
+    document.getElementById('lightbox-desc').textContent = readingText(current.desc);
     setLightboxNavVisible(items.length > 1, `${idx + 1} / ${items.length}`);
     syncLightboxSideToggle(Boolean(current.backImage));
     resetLightboxZoom();
@@ -5355,10 +5392,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
           <span class="block min-w-0 flex-1">
             <span class="block font-mono text-[9px] uppercase tracking-[0.14em] text-bronze truncate mb-0.5">${escapeHtml(h.code)}</span>
             <span data-card-title class="block font-serif ${isRoot ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'} text-parchment font-medium leading-snug mb-1">${escapeHtml(h.name)}</span>
-            ${h.years ? `<span class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="px-1.5 py-0.5 rounded bg-bronze/15 border border-bronze/30 font-mono text-[9px] text-bronzeLight">${escapeHtml(h.years)}</span></span>` : ''}
+            ${h.years ? `<span class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="px-1.5 py-0.5 rounded bg-bronze/15 border border-bronze/30 type-meta text-bronzeLight">${escapeHtml(h.years)}</span></span>` : ''}
           </span>
         </span>
-        <span class="text-xs text-ash leading-relaxed line-clamp-2 sm:line-clamp-3">${escapeHtml(h.shortDesc)}</span>
+        <span class="text-xs text-ash leading-relaxed line-clamp-2 sm:line-clamp-3">${escapeHtml(readingText(h.shortDesc))}</span>
         <span class="pt-2 border-t border-white/[0.08] flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider text-bronzeLight">
           <span class="truncate">${escapeHtml(dict.memorialOpenCard)}</span>
           <span aria-hidden="true" class="shrink-0">→</span>
@@ -5438,7 +5475,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
             </div>
           </div>
 
-          <p class="hero-fs-bio text-parchment/90 mb-6">${escapeHtml(h.bio)}</p>
+          <p class="hero-fs-bio text-parchment/90 mb-6">${escapeHtml(readingText(h.bio))}</p>
 
           ${h.awards.length ? `
             <div class="mb-6">
@@ -5700,7 +5737,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
                       </div>
                     </div>
                     <h2 class="font-serif text-xl sm:text-2xl text-parchment font-medium leading-snug mb-1.5">${escapeHtml(det.name)}</h2>
-                    <p class="text-xs text-ash leading-relaxed">${escapeHtml(det.note)}</p>
+                    <p class="text-xs text-ash leading-relaxed">${escapeHtml(readingText(det.note))}</p>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 ${spanLast ? 'lg:grid-cols-2 max-w-4xl' : ''} gap-3.5">
                     ${detHeroes.map((h) => renderTreeNodeCard(h, false, dict, true)).join('')}
@@ -5725,7 +5762,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
                 <div class="rounded-2xl border border-dashed border-white/15 bg-obsidian/55 p-4 sm:p-5 flex flex-col justify-between gap-3.5">
                   <div>
                     <div class="font-serif text-lg sm:text-xl text-parchment font-medium leading-snug mb-1">${escapeHtml(sp.name)}</div>
-                    <div class="font-mono text-[11px] text-bronzeLight/90 leading-relaxed">${escapeHtml(sp.commanders)}</div>
+                    <div class="font-mono text-[11px] text-bronzeLight/90 leading-relaxed">${escapeHtml(readingText(sp.commanders))}</div>
                   </div>
                   ${spHeroes.length ? `<div class="space-y-3">${spHeroes.map((h) => renderTreeNodeCard(h, false, dict, true)).join('')}</div>` : ''}
                   <div class="pt-2.5 border-t border-white/[0.07] text-xs text-ash leading-relaxed">${escapeHtml(sp.outcome)}</div>
@@ -5756,8 +5793,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     `;
     document.getElementById('memorial-source-pill').textContent = dict.memorialSourcePill;
     document.getElementById('memorial-eyebrow').textContent = dict.memorialEyebrow;
-    document.getElementById('memorial-heading').textContent = dict.memorialHeading;
-    document.getElementById('memorial-intro').textContent = dict.memorialIntro;
+    document.getElementById('memorial-heading').textContent = readingText(dict.memorialHeading, true);
+    document.getElementById('memorial-intro').textContent = readingText(dict.memorialIntro);
     document.getElementById('memorial-archive-note').textContent = dict.memorialArchiveNote;
     document.getElementById('memorial-partizany-btn').textContent = dict.memorialPartizanyBtn;
 
@@ -5800,11 +5837,17 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
-      if (typeof dict[key] === 'string') el.textContent = dict[key];
+      if (typeof dict[key] === 'string') el.textContent = readingText(dict[key], el.matches('h1,h2,h3'));
     });
     document.querySelectorAll('[data-i18n-html]').forEach((el) => {
       const key = el.getAttribute('data-i18n-html');
-      if (typeof dict[key] === 'string') el.innerHTML = dict[key];
+      if (typeof dict[key] !== 'string') return;
+      el.innerHTML = dict[key];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        node.data = readingText(node.data);
+      }
     });
 
     document.getElementById('book-name').placeholder = dict.formNamePlaceholder;
@@ -5888,10 +5931,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     btnBe.setAttribute('aria-pressed', String(lang === 'be'));
     btnRu.setAttribute('aria-pressed', String(lang === 'ru'));
     if (lang === 'be') {
-      btnBe.className = 'px-1.5 sm:px-2 py-0.5 rounded-full bg-bronze text-obsidian font-semibold transition-all leading-tight';
+      btnBe.className = 'px-1.5 sm:px-2 py-0.5 rounded-full bg-bronze text-obsidian font-medium transition-all leading-tight';
       btnRu.className = 'px-1.5 sm:px-2 py-0.5 rounded-full text-ash hover:text-parchment transition-all leading-tight';
     } else {
-      btnRu.className = 'px-1.5 sm:px-2 py-0.5 rounded-full bg-bronze text-obsidian font-semibold transition-all leading-tight';
+      btnRu.className = 'px-1.5 sm:px-2 py-0.5 rounded-full bg-bronze text-obsidian font-medium transition-all leading-tight';
       btnBe.className = 'px-1.5 sm:px-2 py-0.5 rounded-full text-ash hover:text-parchment transition-all leading-tight';
     }
     try { localStorage.setItem('gymn14_museum_lang', lang); } catch {}
@@ -5919,6 +5962,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.querySelectorAll('body > header, body > main, body > footer, #skip-link').forEach((el) => {
       el.inert = inert;
     });
+    syncHeroCanvas();
   }
   const MODAL_IDS = ['hero-detail-modal', 'museum-search-modal', 'lightbox-modal', 'booking-modal', 'search-guide-modal'];
   let lastFocusedEl = null;
@@ -6015,8 +6059,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     lbImgEl.alt = item.title;
     document.getElementById('lightbox-code').textContent = item.code;
     document.getElementById('lightbox-cat').textContent = item.catLabel;
-    document.getElementById('lightbox-title').textContent = item.title;
-    document.getElementById('lightbox-desc').textContent = item.full;
+    document.getElementById('lightbox-title').textContent = readingText(item.title, true);
+    document.getElementById('lightbox-desc').textContent = readingText(item.full);
   }
 
   const lbZoom = { scale: 1, tx: 0, ty: 0, dragging: false, startX: 0, startY: 0 };
@@ -6265,108 +6309,109 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   // =========================================================================
   // 5. HERO ATMOSPHERIC CANVAS
   // =========================================================================
+  const pointer = { x: -1, y: -1 };
   let syncHeroCanvas = () => {};
   function initHeroCanvas() {
     const hero = document.getElementById('hero');
     const canvas = document.getElementById('hero-canvas');
-    const ctx = canvas.getContext('2d');
+    const curtainSlot = document.getElementById('curtain-brand');
+    const ctx = canvas?.getContext('2d');
     if (!hero || !ctx) return;
-    const canAnimate = () => activePage === 'hero' && !document.hidden && !reducedMotion.matches;
-    let animFrameId = null;
-    let width = 0;
-    let height = 0;
-    let particles = [];
-    const mouse = { x: -999, y: -999 };
 
-    function particleColor() {
-      const alpha = Math.random() * 0.55 + 0.18;
-      return Math.random() > 0.22
-        ? `rgba(229, 197, 133, ${alpha})`
-        : `rgba(196, 69, 54, ${alpha * 0.85})`;
-    }
+    let visible = true;
+    let frame = null;
+    let previousTime = null;
+    let width = 0, height = 0, scale = 1;
+    const motes = [];
 
-    let lastHeroW = 0;
-    let lastHeroH = 0;
+    // Keep positions through mobile toolbar resizes and font changes.
     function resize() {
-      if (reducedMotion.matches || hero.offsetWidth === 0) return;
-      lastHeroW = hero.offsetWidth;
-      lastHeroH = hero.offsetHeight;
-      const scale = lastHeroW > 2560 ? 2560 / lastHeroW : 1;
-      width = canvas.width = Math.round(lastHeroW * scale);
-      height = canvas.height = Math.round(lastHeroH * scale);
-      const count = width < 640 ? 18 : Math.min(55, Math.max(24, Math.floor(width / 28)));
-      particles = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: Math.random() * 2.1 + 0.6,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: -(Math.random() * 0.42 + 0.14),
-        color: particleColor()
-      }));
+      const w = hero.clientWidth, h = hero.clientHeight;
+      if (!w || !h) return;
+      scale = Math.min(1, 2560 / w);
+      const nextWidth = Math.round(w * scale), nextHeight = Math.round(h * scale);
+      if (width === nextWidth && height === nextHeight) return;
+      for (const mote of motes) {
+        mote.x *= nextWidth / width;
+        mote.y *= nextHeight / height;
+      }
+      width = canvas.width = nextWidth;
+      height = canvas.height = nextHeight;
+      const count = width < 640 ? 22 : Math.min(60, Math.round(width / 25));
+      while (motes.length < count) {
+        motes.push({
+          x: Math.random() * width, y: Math.random() * height,
+          radius: .65 + Math.random() * 1.9,
+          phase: Math.random() * Math.PI * 2,
+          speed: 14 + Math.random() * 25,
+          color: Math.random() < .8 ? '#E5C585' : '#C44536'
+        });
+      }
+      motes.length = count;
     }
 
-    function draw() {
-      if (!canAnimate()) {
-        animFrameId = null;
-        return;
-      }
+    function draw(now) {
+      // Speeds are in pixels per second, independent of the display refresh rate.
+      const dt = previousTime === null ? 0 : Math.min(.05, (now - previousTime) / 1000);
+      previousTime = now;
+      const mx = pointer.x * scale, my = (pointer.y + window.scrollY) * scale;
       ctx.clearRect(0, 0, width, height);
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-
-        const dx = p.x - mouse.x;
-        const dy = p.y - mouse.y;
-        const distanceSquared = dx * dx + dy * dy;
-        if (distanceSquared < 110 * 110 && distanceSquared > 0) {
-          const dist = Math.sqrt(distanceSquared);
-          p.x += (dx / dist) * 0.6;
-          p.y += (dy / dist) * 0.6;
+      for (const p of motes) {
+        p.phase += dt * (.55 + p.radius * .24);
+        p.x += Math.sin(p.phase) * dt * 13;
+        p.y -= p.speed * dt;
+        const dx = p.x - mx, dy = p.y - my;
+        const d2 = dx * dx + dy * dy;
+        if (pointer.x >= 0 && d2 < 14400 && d2 > 0) {
+          const force = 52 * dt * (1 / Math.sqrt(d2) - 1 / 120);
+          p.x += dx * force;
+          p.y += dy * force;
         }
-
         if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
         if (p.x < -10) p.x = width + 10;
         if (p.x > width + 10) p.x = -10;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        const light = .5 + .29 * Math.sin(p.phase * 1.3);
         ctx.fillStyle = p.color;
+        if (p.radius > 1.8) {
+          ctx.globalAlpha = light * .12;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius * 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = light;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fill();
       }
-      animFrameId = requestAnimationFrame(draw);
+      frame = requestAnimationFrame(draw);
     }
 
     syncHeroCanvas = () => {
-      if (!canAnimate()) {
-        if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+      if (!visible || activePage !== 'hero' || curtainSlot?.childElementCount ||
+          document.hidden || reducedMotion.matches || isAnyModalOpen()) {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = previousTime = null;
         if (reducedMotion.matches) ctx.clearRect(0, 0, width, height);
-      } else {
-        if (width === 0 || hero.offsetWidth !== lastHeroW || hero.offsetHeight !== lastHeroH) resize();
-        if (!animFrameId) animFrameId = requestAnimationFrame(draw);
+        return;
       }
+      resize();
+      if (frame === null && width) frame = requestAnimationFrame(draw);
     };
-
-    window.addEventListener('mousemove', (e) => {
-      if (!canAnimate()) return;
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      mouse.x = (e.clientX - rect.left) * (width / rect.width);
-      mouse.y = (e.clientY - rect.top) * (height / rect.height);
-    }, { passive: true });
-
-    let resizeTimer = null;
-    window.addEventListener('resize', () => {
-      if (resizeTimer) clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        resize();
-        resizeTimer = null;
-      }, 120);
-    }, { passive: true });
+    if (typeof IntersectionObserver === 'function') {
+      new IntersectionObserver(entries => {
+        visible = entries[entries.length - 1].isIntersecting;
+        syncHeroCanvas();
+      }).observe(hero);
+    }
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(syncHeroCanvas).observe(hero);
+    } else {
+      window.addEventListener('resize', syncHeroCanvas);
+    }
     document.addEventListener('visibilitychange', syncHeroCanvas);
-    resize();
     syncHeroCanvas();
   }
+
 
   // =========================================================================
   // 6. SCROLL PROGRESS
@@ -6459,7 +6504,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
     function putInHeader() {
       fitObserver?.disconnect();
-      if (brand.parentElement === slot) nav.before(brand);
+      if (brand.parentElement === slot) {
+        nav.before(brand);
+        syncHeroCanvas();
+      }
     }
 
     function finish(skipped) {
@@ -6599,81 +6647,66 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
   function initInteractiveMotion() {
     startIntro();
-
-    const isTouchDevice = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
-    if (isTouchDevice) return;
-
-    // 2. Ambient gallery spotlight + subtle Hero parallax (rAF-throttled GPU transforms)
+    const finePointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
     const glow = document.getElementById('cursor-glow');
     const heroImg = document.getElementById('hero-bg-img');
-    let motionRaf = 0;
-    let lastMx = 0;
-    let lastMy = 0;
-    window.addEventListener('mousemove', (e) => {
-      if (reducedMotion.matches) return;
-      lastMx = e.clientX;
-      lastMy = e.clientY;
-      if (motionRaf) return;
-      motionRaf = requestAnimationFrame(() => {
-        motionRaf = 0;
-        if (glow) {
-          glow.style.opacity = '1';
-          glow.style.transform = `translate3d(${lastMx}px, ${lastMy}px, 0)`;
-        }
-        if (heroImg && activePage === 'hero') {
-          const nx = (lastMx / window.innerWidth - 0.5) * -14;
-          const ny = (lastMy / window.innerHeight - 0.5) * -10;
-          heroImg.style.transform = `scale(1.06) translate3d(${nx.toFixed(1)}px, ${ny.toFixed(1)}px, 0)`;
-        }
-      });
-    }, { passive: true });
+    let frame = 0;
+    let card = null;
 
-    // 3. 3D perspective tilt + bronze spotlight on .museum-card (rAF-throttled)
-    let tiltRaf = 0;
-    let tiltCard = null;
-    let tiltClientX = 0;
-    let tiltClientY = 0;
-    onMotionChange(() => {
-      if (!reducedMotion.matches) return;
-      cancelAnimationFrame(motionRaf);
-      cancelAnimationFrame(tiltRaf);
-      motionRaf = tiltRaf = 0;
-      if (tiltCard) tiltCard.style.transform = '';
-      tiltCard = null;
-      if (glow) glow.style.opacity = '';
-      if (heroImg) heroImg.style.transform = '';
-    });
-    document.addEventListener('mousemove', (e) => {
-      if (reducedMotion.matches) return;
-      const card = e.target.closest && e.target.closest('.museum-card');
+    function clearTilt() {
       if (!card) return;
-      tiltCard = card;
-      tiltClientX = e.clientX;
-      tiltClientY = e.clientY;
-      if (tiltRaf) return;
-      tiltRaf = requestAnimationFrame(() => {
-        tiltRaf = 0;
-        if (!tiltCard) return;
-        const rect = tiltCard.getBoundingClientRect();
-        if (!rect.width || !rect.height || !tiltCard.matches(':hover')) return;
-        const x = tiltClientX - rect.left;
-        const y = tiltClientY - rect.top;
-        const rx = ((y / rect.height) - 0.5) * -5;
-        const ry = ((x / rect.width) - 0.5) * 5;
-        tiltCard.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
-        tiltCard.style.setProperty('--my', `${(y / rect.height) * 100}%`);
-        tiltCard.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
-      });
-    }, { passive: true });
+      card.style.transform = '';
+      card.style.removeProperty('--mx');
+      card.style.removeProperty('--my');
+      card = null;
+    }
 
-    document.addEventListener('mouseout', (e) => {
-      const card = e.target.closest && e.target.closest('.museum-card');
-      if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
-        if (card === tiltCard) tiltCard = null;
-        card.style.transform = '';
+    function resetPointer() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      pointer.x = pointer.y = -1;
+      clearTilt();
+      glow.style.opacity = '';
+      heroImg.style.transform = '';
+    }
+
+    // One read phase per paint for the spotlight, card tilt and camera.
+    function paintPointer() {
+      frame = 0;
+      const rect = card?.getBoundingClientRect();
+      const onHero = activePage === 'hero';
+      const x = onHero ? (pointer.x / innerWidth - .5) * -2.4 : 0;
+      const y = onHero ? (pointer.y / innerHeight - .5) * -2 : 0;
+      glow.style.opacity = '1';
+      glow.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0)`;
+      if (onHero) heroImg.style.transform = `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0)`;
+      if (!rect?.width || !rect.height) return;
+      const u = Math.max(0, Math.min(1, (pointer.x - rect.left) / rect.width));
+      const v = Math.max(0, Math.min(1, (pointer.y - rect.top) / rect.height));
+      card.style.setProperty('--mx', `${u * 100}%`);
+      card.style.setProperty('--my', `${v * 100}%`);
+      card.style.transform = `perspective(1050px) translateY(-6px) rotateX(${(.5 - v) * 6}deg) rotateY(${(u - .5) * 6}deg)`;
+    }
+
+    window.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch' || !finePointer.matches || reducedMotion.matches) return;
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      const hovered = event.target.closest?.('.museum-card');
+      if (hovered !== card) {
+        clearTilt();
+        card = hovered;
       }
+      if (!frame) frame = requestAnimationFrame(paintPointer);
+    }, { passive: true });
+    document.addEventListener('pointerout', event => {
+      if (card && !card.contains(event.relatedTarget)) clearTilt();
     });
+    document.documentElement.addEventListener('pointerleave', resetPointer);
+    window.addEventListener('blur', resetPointer);
+    onMotionChange(() => { if (reducedMotion.matches) resetPointer(); });
   }
+
 
   // =========================================================================
   // 7. EXCURSION REQUESTS
@@ -6881,9 +6914,9 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     } catch {}
     setLanguage(initialLang);
     document.body.classList.add('app-ready');
+    initInteractiveMotion();
     initHeroCanvas();
     initScrollEffects();
-    initInteractiveMotion();
 
     // Language switcher
     document.getElementById('lang-be').addEventListener('click', () => setLanguage('be'));
@@ -6914,7 +6947,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       if (!mobileMenu.contains(e.target) && !mobileBtn.contains(e.target)) closeMobileMenu();
     });
     window.addEventListener('resize', () => {
-      if (window.innerWidth >= 1280) closeMobileMenu();
+      if (!mobileBtn.getClientRects().length) closeMobileMenu();
     }, { passive: true });
     document.getElementById('skip-link').addEventListener('click', (e) => {
       e.preventDefault();
@@ -7078,7 +7111,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       lbImgEl.alt = hall.title;
       document.getElementById('lightbox-code').textContent = `${hall.code} · ${hall.years}`;
       document.getElementById('lightbox-cat').textContent = hall.meta;
-      document.getElementById('lightbox-title').textContent = hall.title;
+      document.getElementById('lightbox-title').textContent = readingText(hall.title, true);
       document.getElementById('lightbox-desc').textContent = page.paragraphs.join(' ');
       lightboxShelf = null;
       openLightboxId = null;
@@ -7164,14 +7197,10 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('timeline-years').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-tl-idx]');
       if (!btn) return;
-      activeTimelineIdx = Number(btn.getAttribute('data-tl-idx'));
-      renderTimeline();
+      selectEvent(Number(btn.dataset.tlIdx));
     });
-    document.getElementById('tl-prev-btn').addEventListener('click', () => {
-      const len = TIMELINE_EVENTS[currentLang].length;
-      activeTimelineIdx = (activeTimelineIdx - 1 + len) % len;
-      renderTimeline();
-    });
+    document.getElementById('tl-prev-btn').addEventListener('click', () => selectEvent(activeTimelineIdx - 1));
+    document.getElementById('tl-next-btn').addEventListener('click', () => selectEvent(activeTimelineIdx + 1));
     const bMapEl = document.getElementById('brigade-svg-map');
     if (bMapEl) {
       const selectMapNode = (pointId) => {
@@ -7190,7 +7219,35 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       let panStartX = 0, panStartY = 0, panStartVbX = 0, panStartVbY = 0;
       let isPinching = false, isPanning = false, isMouseDragging = false, suppressNextMapClick = false;
 
+      // Map coordinates are SVG units. Keep key place names readable in CSS pixels
+      // as the viewport or viewBox changes, without rebuilding the historic plate.
+      let mapWidth = 0;
+      const sizeMapLabels = () => {
+        const width = mapWidth * mapScale;
+        if (!width) return;
+        const level = width < 560 ? 'overview' : width < 1100 ? 'towns' : 'detail';
+        bMapEl.dataset.labels = level;
+        const unit = MAP_VB_W / width;
+        bMapEl.style.setProperty('--place-size', Math.max(10, Math.min(48, unit * 12)) + 'px');
+        bMapEl.style.setProperty('--pin-scale', Math.max(1, Math.min(1.45, unit * 1.05)));
+      };
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(([entry]) => {
+          mapWidth = entry.contentRect.width;
+          sizeMapLabels();
+        }).observe(bMapEl);
+      } else {
+        const measureMap = () => {
+          mapWidth = bMapEl.clientWidth || bMapEl.parentElement.clientWidth;
+          sizeMapLabels();
+        };
+        window.addEventListener('resize', measureMap);
+        measureMap();
+      }
+
+
       const applyMapViewBox = (scale, vx, vy) => {
+        const previousScale = mapScale;
         const s = Math.max(1, Math.min(MAP_MAX_SCALE, scale));
         if (s <= 1.005) {
           mapScale = 1; mapVbX = 0; mapVbY = 0;
@@ -7203,6 +7260,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
           mapVbY = Math.max(0, Math.min(MAP_VB_H - vh, vy));
           bMapEl.setAttribute('viewBox', `${mapVbX.toFixed(2)} ${mapVbY.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`);
         }
+        if (previousScale !== mapScale) sizeMapLabels();
         if (bMapViewport) bMapViewport.classList.toggle('bmap-zoomed', mapScale > 1);
         if (bMapZoomResetBtn) {
           bMapZoomResetBtn.classList.toggle('hidden', mapScale === 1);
@@ -7396,11 +7454,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         }
       });
     }
-    document.getElementById('tl-next-btn').addEventListener('click', () => {
-      const len = TIMELINE_EVENTS[currentLang].length;
-      activeTimelineIdx = (activeTimelineIdx + 1) % len;
-      renderTimeline();
-    });
 
     // Collection filter pills
     document.getElementById('collection-filters').addEventListener('click', (e) => {
@@ -7892,9 +7945,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         } else if (activeSectionPageIdx !== null) {
           openSectionPage(activeSectionPageIdx + delta);
         } else if (activePage === 'chronicle') {
-          const len = TIMELINE_EVENTS[currentLang].length;
-          activeTimelineIdx = (activeTimelineIdx + delta + len) % len;
-          renderTimeline();
+          selectEvent(activeTimelineIdx + delta);
         } else if (activePage === 'dugout') {
           const len = DUGOUT_HOTSPOTS[currentLang].length;
           activeHotspotIdx = activeHotspotIdx === null

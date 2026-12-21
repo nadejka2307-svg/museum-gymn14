@@ -7,8 +7,6 @@
   --gold: #E3C387;
   --charcoal: #131D18;
   --hairline: rgb(255 255 255 / .1);
-  --serif: Lora, Georgia, serif;
-  --mono: "IBM Plex Mono", monospace;
   --gutter: clamp(1rem, 5.35vw, 6rem);
   --space: clamp(2.75rem, 5vw, 5rem);
   --inset: clamp(2.5rem, 4.3vw, 4.75rem);
@@ -28,7 +26,7 @@
   text-wrap: balance;
 }
 .expo-label, .expo-imprint, .expo-link {
-  font: 500 .75rem/1.55 var(--mono);
+  font: 500 var(--size-caption)/1.55 var(--mono);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -87,6 +85,7 @@
 }
 .expo-abstract { display:block; font-size:clamp(1rem,1.16vw,1.125rem); line-height:1.7; max-width:58ch; color:var(--body); margin-top:1rem; }
 .expo-link {
+  font:600 var(--size-action)/1.5 var(--sans); text-transform:none; letter-spacing:.01em;
   width:fit-content; margin-top:1.25rem; padding-block:.75rem;
   border-bottom:1px solid rgb(197 155 87 / .45);
 }
@@ -94,7 +93,7 @@
 .expo-preview { grid-area: image; align-self: center; }
 .expo-preview .expo-imprint {
   display:flex; align-items:center; gap:.85rem;
-  margin-top:1.15rem; font-size:.6875rem;
+  margin-top:1.15rem;
 }
 .expo-preview .expo-imprint::after { content:""; flex:1; height:1px; background:var(--hairline); }
 /* A detached fine rule around the photograph leaves even its edges readable. */
@@ -148,7 +147,6 @@
   display:flex; align-items:center; justify-content:space-between; gap:.25rem 1rem; flex-wrap:wrap;
   margin-top:.95rem;
 }
-#sec-1941-meta { font-size:.69rem; }
 #sec-1941-zoom-btn { display:inline-flex; align-items:center; gap:.55rem; color:var(--gold); font-size:.9rem; font-weight:600; min-height:2.75rem; }
 #sec-1941-zoom-btn:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.32em; }
 [data-hall="1"] .hall-front {
@@ -174,7 +172,7 @@
 }
 [data-hall="3"] #sec-1941-lead { align-self:end; margin:0 0 .25rem; }
 [data-hall="3"] .hall-dateline { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1.25rem; }
-[data-hall="3"] #sec-period { font:500 .75rem/1.55 var(--mono); letter-spacing:.09em; text-transform:uppercase; margin:0; }
+[data-hall="3"] #sec-period { font:500 var(--size-caption)/1.55 var(--mono); letter-spacing:.09em; text-transform:uppercase; margin:0; }
 [data-hall="3"] .hall-figure { width:min(calc(100% - 1rem), 1024px); justify-self:center; }
 [data-hall="4"] #sec-1941-title { font-style:italic; }
 
@@ -222,7 +220,7 @@
 .hall-turn button { display:flex; align-items:center; gap:1.1rem; min-height:3.5rem; text-align:left; }
 .hall-turn button:last-child { justify-content:end; text-align:right; }
 .hall-turn button > svg { width:1.45rem; height:1.45rem; }
-#sec-prev-kicker, #sec-next-kicker { margin-bottom:.36rem; font-size:.72rem; color:var(--gold); }
+#sec-prev-kicker, #sec-next-kicker { margin-bottom:.36rem; font-size:var(--size-caption); color:var(--gold); }
 
 @media (max-width: 62rem) {
   #exposition, #section-page-view { --gutter:4vw; }
@@ -247,7 +245,7 @@
   .expo-preview { width:min(100% - 2rem, 34rem); justify-self:center; }
   .expo-index { margin-bottom:.65rem; }
   .expo-number { font-size:2.35rem; }
-  .expo-imprint, .expo-label { font-size:.72rem; letter-spacing:.075em; }
+  .expo-imprint, .expo-label { font-size:var(--size-caption); letter-spacing:.075em; }
   .expo-rule { flex:1; max-width:4rem; }
   .expo-abstract { margin:0; line-height:1.62; }
   .expo-link { margin-top:.75rem; }
@@ -258,7 +256,7 @@
   }
   .hall-dateline, [data-hall="3"] .hall-dateline { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; margin-bottom:.8rem; }
   #sec-period, [data-hall="3"] #sec-period { margin-top:0; font-size:1.14rem; }
-  [data-hall="3"] #sec-period { font-size:.7rem; }
+  [data-hall="3"] #sec-period { font-size:var(--size-caption); }
   [data-hall="1"] #sec-period { font-size:clamp(2rem,8vw,3rem); }
   #sec-1941-title, [data-hall="1"] #sec-1941-title { font-size:clamp(1.65rem,1rem + 4.1vw,2.85rem); }
   #sec-1941-lead { margin:0; font-size:1rem; }
@@ -266,13 +264,13 @@
   #sec-1941-zoom-btn { min-height:2.4rem; }
   .hall-reading { grid-template-columns:100%; gap:2.25rem; }
   .hall-turn { flex-direction:column; }
-  #sec-back-home { font-size:.71rem; letter-spacing:.065em; }
+  #sec-back-home { font-size:var(--size-control); }
   #sec-quick-nav { gap:2px; }
   #sec-quick-nav button { width:2.35rem; height:2.5rem; }
 }
 @media (max-width: 40rem) {
   #exposition { padding-top:5.85rem; }
-  .expo-intro h1 { font-size:min(10.9vw, 3.25rem); line-height:1.05; }
+  .expo-intro h1 { font-size:min(10.9vw, 3.25rem); line-height:1.1; }
   .expo-name, #sec-1941-title, [data-hall="1"] #sec-1941-title { font-size:min(10.5vw, 1rem + 4.1vw); }
   .expo-intro p { line-height:1.56; }
   .expo-preview { width:calc(100% - 2.5rem); }
@@ -293,21 +291,44 @@
   .expo-label::before { width:1rem; }
 }
 
-/* Keep the original photograph in a single moving layer. Only the shortened
-   and full titles dissolve into one another. The header remains stationary. */
 @media (prefers-reduced-motion:no-preference) {
+  /* Draw the bronze lines as the visitor reaches each stand. */
+  .expo-label::before, .expo-rule { transform-origin:left; }
+  .page-enter .expo-label::before,
+  :where(.page-enter .expo-stop:first-child, .expo-stop.museum-reveal) .expo-rule {
+    animation:drawRule .62s var(--ease-glide) backwards;
+  }
+  .expo-stop.museum-reveal {
+    --detail-lift:0px;
+    animation-duration:.78s;
+  }
+  :where(.page-enter .expo-stop:first-child, .expo-stop.museum-reveal) .expo-stop-top {
+    animation:riseIn .6s var(--ease-reveal) backwards;
+  }
+  :where(.page-enter .expo-stop:first-child, .expo-stop.museum-reveal) .expo-stop-bottom {
+    animation:riseIn .6s .12s var(--ease-reveal) backwards;
+  }
+  @keyframes plateIn {
+    from { opacity:.15; clip-path:inset(var(--plate-edge, -2rem 95% -2rem -2rem)); }
+    to { opacity:1; clip-path:inset(-2rem); }
+  }
+  :where(.page-enter .expo-stop:first-child, .expo-stop.museum-reveal) .expo-preview {
+    animation:plateIn .76s var(--ease-glide) backwards;
+  }
+  .expo-stop:nth-child(even) .expo-preview { --plate-edge:-2rem -2rem -2rem 95%; }
+
+  /* Keep the photograph intact in transit, with a stationary header. */
   .moving-room #main-header { view-transition-name: museum-header; }
   .moving-stand :is(.expo-transfer .expo-plate, #sec-1941-frame) { view-transition-name: stand-photo; }
   .moving-stand :is(.expo-transfer .expo-name, #sec-1941-title) { view-transition-name: stand-title; }
-  .expo-stop.museum-reveal { --detail-lift: 0px; }
-  .moving-room .expo-transfer { animation:none; }
+  .moving-room .expo-transfer, .moving-room .expo-transfer > span { animation:none; }
   .moving-room::view-transition { pointer-events:none; }
   .moving-room::view-transition-group(museum-header) { z-index:5; }
   .moving-room::view-transition-group(stand-photo) { z-index:3; }
   .moving-room::view-transition-group(stand-title) { z-index:2; }
   .moving-room::view-transition-group(*) {
-    animation-duration:.51s;
-    animation-timing-function:cubic-bezier(.32,.02,.12,1);
+    animation-duration:.58s;
+    animation-timing-function:var(--ease-glide);
   }
   .moving-room::view-transition-old(stand-photo),
   .moving-room::view-transition-old(museum-header) { animation:none; opacity:0; }
@@ -316,10 +337,20 @@
   .moving-room::view-transition-old(stand-title), .moving-room::view-transition-new(stand-title) {
     height:100%; width:100%; object-fit:contain; object-position:left center;
   }
-  .moving-room::view-transition-old(stand-title) { animation:caption-out .24s ease-in both; }
-  .moving-room::view-transition-new(stand-title) { animation:caption-in .32s .17s ease-out both; }
-  .moving-stand::view-transition-old(root) { animation:caption-out .2s ease-out both; }
-  .moving-stand::view-transition-new(root) { animation:caption-in .35s .13s ease-in-out both; }
+  .moving-room::view-transition-old(stand-title) { animation:caption-out .26s ease-in both; }
+  .moving-room::view-transition-new(stand-title) { animation:caption-in .36s .2s ease-out both; }
+  .moving-stand::view-transition-old(root) { animation:caption-out .26s ease-out both; }
+  .moving-stand::view-transition-new(root) { animation:caption-in .42s .12s ease-in-out both; }
   @keyframes caption-out { to {opacity:0} }
   @keyframes caption-in { from {opacity:0} }
+
+  /* Moving between halls leaves the header and the hall selector in place. */
+  [data-room-direction] { --hall-shift:clamp(2.25rem,7vw,7rem); }
+  [data-room-direction="back"] { --hall-shift:clamp(-7rem,-7vw,-2.25rem); }
+  [data-room-direction] #section-page-view > .sticky { view-transition-name:hall-nav; }
+  [data-room-direction]::view-transition-group(hall-nav) { z-index:4; }
+  [data-room-direction]::view-transition-old(root) { animation:hallOut .29s ease-out both; }
+  [data-room-direction]::view-transition-new(root) { animation:hallIn .5s .06s var(--ease-reveal) both; }
+  @keyframes hallOut { to { opacity:0; transform:translateX(calc(-.65 * var(--hall-shift))); } }
+  @keyframes hallIn { from { opacity:0; transform:translateX(var(--hall-shift)); } }
 }
