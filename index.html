@@ -19,8 +19,9 @@
   <title>Музей Партызанскай славы — Гімназія № 14 г. Мінска</title>
   <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="utilities.css" />
-  <link rel="stylesheet" href="museum.css?v=e07a871cf1" />
-  <link rel="preload" as="script" href="museum.js?v=f0b051f239" />
+  <link rel="stylesheet" href="museum.css?v=dcb126537e" />
+  <link rel="stylesheet" href="exposition.css?v=1ef5db31ff" />
+  <link rel="preload" as="script" href="museum.js?v=9d346c244a" />
 </head>
 <body class="bg-obsidian text-parchment selection:bg-bronze selection:text-obsidian">
   <a id="skip-link" href="#main-content">Да асноўнага зместу</a>
@@ -332,17 +333,16 @@
     </section>
 
     <!-- EXPOSITION HALLS -->
-    <section id="exposition" data-page-view="exposition" class="hidden min-h-[100dvh] flex flex-col justify-start lg:justify-center pt-24 sm:pt-28 pb-16 bg-obsidian relative">
-      <div class="fullbleed-container">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+    <section id="exposition" data-page-view="exposition" class="hidden">
+      <div class="expo-wrap">
+        <div class="expo-intro">
           <div>
-            <span data-i18n="expoLabel" class="font-mono text-xs uppercase tracking-[0.22em] text-bronze block mb-3">03 / Экспазіцыя музея</span>
-            <h1 data-i18n="expoHeading" class="font-serif text-4xl sm:text-5xl font-medium text-parchment">Тэматычныя раздзелы</h1>
+            <span data-i18n="expoLabel" class="expo-label">03 / Экспазіцыя музея</span>
+            <h1 data-i18n-html="expoHeading" class="expo-display">Тэматычныя <em>раздзелы</em></h1>
           </div>
-          <p data-i18n="expoSub" class="max-w-md text-sm text-ash leading-relaxed">Чатыры паслядоўныя экспазіцыйныя зоны — ад першых трагічных дзён чэрвеня 1941 года да баявога шляху брыгады імя І. В. Сталіна і лёсаў ветэранаў нашага мікрараёна.</p>
+          <p data-i18n="expoSub"></p>
         </div>
-
-        <div id="hall-tabs" class="grid md:grid-cols-2 gap-6"></div>
+        <div id="hall-tabs"></div>
       </div>
     </section>
 
@@ -657,7 +657,7 @@
     </div>
 
     <!-- Thematic exhibit pages, #/section/1 to #/section/4 -->
-    <div id="section-page-view" class="hidden min-h-[100dvh] pt-16 sm:pt-20 pb-20 sm:pb-24 bg-obsidian">
+    <div id="section-page-view" class="hidden pt-16 sm:pt-20">
       <!-- Top Breadcrumb & Back Bar -->
       <div class="border-b border-white/10 bg-charcoal/80 backdrop-blur-md sticky top-16 sm:top-20 z-30">
         <div class="fullbleed-container py-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -672,80 +672,61 @@
         </div>
       </div>
 
-      <!-- Tailored Split Museum Stand Showcase ONLY for Section 01 (1941) -->
-      <div id="sec-hero-1941" class="relative border-b border-crimson/35 bg-gradient-to-br from-[#140B0C] via-obsidian to-charcoal overflow-hidden">
-        <div class="pointer-events-none absolute -left-32 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full bg-crimson/15 blur-3xl"></div>
-        <div class="fullbleed-container py-10 lg:py-14 relative z-10">
-          <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div class="lg:col-span-5 space-y-5">
-              <div class="inline-flex items-center gap-2.5 px-3.5 py-1 border border-crimson/55 bg-obsidian/80 max-w-full">
-                <span class="w-2 h-2 rounded-full bg-crimson animate-pulse"></span>
-                <span id="sec-1941-badge" class="font-mono text-[11px] uppercase tracking-[0.22em] text-bronzeLight"></span>
-              </div>
-              <h1 id="sec-1941-title" class="font-serif text-4xl lg:text-5xl xl:text-6xl font-medium text-parchment leading-[1.03]"></h1>
-              <div class="border-l-2 border-crimson pl-4">
-                <p id="sec-1941-lead" class="text-sm sm:text-base text-parchment/85 leading-relaxed"></p>
-              </div>
-              <p id="sec-1941-meta" class="font-mono text-xs uppercase tracking-[0.18em] text-bronze"></p>
-              <div class="pt-2">
-                <button type="button" id="sec-1941-zoom-btn" class="btn-shimmer inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-bronze text-obsidian font-semibold text-xs uppercase tracking-[0.16em] hover:bg-bronzeLight transition-all">
-                  <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg>
-                  <span id="sec-1941-zoom-label"></span>
-                </button>
-              </div>
+      <div class="hall-front">
+        <div class="expo-wrap hall-layout">
+          <div class="hall-heading">
+            <div class="hall-dateline">
+              <span id="sec-1941-badge" class="expo-label"></span>
+              <span id="sec-period"></span>
             </div>
-            <div class="lg:col-span-7">
-              <div id="sec-1941-frame" role="button" aria-labelledby="sec-1941-zoom-label sec-1941-title" aria-haspopup="dialog" tabindex="0" class="relative group cursor-pointer rounded-2xl bg-[#121614] p-3 sm:p-4 border border-bronze/40 shadow-2xl shadow-black/70">
-                <span class="pointer-events-none absolute -top-2 -left-2 w-5 h-5 border-t-2 border-l-2 border-bronze"></span>
-                <span class="pointer-events-none absolute -top-2 -right-2 w-5 h-5 border-t-2 border-r-2 border-bronze"></span>
-                <span class="pointer-events-none absolute -bottom-2 -left-2 w-5 h-5 border-b-2 border-l-2 border-bronze"></span>
-                <span class="pointer-events-none absolute -bottom-2 -right-2 w-5 h-5 border-b-2 border-r-2 border-bronze"></span>
-                <img decoding="async" id="sec-1941-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" class="w-full max-h-[44vh] sm:max-h-[56vh] lg:max-h-[62vh] object-contain mx-auto transition-transform duration-700 group-hover:scale-[1.015]" />
-              </div>
-            </div>
+            <h1 id="sec-1941-title" class="expo-display"></h1>
           </div>
+          <p id="sec-1941-lead"></p>
+          <figure class="hall-figure">
+            <button type="button" id="sec-1941-frame" class="expo-plate" aria-labelledby="sec-1941-zoom-label sec-1941-title" aria-haspopup="dialog">
+              <img decoding="async" id="sec-1941-img" alt="">
+            </button>
+            <figcaption>
+              <span id="sec-1941-meta" class="expo-imprint"></span>
+              <button type="button" id="sec-1941-zoom-btn" aria-haspopup="dialog">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.75"/><path d="m16.5 16.5 5 5M7 10.5h7m-3.5-3.5v7"/></svg>
+                <span id="sec-1941-zoom-label"></span>
+              </button>
+            </figcaption>
+          </figure>
         </div>
       </div>
-
-      <!-- Dedicated Section Body -->
-      <div class="fullbleed-container pt-12 sm:pt-16">
-        <!-- Key Grounded Metrics Strip -->
-        <div id="sec-stats-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 relative z-20 mb-10"></div>
-
-        <!-- Editorial Narrative & Curatorial Highlights -->
-        <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-12">
-          <div class="lg:col-span-7 space-y-6">
-            <div id="sec-lead" class="font-serif text-2xl sm:text-3xl text-parchment/95 leading-snug"></div>
-            <div id="sec-paragraphs" class="space-y-4 text-sm sm:text-base text-ash leading-relaxed"></div>
-            <div class="rounded-2xl border border-white/[0.07] bg-charcoal/60 p-7 sm:p-8">
-              <div id="sec-quote-label" class="font-mono text-[10px] uppercase tracking-[0.2em] text-bronze mb-2.5"></div>
-              <blockquote id="sec-quote" class="font-serif italic text-xl sm:text-2xl text-parchment leading-snug mb-3"></blockquote>
-              <div id="sec-quote-source" class="font-mono text-[11px] text-ash"></div>
-            </div>
+      <div class="expo-wrap">
+        <div id="sec-stats-grid"></div>
+        <div class="hall-reading">
+          <div>
+            <div id="sec-paragraphs"></div>
+            <figure class="hall-quotation">
+              <div id="sec-quote-label" class="expo-label"></div>
+              <blockquote id="sec-quote"></blockquote>
+              <figcaption id="sec-quote-source"></figcaption>
+            </figure>
           </div>
-
-          <div class="lg:col-span-5 lg:sticky lg:top-36">
-            <div class="rounded-2xl border border-white/[0.08] glass-panel p-7 sm:p-9">
-              <div id="sec-keyfacts-label" class="font-mono text-[10px] uppercase tracking-[0.22em] text-bronze mb-5"></div>
-              <ul id="sec-keyfacts" class="space-y-4 text-sm sm:text-base text-parchment/90 leading-relaxed"></ul>
-            </div>
-          </div>
+          <aside class="hall-facts" aria-labelledby="sec-keyfacts-label">
+            <h2 id="sec-keyfacts-label"></h2>
+            <ul id="sec-keyfacts"></ul>
+          </aside>
         </div>
 
         <!-- Related Archival Exhibits -->
-        <div class="border-t border-white/10 pt-12 mb-16">
+        <div class="hall-related">
           <div class="flex items-end justify-between gap-4 mb-6">
             <div>
-              <span id="sec-related-eyebrow" class="font-mono text-[10px] uppercase tracking-[0.22em] text-bronze block mb-1.5"></span>
-              <h2 id="sec-related-heading" class="font-serif text-3xl text-parchment"></h2>
+              <span id="sec-related-eyebrow" class="expo-label"></span>
+              <h2 id="sec-related-heading" class="expo-display"></h2>
             </div>
           </div>
           <div id="sec-related-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </div>
 
         <!-- Sequential Hall-to-Hall Pagination -->
-        <div class="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-          <button type="button" id="sec-prev-btn" class="group flex items-center gap-3 px-6 py-4 rounded-2xl border border-white/[0.08] bg-charcoal/55 hover:border-bronze/45 transition-all text-left">
+        <div class="hall-turn">
+          <button type="button" id="sec-prev-btn" class="group">
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-bronze shrink-0"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
             <span class="block">
               <span id="sec-prev-kicker" class="block font-mono text-[10px] uppercase tracking-widest text-ash"></span>
@@ -753,7 +734,7 @@
             </span>
           </button>
 
-          <button type="button" id="sec-next-btn" class="group flex items-center justify-end gap-3 px-6 py-4 rounded-2xl border border-white/[0.08] bg-charcoal/55 hover:border-bronze/45 transition-all text-right">
+          <button type="button" id="sec-next-btn" class="group">
             <span class="block">
               <span id="sec-next-kicker" class="block font-mono text-[10px] uppercase tracking-widest text-ash"></span>
               <span id="sec-next-name" class="block font-serif text-xl text-parchment group-hover:text-bronzeLight transition-colors"></span>
@@ -1238,7 +1219,7 @@
   </div>
 
   <!-- Keep the fallback after the script so it only appears if startup fails. -->
-  <script src="museum.js?v=f0b051f239"></script>
+  <script src="museum.js?v=9d346c244a"></script>
   <section id="static-info" lang="be">
     <h1>Музей Партызанскай славы</h1>
     <p>Гімназія № 14 г. Мінска, вул. Васняцова, 10</p>

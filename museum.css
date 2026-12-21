@@ -1108,8 +1108,6 @@ main, [role="dialog"] { overflow-wrap: anywhere; }
 #visit .grid > *, #visit .flex > *, .hero-fs-grid > * { min-width: 0; }
 #visit .flex > .shrink-0 { min-width: 2.25rem; }
 #hero-calendar-card [data-i18n="heroMetroShort"] { text-align: right; }
-#hall-tabs .mt-6 { flex-wrap: wrap; }
-#hall-tabs [data-hall-idx] .mt-6 > span { max-width: 100%; }
 .museum-card, .tree-node-card { min-width: 0; }
 .tree-node-card .font-serif { text-wrap: balance; }
 #guide-title { padding-right: 2rem; }
@@ -1192,7 +1190,6 @@ main, [role="dialog"] { overflow-wrap: anywhere; }
 
 #static-info { overflow-wrap: anywhere; }
 .hero-anim-1 { max-width: 100%; }
-#hall-tabs [data-hall-idx] .font-serif { display: block; }
 #vitrine-main-img { object-fit: contain; }
 #visit a[href^="tel:"] { white-space: nowrap; }
 #main-header #mobile-menu-btn[aria-expanded="true"] { color: #E3C387; border-color: currentColor; }
@@ -1211,7 +1208,7 @@ main p, .hero-fs-bio { text-wrap: pretty; }
 [data-i18n="heroDescShort"] { display: none; }
 #hero-description { font-weight: 400; color: #E6E3D9; }
 #cal-desc, .stat-desc, .tree-node-card > .text-xs,
-#hall-tabs .line-clamp-3, .museum-card p.text-xs { font-size: .875rem; line-height: 1.55; }
+.museum-card p.text-xs { font-size: .875rem; line-height: 1.55; }
 #hero-calendar-card button { width: 2.5rem; height: 2.5rem; }
 #hero-calendar-card svg { width: 1rem; height: 1rem; }
 #hero-calendar-card [data-i18n="calendarLabel"] { font-size: .72rem; letter-spacing: .1em; }
@@ -1314,9 +1311,6 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   #visit a[href^="tel:"] { padding-block: .5rem; font-size: .875rem; }
   #dugout .fullbleed-container > .flex { gap: .75rem 1.75rem; }
   #dugout :is(h1, [data-i18n="dugoutLabel"]) { margin-bottom: 0; }
-}
-@media (min-width: 768px) and (max-width: 1279px) {
-  #exposition [data-i18n="expoSub"] { max-width: 49%; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   #dugout .fullbleed-container > .flex { display: grid; grid-template-columns: 1fr 1fr; }

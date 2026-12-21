@@ -48,9 +48,9 @@
       stat3: 'Варожых эшалонаў пад адхон',
       stat4: 'Байцоў брыгады імя Сталіна (1944)',
       expoLabel: '03 / Экспазіцыя музея',
-      expoHeading: 'Тэматычныя раздзелы',
+      expoHeading: 'Тэматычныя <em>раздзелы</em>',
       expoSub: 'Чатыры паслядоўныя экспазіцыйныя зоны — ад першых трагічных дзён чэрвеня 1941 года да баявога шляху брыгады імя І. В. Сталіна і лёсаў ветэранаў нашага мікрараёна.',
-      hallOpenPageCta: 'Адкрыць старонку раздзела',
+      hallOpenPageCta: 'Адкрыць раздзел',
       secBackHome: 'Да ўсіх раздзелаў',
       secBreadcrumbHome: 'Галоўная',
       secBreadcrumbExpo: 'Экспазіцыя',
@@ -60,8 +60,6 @@
       secRelatedHeading: 'Звязаныя экспанаты',
       secPrevKicker: 'Папярэдні раздзел',
       secNextKicker: 'Наступны раздзел',
-      sec1941Zoom: 'Разгледзець стэнд 1941 г. буйным планам',
-      secStandZoom: 'Разгледзець стэнд буйным планам',
       lbFit: 'Упісаць у акно',
       lbZoomHint: 'Двайны пстрык або кола мышы — змяніць маштаб',
       lbClickHint: 'Адзін пстрык — схаваць панэль',
@@ -257,9 +255,9 @@
       stat3: 'Вражеских эшелонов под откос',
       stat4: 'Бойцов бригады им. Сталина (1944)',
       expoLabel: '03 / Экспозиция музея',
-      expoHeading: 'Тематические разделы',
+      expoHeading: 'Тематические <em>разделы</em>',
       expoSub: 'Четыре последовательные экспозиционные зоны — от первых трагических дней июня 1941 года до боевого пути бригады имени И. В. Сталина и судеб ветеранов нашего микрорайона.',
-      hallOpenPageCta: 'Открыть страницу раздела',
+      hallOpenPageCta: 'Открыть раздел',
       secBackHome: 'Ко всем разделам',
       secBreadcrumbHome: 'Главная',
       secBreadcrumbExpo: 'Экспозиция',
@@ -269,8 +267,6 @@
       secRelatedHeading: 'Связанные экспонаты',
       secPrevKicker: 'Предыдущий раздел',
       secNextKicker: 'Следующий раздел',
-      sec1941Zoom: 'Рассмотреть стенд 1941 г. крупным планом',
-      secStandZoom: 'Рассмотреть стенд крупным планом',
       lbFit: 'Вписать в окно',
       lbZoomHint: 'Двойной щелчок или колесо мыши — изменить масштаб',
       lbClickHint: 'Один щелчок — скрыть панель',
@@ -2876,33 +2872,40 @@
     }
   }
 
+  // Intrinsic stand dimensions keep the room index stable before lazy images arrive.
+  const standSizes = [[1448, 1086], [1024, 512], [1024, 341], [1024, 512]];
+
   function renderHalls() {
-    const list = HALLS[currentLang];
     const dict = I18N[currentLang];
-    const tabsEl = document.getElementById('hall-tabs');
-    tabsEl.innerHTML = list.map((h, i) => `
-      <button type="button" data-hall-idx="${i}"
-        style="--stagger:${i}" class="stagger-item museum-card group text-left rounded-2xl border border-white/10 bg-obsidian/90 flex flex-col cursor-pointer focus:outline-none focus:ring-2 focus:ring-bronze">
-        <span class="pointer-events-none relative h-64 xl:h-72 w-full overflow-hidden">
-          <img loading="lazy" decoding="async" src="${h.image}" alt="" class="w-full h-full object-cover" />
-          <span class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/35 to-transparent"></span>
-          <span class="absolute top-4 left-4 right-4 w-fit max-w-[calc(100%-2rem)] px-3 py-1 rounded-full bg-obsidian/80 backdrop-blur border border-bronze/40 font-mono text-[10px] uppercase tracking-wider leading-snug text-bronzeLight">${h.code} · ${h.years}</span>
-        </span>
-        <span class="pointer-events-none p-6 flex-1 flex flex-col justify-between w-full">
-          <span class="block">
-            <span class="block font-serif text-2xl sm:text-3xl text-parchment font-medium leading-snug mb-2.5 group-hover:text-bronzeLight transition-colors">${h.shortTitle}</span>
-            <span class="text-xs sm:text-sm text-ash leading-relaxed line-clamp-3">${h.text}</span>
+    const tabs = document.getElementById('hall-tabs');
+    tabs.innerHTML = HALLS[currentLang].map((hall, i) => {
+      const [width, height] = standSizes[i];
+      return `
+        <button type="button" class="expo-stop" data-hall-idx="${i}"
+          aria-label="${escapeHtml(hall.code + ' · ' + hall.shortTitle + '. ' + dict.hallOpenPageCta)}">
+          <span class="expo-stop-top">
+            <span class="expo-index">
+              <span class="expo-number">${hall.code.slice(-2)}</span>
+              <span class="expo-rule"></span>
+              <span class="expo-imprint">${escapeHtml(hall.years)}</span>
+            </span>
+            <span class="expo-display expo-name">${escapeHtml(hall.shortTitle)}</span>
           </span>
-          <span class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-ash">${h.meta}</span>
-            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-bronze/15 border border-bronze/45 text-[11px] font-mono uppercase tracking-wider text-bronzeLight group-hover:bg-bronze group-hover:text-obsidian transition-colors shrink-0">
-              <span>${dict.hallOpenPageCta}</span>
-              <span aria-hidden="true">→</span>
+          <span class="expo-preview">
+            <span class="expo-plate">
+              <img loading="lazy" decoding="async" width="${width}" height="${height}" src="${hall.image}" alt="">
+            </span>
+            <span class="expo-imprint">${escapeHtml(hall.meta)}</span>
+          </span>
+          <span class="expo-stop-bottom">
+            <span class="expo-abstract">${escapeHtml(hall.text)}</span>
+            <span class="expo-link">
+              ${dict.hallOpenPageCta}
+              <svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h31M25 1l7 7-7 7"/></svg>
             </span>
           </span>
-        </span>
-      </button>
-    `).join('');
+        </button>`;
+    }).join('');
   }
 
   const DUGOUT_FOCUS_ORIGINS = ['50% 21%', '63% 54%', '60% 66%', '28% 49%'];
@@ -4216,22 +4219,24 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       <span class="text-parchment">${escapeHtml(hall.code)}</span>
     `;
 
-    document.getElementById('sec-1941-img').src = hall.image;
-    document.getElementById('sec-1941-img').alt = hall.title;
-    document.getElementById('sec-1941-badge').textContent = `${hall.code} · ${hall.years}`;
+    document.getElementById('section-page-view').dataset.hall = page.slug;
+    const stand = document.getElementById('sec-1941-img');
+    [stand.width, stand.height] = standSizes[activeSectionPageIdx];
+    stand.src = hall.image;
+    stand.alt = hall.title;
+    const first = page.slug === '1';
+    document.getElementById('sec-1941-badge').textContent = first
+      ? hall.code + ' · ' + hall.years.split(' ')[0] : hall.code;
+    document.getElementById('sec-period').textContent = first ? '1941' : hall.years;
     document.getElementById('sec-1941-title').textContent = hall.title;
     document.getElementById('sec-1941-lead').textContent = page.lead;
     document.getElementById('sec-1941-meta').textContent = hall.meta;
-    document.getElementById('sec-1941-zoom-label').textContent = activeSectionPageIdx === 0 ? dict.sec1941Zoom : dict.secStandZoom;
+    document.getElementById('sec-1941-zoom-label').textContent = currentLang === 'be' ? 'Буйным планам' : 'Крупным планом';
 
-    document.getElementById('sec-stats-grid').innerHTML = page.stats.map((st) => `
-      <div class="min-w-0 overflow-hidden rounded-2xl border border-white/[0.08] bg-charcoal/65 p-6 lg:p-7">
-        <div class="font-serif text-2xl md:text-[clamp(1.3rem,2.2vw,2.25rem)] font-semibold text-bronzeLight leading-tight break-words mb-1.5">${escapeHtml(st.val)}</div>
-        <div class="font-sans text-xs font-medium tracking-wide text-ash leading-snug">${escapeHtml(st.label)}</div>
-      </div>
+    document.getElementById('sec-stats-grid').innerHTML = page.stats.map(st => `
+      <div><strong>${factText(st.val)}</strong><span>${escapeHtml(st.label)}</span></div>
     `).join('');
 
-    document.getElementById('sec-lead').textContent = page.lead;
     document.getElementById('sec-paragraphs').innerHTML = page.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
     document.getElementById('sec-quote-label').textContent = dict.secQuoteLabel;
     document.getElementById('sec-quote').textContent = page.quote;
@@ -4525,37 +4530,143 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     header.classList.toggle('nav-scrolled', activeNavKey !== 'hero' || window.scrollY > 40);
   }
 
+  // Store the stand's position relative to the viewport. The other stands can
+  // change height on language switch or rotation while this room is open.
+  function exhibitionVisit(to, index, push) {
+    const entering = activePage === 'exposition' && to === 'section';
+    const leaving = activePage === 'section' && to === 'exposition';
+    const saved = history.state || {};
+    const mark = saved.expoMark;
+    const returning = !push && saved.page === to;
+    const room = entering ? index : activeSectionPageIdx;
+    const row = room === null ? null : document.querySelector(`[data-hall-idx="${room}"]`);
+    const visit = { row, entering, leaving };
+
+    if (entering && row && push) {
+      visit.mark = { index, offset: row.getBoundingClientRect().top };
+      history.replaceState({ ...saved, expoMark: visit.mark }, '', location.href);
+    } else if (returning && (to === 'exposition' || to === 'section')) {
+      visit.mark = mark;
+      if (to === 'section') visit.scroll = saved.hallScroll;
+    } else if (leaving && mark?.index === room) {
+      visit.mark = mark;
+    }
+    if (push && activePage === 'section' && renderedHref === location.href) {
+      history.replaceState({ ...saved, hallScroll: window.scrollY }, '', location.href);
+    }
+    return visit;
+  }
+
+  function restoreExhibitionVisit(visit, route) {
+    const mark = visit.mark;
+    if (mark) route.expoMark = mark;
+    if (route.page === 'section' && Number.isFinite(visit.scroll)) {
+      route.hallScroll = visit.scroll;
+      window.scrollTo({ top: visit.scroll, behavior: 'instant' });
+    }
+    if (route.page !== 'exposition') return;
+    const row = Number.isInteger(mark?.index)
+      ? document.querySelector(`[data-hall-idx="${mark.index}"]`)
+      : visit.leaving && visit.row;
+    if (!row) return;
+    const rect = row.getBoundingClientRect();
+    if (Number.isFinite(mark?.offset) && mark.offset < innerHeight && mark.offset + rect.height > 80) {
+      window.scrollBy({ top: rect.top - mark.offset, behavior: 'instant' });
+    } else {
+      row.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+    row.focus({ preventScroll: true });
+  }
+
   let pageSwapTimer = null;
-  function runSmoothPageTransition(doSwap, push, includeItem = false) {
+  let roomTransition = null;
+  let navigationSequence = 0;
+
+  function stopRoomTransition() {
+    if (!roomTransition) return;
+    roomTransition.skipTransition();
+    roomTransition = null;
+    document.documentElement.classList.remove('moving-room', 'moving-stand');
+    document.querySelector('.expo-transfer')?.classList.remove('expo-transfer');
+  }
+
+  onMotionChange(() => { if (reducedMotion.matches) stopRoomTransition(); });
+  // Keep scrolling native, even if a visitor moves on before the animation ends.
+  window.addEventListener('wheel', stopRoomTransition, { passive: true });
+  window.addEventListener('touchmove', stopRoomTransition, { passive: true });
+  window.addEventListener('resize', stopRoomTransition);
+
+  function moveBetweenRooms(visit, swap) {
+    const root = document.documentElement;
+    const row = visit.row;
+    const source = visit.entering ? row?.querySelector('img') : document.getElementById('sec-1941-img');
+    const bounds = source?.getBoundingClientRect();
+    const shared = (visit.entering || visit.leaving) && row && source?.naturalWidth &&
+      bounds.bottom > 80 && bounds.top < innerHeight &&
+      !(visit.leaving && visit.mark && visit.mark.index !== activeSectionPageIdx) && !visit.scroll;
+
+    // Older engines retain the entrance fade, native history and focus restoration.
+    if (!document.startViewTransition) { swap(); return; }
+    if (shared) {
+      root.classList.add('moving-stand');
+      row.classList.add('expo-transfer');
+      if (visit.leaving) row.querySelector('img').loading = 'eager';
+    }
+    root.classList.add('moving-room');
+    const transition = document.startViewTransition(swap);
+    roomTransition = transition;
+    // Skipping a snapshot still runs the route change. Never replay the swap.
+    transition.ready.catch(() => {});
+    transition.finished.finally(() => {
+      if (roomTransition !== transition) return;
+      roomTransition = null;
+      root.classList.remove('moving-room', 'moving-stand');
+      row?.classList.remove('expo-transfer');
+    });
+  }
+
+  function runSmoothPageTransition(doSwap, push, includeItem = false, to = null, index = null) {
     // A history traversal or a second click supersedes any scheduled page.
+    const sequence = ++navigationSequence;
     clearTimeout(pageSwapTimer);
     pageSwapTimer = null;
+    stopRoomTransition();
     MODAL_IDS.forEach((id) => closeModal(id, true));
+    const visit = exhibitionVisit(to, index, push);
     const veil = document.getElementById('page-transition-veil');
-    const animate = push && veil && !reducedMotion.matches;
     const swap = () => {
+      if (sequence !== navigationSequence) return;
       pageSwapTimer = null;
       applyingRoute = true;
       try {
         stopStatCounters?.();
         stopStatCounters = undefined;
         doSwap();
-        observeMuseumDetails();
         const route = currentRoute();
+        restoreExhibitionVisit(visit, route);
+        observeMuseumDetails();
         const keepItem = !push && location.hash === exhibitHash(route.page, route.id, route.side);
         writeRoute(route, push, includeItem || keepItem);
       } finally {
         applyingRoute = false;
-        if (veil) veil.classList.remove('veil-active');
+        veil?.classList.remove('veil-active');
       }
     };
-    if (!animate) { swap(); return; }
+    const roomChange = visit.entering || visit.leaving || (to === 'section' && activePage === 'section');
+    if (roomChange && renderedHref !== null && !reducedMotion.matches && !document.hidden) {
+      // A popstate may be followed immediately by hashchange for the same URL.
+      if (!push) renderedHref = location.href;
+      veil?.classList.remove('veil-active');
+      moveBetweenRooms(visit, swap);
+      return;
+    }
+    if (!push || !veil || reducedMotion.matches) { swap(); return; }
     veil.classList.add('veil-active');
     pageSwapTimer = setTimeout(swap, 140);
   }
 
   function openPage(pageId, pushState, selectedIndex) {
-    runSmoothPageTransition(() => _applyOpenPage(pageId, selectedIndex), pushState !== false, Number.isInteger(selectedIndex));
+    runSmoothPageTransition(() => _applyOpenPage(pageId, selectedIndex), pushState !== false, Number.isInteger(selectedIndex), pageId);
   }
 
   function _applyOpenPage(pageId, selectedIndex) {
@@ -4576,7 +4687,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     });
     // Restart the entrance animation with one layout read, even on multi-part pages.
     void root.offsetWidth;
-    visible.forEach(el => el.classList.add('page-enter'));
+    if (!roomTransition) visible.forEach(el => el.classList.add('page-enter'));
 
     updatePageTitle();
     if (target === 'chronicle' && (selectedIndex === null || TIMELINE_EVENTS[currentLang][selectedIndex])) {
@@ -4602,16 +4713,16 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function openSectionPage(idx, pushState) {
-    runSmoothPageTransition(() => _applyOpenSectionPage(idx), pushState !== false);
-  }
-
-  function _applyOpenSectionPage(idx) {
     const total = HALLS[currentLang].length;
     const safeIdx = ((idx % total) + total) % total;
+    runSmoothPageTransition(() => _applyOpenSectionPage(safeIdx), pushState !== false, false, 'section', safeIdx);
+  }
+
+  function _applyOpenSectionPage(safeIdx) {
     const secView = activatePage('section', safeIdx);
     renderSectionPage();
     void secView.offsetWidth;
-    secView.classList.add('page-enter');
+    if (!roomTransition) secView.classList.add('page-enter');
     updateActiveNavStyles();
     syncHeroCanvas();
     scrollToTopSafe(secView);
@@ -5681,6 +5792,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function setLanguage(lang) {
+    stopRoomTransition();
     currentLang = lang;
     document.documentElement.lang = lang;
     const dict = I18N[lang];
@@ -5824,6 +5936,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   }
 
   function openModal(id) {
+    stopRoomTransition();
     const el = document.getElementById(id);
     if (!el || !el.classList.contains('hidden')) return;
     const hadOpenModal = isAnyModalOpen();
@@ -6268,7 +6381,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
 
     const details = document.querySelectorAll(`
       #about-panorama, #projects h2, #projects [data-i18n="searchCardTitle"],
-      #sec-1941-img, #sec-stats-grid > div, #sec-keyfacts > li,
+      .expo-stop, #sec-stats-grid > div, #sec-keyfacts > li,
       #sec-quote, #sec-related-heading, #sec-related-grid img,
       #timeline-title, #archive-item-title, #vitrine-item-title, #visit h2
     `);
@@ -6956,7 +7069,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     document.getElementById('sec-next-btn').addEventListener('click', () => {
       if (activeSectionPageIdx !== null) openSectionPage(activeSectionPageIdx + 1);
     });
-    function open1941StandLightbox() {
+    function openStandLightbox() {
       const idx = activeSectionPageIdx !== null ? activeSectionPageIdx : 0;
       const hall = HALLS[currentLang][idx];
       const page = SECTION_PAGES[currentLang][idx];
@@ -6974,11 +7087,8 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       openModal('lightbox-modal');
       showLightboxControls();
     }
-    document.getElementById('sec-1941-zoom-btn').addEventListener('click', open1941StandLightbox);
-    document.getElementById('sec-1941-frame').addEventListener('click', open1941StandLightbox);
-    document.getElementById('sec-1941-frame').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open1941StandLightbox(); }
-    });
+    document.getElementById('sec-1941-zoom-btn').addEventListener('click', openStandLightbox);
+    document.getElementById('sec-1941-frame').addEventListener('click', openStandLightbox);
 
     const secRelatedGrid = document.getElementById('sec-related-grid');
     secRelatedGrid.addEventListener('click', (e) => {
