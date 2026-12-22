@@ -6517,7 +6517,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const duration = 1240;
     // Finish local adjustments in motion, so the last part of the flight
     // moves the emblem and its final lettering as one unit.
-    const adjust = { duration: duration * .76 };
+    const adjust = { duration: duration * .66 };
     const ease = 'cubic-bezier(.42, 0, .22, 1)';
     let done = false;
     let launchTimer;
@@ -6599,14 +6599,11 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       // Align the crest from an unrounded origin even with a multi-line title.
       const dx = start.left - end.left;
       const dy = mid(start) - mid(end) - (mid(end) - box(brand).top) * (scale - 1);
-      const canTranslate = 'translate' in brand.style;
-      const flight = animate(brand, canTranslate
-        ? { translate: [`${dx}px ${dy}px`, '0px 0px'] }
-        : { transform: [transform(dx, dy, scale), 'none'] });
-      if (canTranslate) {
-        animate(brand, { transform: [`scale(${scale})`, 'none'] },
-          { duration: duration * .8, easing: 'cubic-bezier(.45, 0, .34, 1)' });
-      }
+      // One transform lets WebKit interpolate position and scale together.
+      // Hold the identity transform until the header is ready to take over.
+      const flight = animate(brand, {
+        transform: [transform(dx, dy, scale), transform(0, 0, 1)]
+      }, { fill: 'both' });
 
       // Only compensate for differences in the two layouts. On narrow screens
       // separate the lines vertically before closing the horizontal gaps.
@@ -6636,9 +6633,11 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       }, { duration: 380, easing: 'ease-in-out', fill: 'forwards' });
       animate(document.getElementById('curtain-backdrop'), {
         opacity: [1, 0]
-      }, { duration: duration * .88, easing: 'cubic-bezier(.48, 0, .34, 1)', fill: 'forwards' });
-      // Avoid starting the hero zoom and menu transitions while the brand is still moving.
-      flight.onfinish = () => finish(false);
+      }, { easing: 'cubic-bezier(.39, 0, .33, .89)', fill: 'forwards' });
+      // Paint the resting pose before starting the menu and hero animations.
+      flight.onfinish = () => {
+        if (!done) requestAnimationFrame(() => finish(false));
+      };
     }
 
     header.classList.add('intro-running');
