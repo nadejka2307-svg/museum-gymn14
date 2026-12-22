@@ -6339,7 +6339,6 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
   function initHeroCanvas() {
     const hero = document.getElementById('hero');
     const canvas = document.getElementById('hero-canvas');
-    const curtainSlot = document.getElementById('curtain-brand');
     const ctx = canvas?.getContext('2d');
     if (!hero || !ctx) return;
 
@@ -6412,7 +6411,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     }
 
     syncHeroCanvas = () => {
-      if (!visible || activePage !== 'hero' || curtainSlot?.childElementCount ||
+      if (!visible || activePage !== 'hero' || document.body.classList.contains('intro-active') ||
           document.hidden || reducedMotion.matches || isAnyModalOpen()) {
         if (frame !== null) cancelAnimationFrame(frame);
         frame = previousTime = null;
@@ -6516,23 +6515,24 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     const animations = [];
     const hold = 2000;
     const duration = 1240;
+    // Finish local adjustments in motion, so the last part of the flight
+    // moves the emblem and its final lettering as one unit.
+    const adjust = { duration: duration * .76 };
     const ease = 'cubic-bezier(.42, 0, .22, 1)';
     let done = false;
     let launchTimer;
     let fitObserver;
 
     function animate(el, frames, timing = {}) {
-      const motion = el.animate(frames, { duration, easing: ease, ...timing });
+      // Keep the first pose while the compositor starts the animation.
+      const motion = el.animate(frames, { duration, easing: ease, fill: 'backwards', ...timing });
       animations.push(motion);
       return motion;
     }
 
     function putInHeader() {
       fitObserver?.disconnect();
-      if (brand.parentElement === slot) {
-        nav.before(brand);
-        syncHeroCanvas();
-      }
+      if (brand.parentElement === slot) nav.before(brand);
     }
 
     function finish(skipped) {
@@ -6547,19 +6547,23 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       if (skipped) document.body.classList.add('intro-skipped');
       else document.getElementById('header-dock-line').classList.add('sweep-go');
       animations.forEach(motion => motion.cancel());
-      title.textContent = I18N[currentLang].brandTitle;
+      // Retain the laid-out words. Replacing the text here changes glyph spacing in WebKit.
       text.classList.remove('intro-compact');
       sub.classList.remove('intro-no-sub');
       brand.inert = false;
       curtain.classList.add('curtain-finished');
       header.classList.remove('intro-running');
       document.body.classList.remove('intro-active');
+      syncHeroCanvas();
     }
     function skip() { finish(true); }
 
     function fly() {
       if (done) return;
       if (reducedMotion.matches) return skip();
+      // A delayed first frame must not cut the flight short.
+      clearTimeout(deadline);
+      deadline = setTimeout(skip, duration + 1300);
       const box = el => el.getBoundingClientRect();
       const mid = rect => rect.top + rect.height / 2;
       const transform = (x, y, k) => `translate3d(${x}px, ${y}px, 0) scale(${k})`;
@@ -6592,9 +6596,17 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
       const scale = start.width / end.width;
       const starScale = startStar.width / (box(star).width * scale);
       const wraps = to[0].center !== to[parts.length - 2].center;
-      const flight = animate(brand, {
-        transform: [transform(start.left - end.left, mid(start) - mid(end), scale), 'none']
-      });
+      // Align the crest from an unrounded origin even with a multi-line title.
+      const dx = start.left - end.left;
+      const dy = mid(start) - mid(end) - (mid(end) - box(brand).top) * (scale - 1);
+      const canTranslate = 'translate' in brand.style;
+      const flight = animate(brand, canTranslate
+        ? { translate: [`${dx}px ${dy}px`, '0px 0px'] }
+        : { transform: [transform(dx, dy, scale), 'none'] });
+      if (canTranslate) {
+        animate(brand, { transform: [`scale(${scale})`, 'none'] },
+          { duration: duration * .8, easing: 'cubic-bezier(.45, 0, .34, 1)' });
+      }
 
       // Only compensate for differences in the two layouts. On narrow screens
       // separate the lines vertically before closing the horizontal gaps.
@@ -6611,24 +6623,21 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
           frames.push({ transform: transform(x, 0, k), offset: .32, easing: 'cubic-bezier(.28, 0, .59, .68)' });
         }
         frames.push({ transform: 'none' });
-        animate(el, frames);
+        animate(el, frames, adjust);
       });
       if (compact || noSub) {
         animate(compact ? text : sub, { opacity: [1, 0] }, { duration: duration * .44, fill: 'forwards' });
       }
       if (Math.abs(starScale - 1) > .001) {
-        animate(star, { transform: [`scale(${starScale})`, 'none'] });
+        animate(star, { transform: [`scale(${starScale})`, 'none'] }, adjust);
       }
       animate(document.getElementById('curtain-progress-wrap'), {
         opacity: [1, 0], transform: ['none', 'translateY(6px)']
       }, { duration: 380, easing: 'ease-in-out', fill: 'forwards' });
-      const reveal = animate(document.getElementById('curtain-backdrop'), {
+      animate(document.getElementById('curtain-backdrop'), {
         opacity: [1, 0]
-      }, { duration: duration * .7, easing: 'cubic-bezier(.48, 0, .34, 1)', fill: 'forwards' });
-      reveal.onfinish = () => {
-        if (done) return;
-        document.body.classList.remove('intro-active');
-      };
+      }, { duration: duration * .88, easing: 'cubic-bezier(.48, 0, .34, 1)', fill: 'forwards' });
+      // Avoid starting the hero zoom and menu transitions while the brand is still moving.
       flight.onfinish = () => finish(false);
     }
 
@@ -6667,7 +6676,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
         if (!done) requestAnimationFrame(fly);
       });
     }, hold);
-    const deadline = setTimeout(skip, hold + duration + 1300);
+    let deadline = setTimeout(skip, hold + duration + 1300);
   }
 
   function initInteractiveMotion() {

@@ -404,7 +404,7 @@ body::after {
 @media (prefers-reduced-motion: no-preference) {
   .hero-bg-animate {
     scale: 1.04;
-    animation: heroSettle 1.8s var(--ease-reveal) backwards, slowZoom 14s 1.8s ease-in-out infinite alternate;
+    animation: heroSettle 1.8s cubic-bezier(.32, 0, .22, 1) backwards, slowZoom 14s 1.8s ease-in-out infinite alternate;
     transition: transform .72s var(--ease-reveal);
   }
   .intro-active .hero-bg-animate { animation: none; scale: 1.1; }
@@ -444,6 +444,7 @@ body::after {
 
   /* The two lines settle independently as the emblem docks in the header. */
   .intro-active :is(.hero-anim-1, .hero-anim-2, .hero-anim-3, .hero-anim-4) { opacity: 0; }
+  body:not(.intro-active, .intro-skipped) #hero-canvas { animation: sectionFadeIn .55s ease-in; }
   body:not(.intro-active, .intro-skipped) .hero-anim-1 { animation: riseIn .64s var(--ease-reveal) backwards; }
   body:not(.intro-active, .intro-skipped) .hero-anim-2 > span {
     animation: titleIn .92s .06s var(--ease-reveal) backwards;
@@ -516,12 +517,16 @@ body:not(.intro-active) #museum-curtain { pointer-events: none; }
   #curtain-brand { --splash-scale: 2.35; }
 }
 #main-header { transition-property: background-color, border-color, backdrop-filter; }
+@media (min-width: 640px) {
+  /* Keep the resting logo on the same pixel grid as its last moving frame. */
+  #main-header .fullbleed-container { padding-inline: round(nearest, clamp(1rem, 3.2vw, 4rem), 1px); }
+}
 .intro-active #main-header { z-index: 120; }
 .intro-running #header-brand {
   position: relative;
   z-index: 2;
   pointer-events: none;
-  transform-origin: left center;
+  transform-origin: left top;
 }
 .intro-running #header-brand :is([data-i18n="brandSub"], .brand-word) {
   transform-origin: left center;
@@ -626,7 +631,8 @@ body.intro-skipped #header-nav-items > a, body.intro-skipped #header-actions {
   transition: opacity 0.80s cubic-bezier(0.19, 1, 0.22, 1) 0.34s, transform 0.80s cubic-bezier(0.19, 1, 0.22, 1) 0.34s;
 }
 @keyframes headerDockSweep {
-  0% { transform: scaleX(0); opacity: 0.95; }
+  0% { transform: scaleX(0); opacity: 0; }
+  26% { opacity: .95; }
   78% { transform: scaleX(1); opacity: 0.78; }
   100% { transform: scaleX(1); opacity: 0; }
 }
@@ -643,7 +649,7 @@ body.intro-skipped #header-nav-items > a, body.intro-skipped #header-actions {
   pointer-events: none;
 }
 #header-dock-line.sweep-go {
-  animation: headerDockSweep 0.94s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+  animation: headerDockSweep 0.94s cubic-bezier(.32, 0, .22, 1) forwards;
 }
 
 /* Smooth page transition veil */
