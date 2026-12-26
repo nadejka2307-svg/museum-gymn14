@@ -398,17 +398,11 @@ body::after {
   transform: translate(-50%, -50%) scale(1.12);
 }
 
-/* The camera zoom and pointer offset use independent transform properties. */
-@keyframes heroSettle { from { scale: 1.1; } to { scale: 1.04; } }
-@keyframes slowZoom { from { scale: 1.04; } to { scale: 1.09; } }
+/* Zoom the photo layer independently of the curtain, gradient and pointer offset. */
+@keyframes slowZoom { from { transform: scale(1.04); } to { transform: scale(1.09); } }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-bg-animate {
-    scale: 1.04;
-    animation: heroSettle 1.8s cubic-bezier(.32, 0, .22, 1) backwards, slowZoom 14s 1.8s ease-in-out infinite alternate;
-    transition: transform .72s var(--ease-reveal);
-  }
-  .intro-active .hero-bg-animate { animation: none; scale: 1.1; }
-  .intro-skipped .hero-bg-animate { animation: slowZoom 14s ease-in-out infinite alternate; }
+  .hero-bg-animate { animation: slowZoom 14s ease-in-out infinite alternate; }
+  #hero-bg-img { transition: transform .72s var(--ease-reveal); }
 }
 
 /* Glass header transition */
@@ -736,7 +730,7 @@ button, a, [role="button"] {
 
 /* Respect user reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
-  .hero-bg-animate, .hotspot-btn::before, .page-enter, .stagger-item,
+  .hero-bg-animate, #hero-bg-img, .hotspot-btn::before, .page-enter, .stagger-item,
   .hero-anim-1, .hero-anim-2, .hero-anim-3, .hero-anim-4 {
     animation: none !important;
     opacity: 1 !important;
@@ -1332,11 +1326,15 @@ main :is(h1, h2, h3), .hero-fs-title { text-wrap: balance; }
 main p, .hero-fs-bio { text-wrap: pretty; }
 [data-i18n="heroDescShort"] { display: none; }
 #hero-description { font-weight: 400; color: #E6E3D9; }
-#cal-desc, .stat-desc, .tree-node-card > .text-xs { font-size: var(--size-note); line-height: 1.55; }
+/* One grid cell takes the height of the tallest entry at the current width. */
+.calendar-stack { display: grid; grid-template-columns: minmax(0, 1fr); }
+.calendar-stack > * { grid-area: 1 / 1; min-width: 0; }
+#calendar-sizes { visibility: hidden; }
+.cal-desc, .stat-desc, .tree-node-card > .text-xs { font-size: var(--size-note); line-height: 1.55; }
 #hero-calendar-card button { width: 2.5rem; height: 2.5rem; }
 #hero-calendar-card svg { width: 1rem; height: 1rem; }
 #hero-calendar-card [data-i18n="calendarLabel"] { font-size: var(--size-caption); letter-spacing: .08em; }
-#hero-calendar-card #cal-date { text-wrap: balance; }
+#hero-calendar-card .cal-date { text-wrap: balance; }
 #hero-calendar-card [data-i18n="heroAddrShort"] { flex-shrink: 0; }
 #hero-calendar-card > .flex { flex-wrap: wrap; }
 #timeline-years button:focus-visible { outline: 2px solid #F5D79B; }
@@ -1431,7 +1429,7 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   #dugout .fullbleed-container > .flex { display: grid; grid-template-columns: 1fr 1fr; }
   #dugout [data-i18n="dugoutSub"] { grid-area: 1 / 2 / 3; }
   #hero-calendar-card { padding: 1.25rem; }
-  #hero-calendar-card #cal-date { font-size: 1.5rem; }
+  #hero-calendar-card .cal-date { font-size: 1.5rem; }
   #hero .fullbleed-container > .lg\:flex { gap: .875rem; letter-spacing: .08em; }
 }
 @media (max-width: 1023px) {
@@ -1473,7 +1471,7 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   #hero .hero-anim-4 > :is(a,button) { min-height: 3rem; }
   #hero .grid { gap: 1.5rem; }
   #hero-calendar-card { padding: 1rem; }
-  #hero-calendar-card #cal-date { font-size: 1.5rem; }
+  #hero-calendar-card .cal-date { font-size: 1.5rem; }
   #hero-calendar-card [data-i18n="calendarLabel"] { letter-spacing: .06em; }
   #collection-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   #archive-filters, #vitrine-filters {
@@ -1815,7 +1813,7 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   }
   #hero .hero-fluid-title { font-size: min(1.95rem, 10.5vw); }
   #dugout .grid { grid-template-columns: minmax(0,1fr); }
-  #hero-calendar-card #cal-date { font-size: min(1.5rem, 8.75vw); }
+  #hero-calendar-card .cal-date { font-size: min(1.5rem, 8.75vw); }
   #hero-calendar-card .flex:has(> #date-prev) { flex-wrap: wrap; }
   #about .flex:has(> [data-i18n="aboutLabel"]) { flex-direction: column; align-items: start; }
   #about [data-i18n="aboutYearsSpan"] { text-align: left; }

@@ -2887,15 +2887,33 @@
       ? (be ? 'Закрыць меню' : 'Закрыть меню') : (be ? 'Адкрыць меню' : 'Открыть меню'));
     document.getElementById('mobile-menu').setAttribute('aria-label', be ? 'Мабільная навігацыя' : 'Мобильная навигация');
   }
+  function fillCalendarEntry(entry, item) {
+    entry.querySelector('.cal-date').textContent = readingText(item.date);
+    entry.querySelector('.cal-title').textContent = readingText(item.title, true);
+    entry.querySelector('.cal-desc').textContent = readingText(item.desc);
+  }
+
+  // Let the grid size itself on font and viewport changes, outside the live region.
+  function reserveCalendarSpace() {
+    const fields = document.getElementById('calendar-card-content').children;
+    const samples = MEMORABLE_DATES[currentLang].map(item => {
+      const entry = document.createElement('div');
+      for (const field of fields) {
+        const copy = field.cloneNode(false);
+        copy.removeAttribute('id');
+        entry.append(copy);
+      }
+      fillCalendarEntry(entry, item);
+      return entry;
+    });
+    document.getElementById('calendar-sizes').replaceChildren(...samples);
+  }
+
   let calAnimTimer = null;
   function renderCalendarDate(animate) {
     const item = MEMORABLE_DATES[currentLang][activeDateIdx];
     const container = document.getElementById('calendar-card-content');
-    const apply = () => {
-      document.getElementById('cal-date').textContent = readingText(item.date);
-      document.getElementById('cal-title').textContent = readingText(item.title, true);
-      document.getElementById('cal-desc').textContent = readingText(item.desc);
-    };
+    const apply = () => fillCalendarEntry(container, item);
     if (calAnimTimer) { clearTimeout(calAnimTimer); calAnimTimer = null; }
     if (animate && !reducedMotion.matches) {
       container.style.opacity = '0';
@@ -5964,6 +5982,7 @@ ${foresterLabel(322.1, 238)} ${foresterLabel(541.3, 340)}
     }
     try { localStorage.setItem('gymn14_museum_lang', lang); } catch {}
 
+    reserveCalendarSpace();
     renderCalendarDate(false);
     renderHalls();
     renderHotspot();
