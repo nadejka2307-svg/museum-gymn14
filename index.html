@@ -21,9 +21,9 @@
   <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts.css?v=5f07e57206" />
   <link rel="stylesheet" href="utilities.css" />
-  <link rel="stylesheet" href="museum.css?v=33034f3ecc" />
+  <link rel="stylesheet" href="museum.css?v=49ada2836d" />
   <link rel="stylesheet" href="exposition.css?v=532c36407a" />
-  <link rel="preload" as="script" href="museum.js?v=0ec86177ab" />
+  <link rel="preload" as="script" href="museum.js?v=d312fe3ec7" />
 </head>
 <body class="bg-obsidian text-parchment selection:bg-bronze selection:text-obsidian">
   <a id="skip-link" href="#main-content">Да асноўнага зместу</a>
@@ -403,76 +403,66 @@
       </div>
     </section>
 
-    <!-- INTERACTIVE CHRONICLE -->
-    <section id="chronicle" data-page-view="chronicle" class="hidden min-h-[100dvh] flex flex-col justify-start lg:justify-center pt-24 sm:pt-28 pb-16 bg-obsidian relative overflow-hidden">
+    <!-- Shared chronology, historical map and event reader -->
+    <section id="chronicle" data-page-view="chronicle" class="hidden min-h-[100dvh] pt-24 sm:pt-28 pb-16 bg-obsidian relative">
       <div class="fullbleed-container">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div class="chron-intro">
           <div>
-            <span data-i18n="chronicleLabel" class="type-meta text-bronze block mb-3">02 / Хроніка вогненных гадоў</span>
-            <h1 data-i18n="chronicleHeading" class="type-section font-serif font-medium text-parchment">Баявы шлях і летапіс музея</h1>
+            <span data-i18n="chronicleLabel" class="type-meta text-bronze block mb-2">02 / Хроніка</span>
+            <h1 id="bmap-heading" data-i18n="chronicleHeading" class="type-section font-serif font-medium text-parchment">Жывая гістарычная карта</h1>
           </div>
-          <p data-i18n="chronicleSub" class="max-w-md type-body text-ash">Ад стварэння падпольных груп у Дзяржынскім раёне і разгортвання брыгады імя І. В. Сталіна да захавання яе памяці ў сценах гімназіі № 14.</p>
+          <p data-i18n="chronicleSub" class="type-note text-ash">Выберыце дату або месца на карце. Стрэлкі пераключаюць падзеі па чарзе.</p>
         </div>
-
-        <!-- Architectural Museum Chronology Scale -->
-        <div class="mb-12 rounded-2xl glass-panel border border-white/[0.08] px-4 sm:px-8 py-6 sm:py-8 relative">
-          <div class="flex items-center gap-3 sm:gap-5">
-            <button type="button" id="tl-prev-btn" class="shrink-0 w-8 h-8 sm:w-10 sm:h-10 border border-white/15 bg-obsidian/80 flex items-center justify-center text-ash hover:text-bronzeLight hover:border-bronze transition-all" aria-label="Папярэдняя падзея">
+        <div class="chron-rail" id="chron-rail">
+          <button type="button" id="tl-prev-btn" class="shrink-0 w-8 h-8 sm:w-10 sm:h-10 border border-white/15 bg-obsidian/80 flex items-center justify-center text-ash hover:text-bronzeLight hover:border-bronze transition-all" aria-label="Папярэдняя падзея">
               <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m15 18-6-6 6-6"></path></svg>
             </button>
-
-            <div class="relative flex-1 min-w-0">
-              <div class="hidden lg:block absolute left-[5%] right-[5%] top-[31px] h-[2px] bg-white/15 pointer-events-none">
-                <div id="timeline-progress" class="h-full bg-gradient-to-r from-crimson via-bronze to-bronzeLight shadow-[0_0_12px_rgba(227,195,135,0.65)]"></div>
-              </div>
-              <div id="timeline-years" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-y-5 gap-x-1.5 relative z-10"></div>
-              <div class="lg:hidden mt-4 h-[2px] w-full bg-white/10 rounded-full overflow-hidden">
-                <div id="timeline-progress-mobile" class="h-full bg-gradient-to-r from-crimson via-bronze to-bronzeLight"></div>
-              </div>
-            </div>
-
-            <button type="button" id="tl-next-btn" class="shrink-0 w-8 h-8 sm:w-10 sm:h-10 border border-white/15 bg-obsidian/80 flex items-center justify-center text-ash hover:text-bronzeLight hover:border-bronze transition-all" aria-label="Наступная падзея">
+          <div id="timeline-years" role="group"></div>
+          <button type="button" id="tl-next-btn" class="shrink-0 w-8 h-8 sm:w-10 sm:h-10 border border-white/15 bg-obsidian/80 flex items-center justify-center text-ash hover:text-bronzeLight hover:border-bronze transition-all" aria-label="Наступная падзея">
               <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="m9 18 6-6-6-6"></path></svg>
             </button>
-          </div>
         </div>
-
-        <div class="relative rounded-2xl border border-white/[0.08] bg-[#0D1511] p-6 sm:p-12 lg:p-14 overflow-hidden">
-          <div id="timeline-bg-year" aria-hidden="true" class="pointer-events-none select-none font-serif text-[3.5rem] sm:text-[6.5rem] lg:text-[8.5rem] font-bold text-white/[0.03] leading-none absolute -top-2 right-6">1942</div>
-          <div id="timeline-card-body" class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
-            <div class="lg:col-span-7">
-              <span id="timeline-date" class="inline-block type-meta text-bronze mb-3"></span>
-              <h2 id="timeline-title" aria-live="polite" aria-atomic="true" class="font-serif text-3xl sm:text-4xl font-medium text-parchment mb-4"></h2>
-              <p id="timeline-body" class="type-body text-ash mb-6"></p>
-              <div id="timeline-tags" class="flex flex-wrap gap-2"></div>
+        <div id="timeline-card-body" class="chron-spread">
+          <div class="chron-atlas">
+            <div id="atlas-anchor">
+              <div id="atlas-sheet">
+                <div class="atlas-tools">
+                  <div class="atlas-bases" role="group"><button type="button" id="atlas-geo" data-atlas-mode="geo" aria-pressed="true" aria-controls="brigade-svg-map"><svg viewBox="0 0 24 24"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2ZM9 3v16m6-14v16"/></svg><span></span></button><button type="button" id="atlas-sat" data-atlas-mode="sat" aria-pressed="false" aria-controls="brigade-svg-map"><svg viewBox="0 0 24 24"><path d="M3 7V3h4m10 0h4v4M3 17v4h4m10 0h4v-4M6 15l4-5 3 4 2-2 3 4H6ZM15 7h.1"/></svg><span></span></button><button type="button" id="atlas-archive" data-atlas-mode="archive" aria-pressed="false" aria-controls="brigade-svg-map"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM2 3h20v4H2ZM9 11h6"/></svg><span></span></button></div>
+                  <button type="button" id="atlas-districts" aria-pressed="true" aria-controls="districts district-labels">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8Z" /><path d="m2 12 10 5 10-5M2 16l10 5 10-5"/></svg>
+                    <span class="area-full"></span><span class="area-short"></span>
+                  </button>
+                  <button type="button" id="atlas-expand" aria-haspopup="dialog" aria-controls="atlas-dialog">
+                    <svg viewBox="0 0 24 24"><path class="atlas-open-icon" d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><path class="atlas-close-icon" d="M5 5l14 14M5 19 19 5"/></svg><span></span>
+                  </button>
+                </div>
+                <div id="bmap-viewport">
+              <svg id="geo-ground" aria-hidden="true" focusable="false"></svg>
+              <canvas id="geo-vectors" aria-hidden="true" width="1" height="1"></canvas>
+              <svg id="brigade-svg-map" width="1000" height="820" viewBox="0 0 1000 820" class="w-full h-auto block select-none" role="group" aria-labelledby="bmap-heading" tabindex="-1" aria-describedby="atlas-alt bmap-note district-access"></svg>
+              <svg viewBox="-32 -44 64 76" aria-hidden="true" class="history-compass">
+                <circle r="24.5" stroke="#5f5139" stroke-width="1.05" fill="#f8f0d8" fill-opacity=".8"/>
+                <circle r="19" stroke="#978863" fill="none" stroke-dasharray="1 4"/>
+                <path fill="#504538" d="m0 29 4-26 23-3-23-3-4-24-4 24-23 3 23 3z"/>
+                <path fill="#a02c20" d="m0-28 6 28-6-3-6 3z"/><path fill="#fdf1cc" d="m0 23 3-23-3 3Z"/>
+                <circle r="2.6" fill="#eddcba" stroke="#6f4625"/>
+                <text id="history-north" y="-31" font-weight="700" font-size="13" fill="#3d3223" text-anchor="middle"></text>
+              </svg>
             </div>
-            <div class="lg:col-span-5">
-              <div class="rounded-xl border border-white/10 bg-charcoal/85 p-6">
-                <div data-i18n="chronicleQuoteLabel" class="type-meta text-bronze mb-3">Імёны і дакументы эпохі</div>
-                <p id="timeline-quote" class="font-serif italic text-xl text-parchment/90 leading-snug mb-4"></p>
-                <div id="timeline-source" class="type-note text-ash"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Real Topographic SVG Map of Stalin Brigade Operations (1942–1944) -->
-        <div class="mt-8 rounded-2xl border border-white/[0.08] bg-[#0B110E] p-5 sm:p-7 lg:p-8">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4 mb-6">
-            <div>
-              <span id="bmap-eyebrow" class="type-meta text-bronze block mb-1"></span>
-              <h2 id="bmap-heading" class="font-serif text-2xl sm:text-3xl text-parchment font-medium"></h2>
-            </div>
-            <span id="bmap-hint" class="bmap-hint-badge type-filter font-semibold"></span>
-          </div>
-
-          <div class="space-y-5">
-            <div class="space-y-3">
-              <div id="bmap-viewport" class="rounded-xl border border-bronze/40 bg-[#D6CCB4] p-1.5 sm:p-2.5 shadow-inner overflow-hidden">
-                <svg id="brigade-svg-map" width="3840" height="2074" viewBox="0 0 1000 540" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" class="w-full h-auto block select-none rounded-lg" role="group" aria-labelledby="bmap-heading"></svg>
-              </div>
-              <div id="bmap-toolbar">
-                <select id="bmap-point-select" aria-labelledby="bmap-heading" aria-controls="bmap-detail-card"></select>
-                <div id="bmap-zoom-controls" class="inline-flex items-center gap-1.5">
+                <div class="atlas-panel">
+                <span class="sr-only" id="district-access"></span>
+                <div class="geo-source"><span id="atlas-legend-source"></span><span id="atlas-copyright"></span></div>
+                <p id="atlas-error" role="alert" hidden></p>
+                <div id="bmap-toolbar">
+              <label class="chron-select">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+                <select id="bmap-point-select" aria-controls="bmap-detail-card"></select>
+                <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 6 5 5 5-5"/></svg>
+              </label>
+              <div id="atlas-scale"><span></span><i aria-hidden="true"></i></div>
+              <div id="bmap-zoom-controls" class="inline-flex items-center gap-1.5">
                   <button type="button" id="bmap-zoom-reset" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-obsidian/90 text-[#FFE3A8] border border-bronze/60 type-meta font-medium shadow-lg backdrop-blur-sm hover:bg-obsidian transition-colors" aria-label="Скінуць маштаб">
                     <span id="bmap-zoom-label">1.0×</span>
                     <span aria-hidden="true">✕</span>
@@ -482,28 +472,64 @@
                     <button type="button" id="bmap-zoom-in" class="w-7 h-7 inline-flex items-center justify-center text-[#FFE3A8] font-mono text-sm font-medium border-l border-bronze/40 hover:bg-white/10 transition-colors" aria-label="Павялічыць маштаб">+</button>
                   </div>
                 </div>
-              </div>
-              <div id="bmap-legend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg bg-obsidian/60 border border-white/[0.08] px-3 py-2 font-sans font-medium leading-tight text-parchment/95"></div>
             </div>
-            <div id="bmap-detail-card" aria-live="polite" class="rounded-xl border border-bronze/25 bg-charcoal/80 p-5 sm:p-6 grid md:grid-cols-12 gap-5 items-center">
-              <div class="md:col-span-5 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span id="bmap-point-period" class="type-meta text-bronze"></span>
-                  <span id="bmap-point-idx" class="font-mono text-[10px] text-bronzeLight/85"></span>
+                <div class="atlas-key">
+                  <div id="atlas-marks"></div>
+                  <details id="bmap-legend">
+                    <summary><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></summary>
+                                    <div id="atlas-strip">
+                  <span id="atlas-location"></span>
+                  <span id="atlas-position" dir="ltr"></span>
+                  <span id="atlas-height"></span>
                 </div>
-                <h3 id="bmap-point-title" class="font-serif text-xl sm:text-2xl text-parchment font-medium leading-snug"></h3>
-                <div id="bmap-point-coords" class="font-mono text-[11px] text-bronzeLight/85 bg-obsidian/70 border border-white/[0.06] rounded-lg px-3 py-1.5 inline-block"></div>
-              </div>
-              <div class="md:col-span-7 space-y-3 md:border-l md:border-white/[0.08] md:pl-6">
-                <p id="bmap-point-summary" class="type-note text-ash"></p>
-                <div class="pt-2.5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                  <span id="bmap-point-units" class="text-bronzeLight"></span>
-                  <a href="https://partizany.by/brigade/2/" target="_blank" rel="noopener noreferrer" class="text-bronzeLight underline">partizany.by/brigade/2</a>
+                <div class="atlas-layers" role="group">
+                  <button type="button" id="atlas-events" aria-pressed="true" aria-controls="brigade-svg-map">
+                      <svg viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+                      <span></span>
+                    </button>
+                    <button type="button" id="atlas-relief" aria-pressed="true" aria-controls="brigade-svg-map">
+                      <svg viewBox="0 0 24 24"><path d="M2 18 10 4l5 9 3-5 5 10H2ZM7 10l3 2 2.7-2.6"/></svg>
+                      <span></span>
+                    </button>
+                    <button type="button" id="atlas-overlay" aria-pressed="true" aria-controls="brigade-svg-map"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span></span></button>
+                  <input type="range" id="atlas-opacity" min="0" max="100" step="1" value="100" aria-controls="brigade-svg-map">
+                  <output for="atlas-opacity" id="atlas-amount">100%</output>
+                </div>
+                  <div id="atlas-index"></div>
+                  </details>
+                </div>
                 </div>
               </div>
             </div>
+            <dialog id="atlas-dialog" aria-labelledby="bmap-heading"></dialog>
+            <p id="atlas-alt" class="sr-only"></p>
+            <div class="chron-nearby" id="bmap-nearby" hidden>
+              <span id="bmap-other-title"></span>
+              <div id="bmap-other-years" role="group" aria-labelledby="bmap-other-title"></div>
+            </div>
+            <p class="chron-caption" id="bmap-note"></p>
           </div>
+          <article id="bmap-detail-card" aria-labelledby="timeline-title">
+            <div class="chron-date type-meta">
+              <span id="timeline-date"></span>
+              <span id="bmap-point-idx" aria-hidden="true"></span>
+            </div>
+            <div id="chron-story">
+              <h2 id="timeline-title" class="font-serif font-medium text-parchment"></h2>
+              <div id="timeline-places" role="group"></div>
+              <p id="timeline-body" class="type-body"></p>
+              <div id="chron-reading"></div>
+              <h3 id="chron-gallery-heading" class="type-meta"></h3>
+              <div id="chron-gallery" role="group" aria-labelledby="chron-gallery-heading"></div>
+            </div>
+            <details id="chron-sources">
+              <summary><span id="chron-sources-label"></span></summary>
+              <p id="chron-evidence" class="type-note"></p>
+              <ul id="chron-references"></ul>
+            </details>
+          </article>
         </div>
+        <div class="sr-only" id="chron-announce" role="status" aria-live="polite" aria-atomic="true"></div>
       </div>
     </section>
 
@@ -1226,7 +1252,7 @@
   </div>
 
   <!-- Keep the fallback after the script so it only appears if startup fails. -->
-  <script src="museum.js?v=0ec86177ab"></script>
+  <script src="museum.js?v=d312fe3ec7"></script>
   <section id="static-info" lang="be">
     <h1>Музей Партызанскай славы</h1>
     <p>Гімназія № 14 г. Мінска, вул. Васняцова, 10</p>

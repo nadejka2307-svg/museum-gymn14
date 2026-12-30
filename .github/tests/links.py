@@ -10,9 +10,9 @@ def check_no_copy_controls(page):
 
 def check_extra_links(page, base, lang):
     find = page.locator
-    events = "1941 1942-04 1942-05 1942-06 1942-11 1943-05 1943-10 1944 1983 2005"
+    events = "1941 1942-04 1942-05 1942-06 1942-11 1943-05 1943-10 1944-05 1944-06 1944 1983 2005".split()
     for view, attr, ids in [
-        ("chronicle", "data-tl-idx", events.split()),
+        ("chronicle", "data-tl-idx", events),
         ("dugout", "data-hotspot", "roof lantern table bunks".split()),
         ("section", "data-quick-sec", "1 2 3 4".split()),
     ]:
@@ -22,6 +22,9 @@ def check_extra_links(page, base, lang):
             path = f"#/{view}/{ids[index]}"
             expect(page).to_have_url(base + path)
             expect(find(f'[{attr}]{active}:visible')).to_have_attribute(attr, str(index))
+            if view == "chronicle":
+                expect(find("#timeline-years [data-tl-idx]")).to_have_count(len(events))
+                expect(find("#chron-story")).to_have_attribute("data-event", ids[index])
             check_no_copy_controls(page)
 
         for index, slug in enumerate(ids):
@@ -60,7 +63,7 @@ def check_extra_links(page, base, lang):
             expect(find("#dugout")).to_be_visible()
             expect(find('[data-hotspot][aria-pressed="true"]')).to_have_count(0)
             check_no_copy_controls(page)
-    print(f"OK {lang} — ссылки на 10 событий, 4 элемента землянки и 4 зала", flush=True)
+    print(f"OK {lang} — ссылки на {len(events)} событий, 4 элемента землянки и 4 зала", flush=True)
 
 
 def check_catalog(page, base, lang):
