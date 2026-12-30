@@ -3286,8 +3286,11 @@
   function waterIndex(data,overview){
     const src=overview?data.hydro.overview:data;
     if(src.labelIndex)return src.labelIndex;
-    const shapes=src.shapes??={};
-    const lines=key=>shapes[key]??=decodeLines(src[key]||'');
+    const lines=key=>{
+      const sheet=key==='rail'?data:src;
+      const shapes=sheet.shapes??={};
+      return shapes[key]??=decodeLines(sheet[key]||'');
+    };
     const cells=new Map(),tile=n=>Math.floor(n/16);
     const add=(x,y,X,Y,kind)=>{
       const s={x,y,X,Y,kind};
@@ -3306,12 +3309,6 @@
       for(const {a} of lines(key)){
         for(let i=2;i<a.length;i+=2)add(a[i-2]/125,a[i-1]/125,a[i]/125,a[i+1]/125,kind);
         if(key==='lakes')add(a.at(-2)/125,a.at(-1)/125,a[0]/125,a[1]/125,kind);
-      }
-    }
-    if(overview){
-      for(const part of overviewTrack.split('M').slice(1)){
-        const a=part.trim().split(/[ ,]+/).map(Number);
-        for(let i=2;i<a.length;i+=2)add(a[i-2],a[i-1],a[i],a[i+1],4);
       }
     }
     const courses=data.hydro.rivers.map(([id,ru,be,detail,small],rank)=>{
@@ -4081,20 +4078,20 @@
     layer.innerHTML=groups.paths;
   }
 
-  function geoInk(view,width){
+  function geoInk(view,width,synoptic){
     const canvas=mapEl('geo-vectors'),data=window['museumMap_'+atlas.key];
     if(!canvas || !data || !canvas.dataset.ready || !atlas.alpha)return;
     const density=Math.min(2,Math.max(1.15,devicePixelRatio||1));
     const vpx=width/1000,w=view.width,h=view.height;
     const cache=canvas.cached;
-    if(cache && cache.width===width && view.x>=cache.x-.0001 && view.y>=cache.y-.0001 &&
+    if(cache && cache.width===width && cache.synoptic===synoptic && view.x>=cache.x-.0001 && view.y>=cache.y-.0001 &&
        view.x+w<=cache.x+cache.w+.0001 && view.y+h<=cache.y+cache.h+.0001){
       canvas.style.transform=`translate(${(cache.x-view.x)*vpx}px,${(cache.y-view.y)*vpx}px)`;
       return;
     }
     const x=Math.max(0,view.x-w*.32),y=Math.max(0,view.y-h*.32);
     const tw=Math.min(1000-x,view.x+w*1.32-x),th=Math.min(atlas.height-y,view.y+h*1.32-y);
-    canvas.cached={x,y,w:tw,h:th,width};
+    canvas.cached={x,y,w:tw,h:th,width,synoptic};
     const px=tw*vpx,py=th*vpx,dpr=Math.min(density,3500/px,3100/py);
     canvas.width=Math.ceil(px*dpr);canvas.height=Math.ceil(py*dpr);
     canvas.style.width=px+'px';canvas.style.height=py+'px';
@@ -4104,9 +4101,12 @@
     const ox=x*125,oy=y*125,ex=(x+tw)*125,ey=(y+th)*125,u=vpx/125;
     const densityLimit=(.78/dpr)**2;
     data.shapes??={};
-    const flows=riverLines(data,false);
+    const flows=synoptic?null:riverLines(data,false);
     const keys=mapEl('geo-styles').children;
     for(const [n,[key]] of lineGroups.entries()){
+      // The overview already contains roads and rivers. Draw the railway
+      // from the detailed sheet in screen pixels at every scale.
+      if(synoptic && key!=='rail')continue;
       const style=getComputedStyle(keys[n]);
       if(style.display==='none')continue;
       const paths=key==='river'?flows.main:key==='branch'?flows.branches:
@@ -4135,7 +4135,8 @@
           if(j<a.length-2 && (ax-lastX)**2+(ay-lastY)**2<densityLimit)continue;
           pen.lineTo(ax,ay);lastX=ax;lastY=ay;
           vertices++;
-          if(vertices>460 && !banks){
+          // Splitting a track mid-line would restart the dash pattern.
+          if(vertices>460 && !banks && key!=='rail'){
             ctx.stroke();ctx.beginPath();ctx.moveTo(ax,ay);vertices=0;
           }
         }
@@ -4192,11 +4193,10 @@
       ground.style.setProperty('--elevation-size',Math.min(6.3,12000/w)+'px');
       sizeDistrictStripes(w,v);
       geoTiles(v,w);
-      if(!synoptic)geoInk(v,w);
+      geoInk(v,w,synoptic);
       geoLabels(v,w);
     });
   }
-  const overviewTrack='M-0.2,144.3 99.9,54.1 103.1,53.8 113.1,56.6 126.1,57.1 129.1,55.6 132.3,51.3 137.0,48.4 152.3,46.6 157.0,47.1 165.4,49.7 173.9,48.3 180.1,50.1 182.9,49.9 186.1,48.1 188.1,45.5 193.5,29.9 200.7,20.3 205.3,17.0 219.2,15.6 225.3,16.3 253.9,15.6 264.5,14.5 280.0,14.9M280.0,14.8 264.3,14.4 253.9,15.6 224.8,16.3 219.3,15.6 205.3,17.0 200.7,20.3 193.4,29.9 188.1,45.4 185.9,48.1 183.0,49.8 180.4,50.1 173.9,48.3 165.3,49.6 157.2,47.1 152.3,46.6 137.0,48.4 132.4,51.2 129.1,55.6 126.1,57.1 113.4,56.6 103.1,53.7 99.9,54.1 -0.2,144.2M280.2,14.9 289.5,15.3 301.0,18.1 306.8,16.8 320.5,16.6 330.4,18.9 342.8,15.7 357.6,17.6 376.7,12.5 404.3,9.7 409.7,7.9 413.9,4.5 419.3,3.2 421.7,-0.2M421.6,-0.2 419.3,3.1 413.9,4.4 409.7,7.8 404.0,9.7 376.8,12.5 357.8,17.6 342.8,15.6 330.4,18.9 320.5,16.6 306.8,16.8 301.1,18.1 289.4,15.2 280.2,14.9M820.6,346.1 819.2,348.2 814.2,352.0 810.6,359.2 798.4,376.0 795.9,381.9 792.4,383.9 784.5,384.2 781.1,385.9 776.5,386.8 772.2,389.5 770.2,392.2 768.9,396.5 769.8,403.7 769.0,406.5 758.4,413.5 749.5,428.6 742.8,435.3 733.0,440.8 725.6,448.5 717.3,452.5 712.6,459.6 696.7,467.4 687.1,476.2 684.8,484.5 683.2,486.7 669.1,495.9 666.1,495.3 661.7,491.8 658.3,490.6 651.9,493.1 645.7,493.5 638.7,497.0 629.3,504.2 615.0,509.7 613.3,513.3 613.6,524.8 609.7,532.5 609.6,538.5 607.6,543.8 605.8,555.0 596.4,563.2 593.0,570.3 585.8,575.8 582.6,581.7 570.1,595.2 526.5,628.9 480.3,648.7 459.8,654.3 446.1,656.3 443.9,657.4 431.5,671.0 421.7,680.1 400.8,704.2 344.1,760.1 321.4,805.5 316.9,810.7 316.1,817.1 314.2,820.2M314.3,820.2 316.2,817.2 316.9,810.7 321.4,805.5 344.2,760.1 400.8,704.2 422.2,679.7 431.7,671.4 444.0,657.5 446.1,656.3 459.8,654.4 480.3,648.7 526.5,628.9 570.1,595.3 582.7,581.7 585.9,575.7 593.0,570.3 596.4,563.3 605.8,555.0 607.6,543.9 609.6,538.5 609.7,532.5 613.6,524.8 613.3,513.3 615.1,509.7 629.6,504.1 638.7,497.0 645.4,493.7 651.9,493.2 658.3,490.6 661.6,491.8 666.0,495.4 669.1,495.9 683.2,486.7 684.8,484.5 687.2,476.2 696.7,467.4 712.6,459.6 717.3,452.5 725.7,448.5 733.0,440.8 744.1,434.1 750.3,427.7 758.8,413.1 769.1,406.5 769.8,403.7 768.9,396.8 771.9,389.9 776.5,386.8 781.2,386.0 784.5,384.2 792.4,384.0 794.8,382.9 797.0,380.3 798.5,375.8 811.9,356.9M596.9,-0.2 600.0,6.2 608.4,14.2 609.6,16.6 608.8,27.3 603.6,35.2 602.9,38.8 605.2,43.0 610.9,46.8 614.1,57.3 611.8,83.5 615.4,90.0 617.4,98.9 621.8,107.1 628.9,113.7 644.8,122.6 651.8,122.2 659.2,125.9 660.8,132.4 663.0,137.1 669.5,143.7 674.6,160.4 678.9,170.1 689.3,180.8 703.5,192.9 708.9,203.8 708.4,213.4 714.3,229.1 714.9,238.9 718.0,244.1 722.3,247.8 724.7,253.0 728.7,258.1 733.9,263.6 738.8,265.4 755.5,258.2 770.9,254.1 776.9,254.5 786.1,259.6 793.1,268.0 795.7,269.9 802.0,272.0 821.8,274.9 824.6,276.1 833.3,287.0 839.9,303.9 842.9,306.0 851.9,308.8M841.9,305.5 839.1,302.5 833.4,286.9 825.4,276.4 822.1,274.9 802.5,272.1 795.8,269.9 786.2,259.7 777.2,254.6 771.0,254.0 755.8,258.1 738.8,265.4 733.9,263.5 728.7,258.0 724.6,252.7 722.3,247.8 717.8,243.9 714.8,238.5 714.4,229.1 708.5,213.7 708.9,203.8 703.8,193.4 701.9,190.9 689.2,180.7 678.9,170.0 674.6,160.2 669.6,143.7 663.1,137.2 660.9,132.7 659.4,126.0 657.5,124.4 652.0,122.2 644.3,122.3 629.0,113.7 621.9,107.1 617.5,99.0 615.3,89.8 611.8,83.6 614.1,57.3 610.9,46.8 605.3,43.0 602.9,38.6 603.8,35.0 608.7,27.6 609.7,16.6 608.5,14.3 600.2,6.3 596.9,-0.2M726.9,255.8 733.2,263.4 734.0,266.5 728.6,281.2 730.6,291.8 733.0,295.8 740.8,301.9M740.8,301.9 754.1,322.9 760.8,330.6 762.5,333.8 769.6,341.6 774.6,345.6 792.6,381.2 794.7,381.9 796.3,381.1 798.1,376.3 802.1,370.7M802.1,370.7 798.2,376.0 796.3,381.0 794.7,381.8 792.6,381.2 774.9,345.7 771.0,339.5 754.8,323.7 740.8,301.9M747.2,311.5 741.3,302.5M741.7,303.0 746.1,309.3M741.9,303.4 746.4,310.0M742.0,303.4 746.2,309.6M742.0,303.4 746.1,309.3M746.4,310.0 753.7,321.9M782.0,257.1 786.3,259.6 793.2,267.9 796.0,269.9 802.2,272.0 822.6,274.9 825.5,276.3 833.4,286.9 839.3,302.7 841.9,305.5M797.7,377.8 805.3,367.2 810.2,367.3 815.1,368.9M811.9,356.9 814.4,351.8 819.3,348.2 820.9,345.6M811.9,356.9 812.6,366.4 815.1,368.9M815.1,368.9 833.4,375.8 841.0,375.8 851.7,374.4 857.9,371.2 860.9,372.1 862.7,374.6M845.8,307.1 842.5,306.3 840.2,307.8 838.5,315.5 834.8,320.8 833.7,325.3 826.1,339.2 820.6,346.1M820.9,345.6 826.9,338.8 841.7,314.5 847.3,311.1 850.7,310.3 854.8,310.9 856.3,314.1M820.9,345.6 826.4,338.9 833.6,325.4 834.6,321.4 837.7,316.8M837.5,317.0 834.7,321.3 833.8,325.2 825.7,339.9M835.8,293.2 839.1,302.7 841.1,305.6 837.8,316.6M837.7,316.8 849.1,310.4 864.7,310.1 871.2,305.5 880.7,305.6 886.4,300.9 906.2,288.5 914.6,280.4 927.7,278.4 933.3,271.3 965.5,259.1 976.5,251.0 982.3,248.2 986.6,241.3 992.0,237.9 994.3,232.3 1000.2,225.4M856.0,310.2 848.2,310.6 838.2,316.2M838.2,316.2 840.2,307.9 842.1,306.4 844.6,306.7M851.9,308.8 841.9,305.5M844.1,312.9 850.7,310.3 854.2,310.6 856.1,312.7M844.6,306.7 852.4,309.2 855.2,311.2 856.2,313.4M844.6,306.7 853.7,309.6 856.2,313.4M1000.2,548.7 986.6,535.8 980.5,531.4 958.9,507.5 953.0,493.8 940.4,477.2 933.2,464.0 924.4,452.6 923.6,449.2 923.7,438.9 921.4,431.8 913.7,427.3 903.9,415.6 886.4,404.7 876.5,401.0 871.5,396.4 852.7,348.3 856.4,314.3 854.9,310.6 851.1,308.7M935.1,270.5 932.1,272.2 929.5,276.9 927.7,278.4 914.2,280.6 906.2,288.4 886.1,301.1 880.9,305.5 878.3,306.0 872.2,305.2 870.1,305.9 865.2,310.0 856.0,310.2M856.3,314.1 852.6,347.9 870.9,395.5 876.1,400.8 886.3,404.7 903.8,415.6 913.7,427.3 921.3,431.7 923.6,438.9 923.6,449.1 924.4,452.6 933.0,463.8 940.4,477.2 953.4,494.5 958.7,507.4 980.6,531.6 986.6,535.8 1000.2,548.7M910.4,284.3 906.0,288.6 886.2,300.9 880.4,305.6 873.0,305.0 869.9,306.0M911.4,406.8 911.4,410.0 909.8,412.0 904.0,414.3 900.0,413.2M963.9,260.0 958.7,262.2 957.0,264.2 938.8,306.1 933.1,326.8 932.7,331.9 928.7,337.6 926.0,344.2 923.9,354.9 925.6,361.9 925.4,364.5 919.3,370.6 913.8,379.5 914.5,386.0 913.8,391.1 910.9,397.4 911.4,406.8M911.4,406.8 915.8,426.7 918.3,429.9M1000.2,225.3 994.4,232.0 992.0,237.9 986.4,241.3 984.0,246.1 981.6,248.8 976.4,250.9 962.8,260.4 935.1,270.5M935.1,270.5 944.7,266.9M935.5,270.4 943.2,267.2M935.8,270.3 942.3,267.6';
   function renderGeo(svg){
     const h=atlas.height,src=atlas.mode;
     const raster=(name,cls='')=>`<image class="${cls}" width="1000" height="${h}" preserveAspectRatio="none" href="assets/chronicle-${name}"/>`;
@@ -4221,11 +4221,7 @@
           <g class="atlas-heights" text-anchor="middle">${'<text transform="translate(57.819 469.662) rotate(3.8)" y=".33em">150</text><text transform="translate(229.037 147.401) rotate(-8.3)" y=".33em">150</text><text transform="translate(549.129 177.998) rotate(9.7)" y=".33em">250</text><text transform="translate(478.933 340.573) rotate(-9.8)" y=".33em">250</text><text transform="translate(421.095 200.536) rotate(3.2)" y=".33em">200</text><text transform="translate(243.251 284.604) rotate(-3.5)" y=".33em">150</text><text transform="translate(503.411 511.657) rotate(-3.8)" y=".33em">200</text><text transform="translate(177.959 633.742) rotate(12.4)" y=".33em">150</text><text transform="translate(599.388 399.909) rotate(-5.3)" y=".33em">250</text><text transform="translate(370.147 644.755) rotate(-0.3)" y=".33em">150</text><text transform="translate(727.483 565.005) rotate(-15.1)" y=".33em">200</text><text transform="translate(807.674 285.863) rotate(16.0)" y=".33em">250</text><text transform="translate(776.385 148.836) rotate(11.6)" y=".33em">250</text><text transform="translate(917.041 421.906) rotate(-6.2)" y=".33em">200</text><text transform="translate(95.414 254.518) rotate(19.8)" y=".33em">150</text><text transform="translate(299.551 513.886) rotate(19.8)" y=".33em">150</text><text transform="translate(63.709 582.112) rotate(0.8)" y=".33em">200</text><text transform="translate(209.665 409.026) rotate(-20.8)" y=".33em">150</text><text transform="translate(898.087 106.447) rotate(-51.3)" y=".33em">250</text><text transform="translate(650.953 116.411) rotate(-49.3)" y=".33em">250</text><text transform="translate(77.222 141.026) rotate(57.4)" y=".33em">150</text>'}</g>
         </g>
         ${src==='geo'?`<g class="overview-lines"><g id="overview-rivers" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>${raster('overview.svg?v=1586dd4495','overview-base')}
-          <g class="overview-track" fill="none" stroke-linejoin="round">
-            <defs><path id="overview-rail" d="${overviewTrack}"/></defs>
-            <use class="overview-axis" href="#overview-rail" stroke-linecap="round"/>
-            <use class="overview-ties" href="#overview-rail" stroke-dasharray="1.1 6" stroke-linecap="butt"/>
-          </g></g>`:''}
+        </g>`:''}
       </g>`;
     svg.innerHTML=`<defs><clipPath id="geo-window"><rect ${bounds}/></clipPath><g id="geo-styles"></g>${siding}</defs>
       <g aria-hidden="true" pointer-events="none" clip-path="url(#geo-window)">
@@ -4348,7 +4344,7 @@
       '<path stroke="#41879c" stroke-width="1.2" d="M4 7h8m5 0h6m6 0h4M7 12h8m5 0h11M4 17h6m5 0h7m5 0h7"/>',
       '<path d="M1 17C12 0 18 22 29 10" stroke="#367eaa" stroke-width="1.9"/><path fill="#659bb7" d="M21 11Q22 6 29 6T35 11Q31 17 21 11"/>',
       '<path stroke="#81592e" stroke-width="4" d="M3 11 35 5"/><path stroke="#edb66b" stroke-width="2" d="M3 11 35 5"/><path d="M3 19 35 13" stroke="#735b41" stroke-width="1.3" stroke-dasharray="4 3"/>',
-      '<path d="M2 12H36" stroke="#74624f" stroke-width="1"/><path d="M2 12H36" stroke-linecap="butt" stroke-width="3.5" stroke="#74624f" stroke-dasharray="1 6"/>',
+      '<path class="geo-rail" d="M2 12H36"/><path class="geo-ties" d="M2 12H36"/>',
       '<path stroke="#4088ad" stroke-width="2" d="M16 1Q24 11 16 23"/><path stroke="#483823" stroke-width="1.7" d="M6 5l4 4h18l4-4M6 19l4-4h18l4 4"/>',
       '<path stroke="#493224" fill="#c68d64" d="M8 5h10v6H8Zm12 0h9v6h-9ZM8 13h10v6H8Zm12 0h9v6h-9Z"/>',
       '<path d="M12 13h7v6h-7Z" fill="#3c3223"/><path d="M16 10V4m-3 3h6m4 2v9m-3-6h6" stroke="#446a3b" stroke-width="1.6"/>',
@@ -8159,9 +8155,6 @@
         // Fit the event points and the five district outlines, with room for labels.
         const span=Math.min(1000,820*ratio,Math.max(790,648*ratio));
         const depth=Math.min(820,span/ratio);
-        // Compensate for the crop so the track stays at half its former on-screen width.
-        const baseSpan=Math.min(820*ratio,mapEl('atlas-dialog').open?1000:820+Math.max(0,width-395)*.75,1000);
-        mapEl('atlas-sheet').style.setProperty('--track-fit',String(span/baseSpan));
         const centerX=mapVbX+MAP_VB_W/(2*mapScale);
         const centerY=mapVbY+MAP_VB_H/(2*mapScale);
         const changed=Math.abs(span-MAP_VB_W)>.1 || Math.abs(depth-MAP_VB_H)>.1;

@@ -2131,8 +2131,8 @@ html:has(#atlas-dialog[open]) {overflow:hidden;}
 .geo-casing {stroke:#ac7144;stroke-width:2.65;}
 .geo-road {stroke:#ad805e;stroke-width:1;opacity:.88;}
 .geo-lane {stroke:#967e60;stroke-width:.9;stroke-dasharray:3 1.8;}
-.geo-rail {stroke:#483b32;stroke-width:1.85;}
-.geo-ties {stroke:#fff8df;stroke-width:.95;stroke-dasharray:5 4;stroke-linecap:butt;}
+.geo-rail {stroke:#483b32;stroke-width:2.8;stroke-linecap:butt;}
+.geo-ties {stroke:#fff8df;stroke-width:1.45;stroke-dasharray:5 4;stroke-linecap:butt;}
 .geo-bridge {stroke:#473427;stroke-width:2.6;}
 .geo-water,.geo-lakes,.geo-creek {stroke:#4589a2;}
 .geo-water {stroke-width:var(--branch-width,.9px);}
@@ -2146,14 +2146,6 @@ html:has(#atlas-dialog[open]) {overflow:hidden;}
 .geo-creek {stroke-width:.67;opacity:.76;}
 .geo-route-border {stroke:#fff6cc;stroke-width:7;}
 .geo-route {stroke:#ac2621;stroke-width:4;}
-.overview-track {stroke:#493a2f;}
-.overview-axis {stroke-width:2.05;}
-.overview-ties {stroke-width:5.3;}
-#atlas-sheet[data-whole=true] .overview-track {stroke:#74624f;opacity:.86;}
-#atlas-sheet[data-whole=true] .overview-axis {stroke-width:calc(1.025px * var(--track-fit,1));}
-#atlas-sheet[data-whole=true] .overview-ties {stroke-width:calc(2.65px * var(--track-fit,1));stroke-dasharray:.86 6.6;}
-#atlas-sheet[data-whole=true] .geo-route-border {stroke-width:3.5;stroke-opacity:.86;}
-#atlas-sheet[data-whole=true] .geo-route {stroke-width:2;stroke:#9b3629;}
 .geo-sub {stroke:#476d75;stroke-opacity:.22;stroke-width:.6;}
 .geo-grid {stroke:#355e6b;stroke-opacity:.28;stroke-width:.7;}
 #brigade-svg-map:not(.geo-detailed) :is(.geo-lane,.geo-creek),
@@ -2166,8 +2158,6 @@ html:has(#atlas-dialog[open]) {overflow:hidden;}
 #brigade-svg-map.geo-detailed .geo-road {stroke-width:1.45;}
 #brigade-svg-map.geo-detailed .geo-casing {stroke-width:4;}
 #brigade-svg-map.geo-detailed .geo-main {stroke-width:2.6;}
-#brigade-svg-map.geo-detailed .geo-rail {stroke-width:2.8;}
-#brigade-svg-map.geo-detailed .geo-ties {stroke-width:1.45;}
 #geo-names text {fill:#271e10;stroke:#fbf4de;stroke-linejoin:round;paint-order:stroke fill;font-family:var(--sans);font-weight:620;}
 #geo-names text.geo-town {font-weight:780;}
 #geo-names text.geo-hydro {font-family:var(--serif);font-style:italic;font-weight:530;fill:#145879;stroke:#f2f4dd;}
@@ -2270,8 +2260,7 @@ html:has(#atlas-dialog[open]) {overflow:hidden;}
 #atlas-sheet #atlas-index .history-key h3 {margin-top:.45rem;}
 #atlas-sheet #geo-ground .overview-land, #atlas-sheet #geo-ground .overview-lines {display:none;}
 #atlas-sheet[data-synoptic=true] #geo-ground :is(.overview-land,.overview-lines) {display:block;}
-#atlas-sheet[data-synoptic=true] #geo-ground :is(.geo-land,.atlas-fine,.atlas-minor,.atlas-heights),
-#atlas-sheet[data-synoptic=true] #geo-vectors {display:none;}
+#atlas-sheet[data-synoptic=true] #geo-ground :is(.geo-land,.atlas-fine,.atlas-minor,.atlas-heights) {display:none;}
 #atlas-sheet[data-synoptic=true] #geo-ground .atlas-shade {opacity:.47;}
 #atlas-sheet[data-synoptic=true] #geo-ground .atlas-major {opacity:.21;}
 #atlas-sheet[data-synoptic=true] .geo-grid {stroke-opacity:.105;stroke-width:.69;}
