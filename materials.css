@@ -1,0 +1,60 @@
+/* Standalone reading pages and link previews. Use the museum's original files. */
+:root {
+  color-scheme: dark;
+  background: #0b120f;
+  color: #f2ede4;
+  font: 106.25%/1.68 'Manrope', system-ui, sans-serif;
+  --line: 1px solid #35443b;
+  --accent: #e3c387;
+  --display: 'Lora', Georgia, serif;
+}
+* {box-sizing: border-box;}
+body {margin: auto; width: min(92%, 65rem); overflow-wrap: anywhere;}
+header, footer {display:flex; flex-wrap:wrap; gap:.7rem 2rem; justify-content:space-between; align-items:center; padding: 1.4rem 0; font-size:.9rem;}
+header {border-bottom:var(--line);}
+footer {border-top:var(--line); color:#b8c7b8;}
+a {color:var(--accent); text-underline-offset:.23em; text-decoration-thickness:1px;}
+a:focus-visible {outline:2px solid #ffdfa1; outline-offset:4px;}
+a:hover {color:#fff6de;}
+header a:first-child {font:600 1.1rem/1.36 var(--display); color:inherit; text-decoration:none;}
+main {padding:clamp(1.75rem,5vw,4rem) 0;}
+.section {font-size:.88rem; font-weight:600; letter-spacing:.025em;}
+h1,h2 {font-family:var(--display); font-weight:500; line-height:1.18; text-wrap:balance;}
+h1 {font-size:clamp(1.78rem,4.3vw,3.36rem); margin:.8rem 0; max-width:30ch;}
+h2 {font-size:clamp(1.38rem,3.15vw,2.1rem); margin:0 0 1rem;}
+.date, figcaption, cite {color:#c4d0c7; font-size:.9rem;}
+.view {display:inline-block; margin:1.45rem 0 2rem; padding:.66rem 1.27rem; font-size:.92rem; background:#e3c387; color:#101812; font-weight:700; border-radius:2rem; text-decoration:none;}
+.view:hover {color:#101812; background:#f4dcae;}
+.view span {margin-left:.55rem;}
+.illustrated {display:grid; gap:clamp(1.3rem,4vw,3.5rem); grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);}
+.memorial.illustrated, .chronicle.illustrated {grid-template-columns:minmax(0, 1fr) minmax(0, 2fr);}
+.gallery {display:grid; align-content:start; gap:1.6rem;}
+figure {margin:0; text-align:center;}
+img {display:block; margin:auto; max-width:100%; max-height:75vh; height:auto; width:auto;}
+.gallery a {display:block; cursor:zoom-in;}
+figcaption {margin-top:.65rem;}
+p {margin:0 0 1.15em; max-width:70ch;}
+.lead {font: 500 1.22rem/1.5 var(--display); color:var(--accent);}
+dl,section {border-top:var(--line); margin:1.6rem 0 0; padding-top:1.5rem;}
+dt {color:var(--accent); font-size:.85rem; font-weight:600;}
+dd {margin:.25rem 0 1rem;}
+section {margin-top:2.8rem; padding:2rem 0 0; max-width:46rem;}
+blockquote {font:1.06rem/1.75 var(--display); margin:0 0 1rem;}
+ul {padding-left:1.2rem;}
+li {margin-top:.5rem;}
+@media (max-width:44rem) {
+  body {width:89%;}
+  main .illustrated {display:block;}
+  .illustrated .gallery {margin:0 auto 1.5rem;}
+  .memorial img {max-height:43vh;}
+  main .chronicle.illustrated {display:flex;flex-direction:column;gap:1rem;}
+  .chronicle .gallery {order:1;width:100%;}
+  .view {margin-bottom:1.5rem;}
+}
+@media print {
+  :root {background:white; color:black; font-size:11pt; --accent:#254338;}
+  header a:last-child,.view {display:none;}
+  .date,figcaption,cite,footer {color:inherit;}
+  img {max-height:38vh;}
+  figure {break-inside:avoid;}
+}

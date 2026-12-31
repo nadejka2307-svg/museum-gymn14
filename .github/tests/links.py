@@ -77,11 +77,15 @@ def check_catalog(page, base, lang):
         records = cards.evaluate_all("""(els, attr) => els.map(el =>
             [el.getAttribute(attr), el.querySelector('[data-card-title]').textContent.trim()])""", attr)
         assert len(records) >= minimum and len(dict(records)) == len(records), (lang, view, records)
+        full_titles = cards.evaluate_all("""els => els.map(el => el.querySelector('[data-card-title]').title)""")
         for i, (_, label) in enumerate(records):
             assert label
             words = r"\s+".join(map(re.escape, label.split()))
             expect(cards.nth(i)).to_have_accessible_name(re.compile(words, re.I))
-        for record, label in records:
+            if view != "memorial":
+                assert full_titles[i] and cards.nth(i).locator('[data-card-title]').evaluate(
+                    "el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1")
+        for i, (record, label) in enumerate(records):
             path = f"#/{view}/{record}"
             page.goto(base + path)
             expect(page).to_have_url(base + path)
@@ -90,7 +94,7 @@ def check_catalog(page, base, lang):
                 expect(page.locator("#hero-modal-name")).to_have_text(label)
                 check_no_copy_controls(page)
                 continue
-            expect(page.locator(f"#{view}-item-title")).to_have_text(label)
+            expect(page.locator(f"#{view}-item-title")).to_have_text(full_titles[i])
             check_no_copy_controls(page)
             image = page.locator(f"#{view}-main-img")
             expect(image).to_have_attribute("data-cur-id", record)

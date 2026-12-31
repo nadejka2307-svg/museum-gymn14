@@ -99,6 +99,8 @@ def check_motion(page, base):
     page.wait_for_function(r"""() => [...document.querySelectorAll('#about [data-count]')].every(
         el => Number(el.textContent.replace(/\s/g, '')) === Number(el.dataset.count))""")
     page.emulate_media(reduced_motion="no-preference")
+    # The flight is tested independently as the first visit in a fresh session.
+    page.evaluate("sessionStorage.removeItem('gymn14_museum_intro')")
     page.goto("about:blank")
     print("OK Смена режима движения во время заставки, показа дат и подсчёта", flush=True)
 
@@ -129,6 +131,10 @@ def verify_opening(page, base):
             getComputedStyle(brand).transform === 'none';
     }"""), "Эмблема не заняла своё место в шапке"
     page.reload(wait_until="domcontentloaded")
+    expect(curtain).to_be_hidden()
+    expect(page.locator("body")).to_have_class(re.compile(".*intro-skipped.*"))
+    page.evaluate("sessionStorage.removeItem('gymn14_museum_intro')")
+    page.reload(wait_until="domcontentloaded")
     expect(curtain).to_be_visible()
     page.keyboard.press("Escape")
     expect(curtain).to_be_hidden()
@@ -144,7 +150,8 @@ def verify_images(page, root):
         expected, name = line.split("  ", 1)
         actual = hashlib.sha256((root / name).read_bytes()).hexdigest()
         assert actual == expected, f"Изменился исходный файл {name}"
-    sources = (root / "index.html").read_text("utf-8") + (root / "museum.js").read_text("utf-8")
+    sources = "".join((root / file).read_text("utf-8") for file in
+                      ("index.html", "museum-data.js", "museum.js"))
     images = set(re.findall(r"assets/[\w./-]+\.(?:webp|jpe?g|png)", sources))
     assert "assets/thumbs/" not in sources, "Для превью используйте оригиналы"
     assert all(line.split("  ", 1)[1] in images for line in checksums), "Пропала ссылка на оригинал"

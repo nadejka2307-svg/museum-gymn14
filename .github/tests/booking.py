@@ -114,6 +114,17 @@ def check_booking(page, site):
         find("#book-program").select_option(index=i)
         expect(find("#program-caption")).to_have_text(find("#book-program").input_value())
     expect(consent).not_to_be_checked()
+    privacy = find("#booking-privacy")
+    privacy.locator("summary").click()
+    expect(privacy).to_contain_text("FormSubmit")
+    expect(find("#booking-email")).to_have_attribute("href", "mailto:" + EMAIL)
+    privacy.locator("summary").click()
+    fill()
+    for value in ("+ 375 29 123 45 67", "+48 123 456 789", "123-45-67"):
+        phone.fill(value)
+        submit.click()
+        expect(draft).to_be_visible()
+        assert not site.posts
     fill()
     submit.click()
     expect(draft).to_be_visible()
@@ -155,6 +166,11 @@ def check_booking(page, site):
         ("name", "     ", NAME),
         ("phone", "абвгд", PHONE),
         ("phone", "+375123456", PHONE),
+        ("phone", "+ 375 29 123 45 6", PHONE),
+        ("phone", "+ 375 29 123 45 678", PHONE),
+        ("phone", "+(375) 29 123 45 6", PHONE),
+        ("phone", "+ 375\u00a029 123-45-6", PHONE),
+        ("phone", "+ 0 1234567890", PHONE),
     ):
         control = find("#book-" + field)
         control.fill(invalid)
