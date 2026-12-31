@@ -2446,6 +2446,7 @@ html:has(#atlas-dialog[open]) {overflow:hidden;}
 @container map-controls (max-width: 21.75rem) {
  #atlas-sheet .atlas-bases {flex-basis:100%;min-width:0;}
  #atlas-sheet .atlas-bases svg {display:none;}
+ #atlas-sheet #atlas-geo {flex-shrink:1;white-space:normal;line-height:1.2;}
  #atlas-sheet #atlas-expand {margin-inline-start:auto;}
 }
 @container map-controls (max-width: 16rem) {

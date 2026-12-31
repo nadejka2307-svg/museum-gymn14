@@ -964,7 +964,7 @@
   };
   const geoStrings = {
     ru:{
-      geo:'Карта', sat:'Спутник', archive:archiveMapTitle.ru,
+      geo:'Карта-схема', sat:'Спутник', archive:archiveMapTitle.ru,
       selector:'Основа карты', overlay:'Геослой', opacity:'Видимость современного слоя', loadError:'Не удалось загрузить картографический слой.',
       geoSource:'UTM 35N · современная карта', satSource:'Sentinel-2 · 31.07.2026 · 10 м', archiveSource:archiveMapTitle.ru+' · 1:100 000',
       guide:'Современный слой', modern:'Географический ориентир', place:'Координаты', ruler:'Расстояние по сетке UTM 35N', compare:'Наложить современные ориентиры на выбранную основу',
@@ -978,7 +978,7 @@
       layerMain:'Горизонтали, высоты и сетка', see:'Сведения о данных и лицензиях'
     },
     be:{
-      geo:'Карта', sat:'Спадарожнік', archive:archiveMapTitle.be,
+      geo:'Карта-схема', sat:'Спадарожнік', archive:archiveMapTitle.be,
       selector:'Аснова карты', overlay:'Геаслой', opacity:'Бачнасць сучаснага слоя', loadError:'Не ўдалося загрузіць картаграфічны слой.',
       geoSource:'UTM 35N · сучасная карта', satSource:'Sentinel-2 · 31.07.2026 · 10 м', archiveSource:archiveMapTitle.be+' · 1:100 000',
       guide:'Сучасны слой', modern:'Геаграфічны арыенцір', place:'Каардынаты', ruler:'Адлегласць паводле сеткі UTM 35N', compare:'Накласці сучасныя арыенціры на выбраную аснову',
