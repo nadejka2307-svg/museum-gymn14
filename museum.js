@@ -4013,7 +4013,6 @@
       <span class="text-bronze">/</span>
       <span class="text-parchment">${dict.memorialHeading}</span>
     `;
-    document.getElementById('memorial-source-pill').textContent = dict.memorialSourcePill;
     document.getElementById('memorial-eyebrow').textContent = dict.memorialEyebrow;
     document.getElementById('memorial-heading').textContent = readingText(dict.memorialHeading, true);
     document.getElementById('memorial-intro').textContent = readingText(dict.memorialIntro);
