@@ -80,7 +80,7 @@ def check_motion(page, base):
     page.emulate_media(reduced_motion="no-preference")
     expect(calendar).to_have_attribute("aria-live", "off")
     expect(curtain).to_be_hidden()
-    expect(page.locator("#cal-auto-bar")).to_have_attribute("style", re.compile(r"width: [1-9]"))
+    page.wait_for_function("() => document.getElementById('cal-auto-bar').getBoundingClientRect().width > 0")
     page.locator("#date-pause").click()
     page.emulate_media(reduced_motion="reduce")
     expect(page.locator("#hero-canvas")).to_be_hidden()

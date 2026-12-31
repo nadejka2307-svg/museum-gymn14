@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="museum.css?v=aa28466e8e" />
   <link rel="stylesheet" href="exposition.css?v=532c36407a" />
   <link rel="preload" as="script" href="museum-data.js?v=c3faff98ec" />
-  <link rel="preload" as="script" href="museum.js?v=84b028854b" />
+  <link rel="preload" as="script" href="museum.js?v=6fce0a214d" />
 </head>
 <body class="bg-obsidian text-parchment selection:bg-bronze selection:text-obsidian">
   <a id="skip-link" href="#main-content">Да асноўнага зместу</a>
@@ -166,7 +166,7 @@
           <div class="lg:col-span-4">
             <div id="hero-calendar-card" class="hero-anim-4 rounded-2xl border border-white/10 glass-panel p-7 sm:p-8 relative overflow-hidden">
               <div class="absolute top-0 left-0 right-0 h-[2px] bg-white/5">
-                <div id="cal-auto-bar" class="h-full bg-gradient-to-r from-bronze to-bronzeLight transition-all duration-300" style="width: 0%"></div>
+                <div id="cal-auto-bar" class="h-full bg-gradient-to-r from-bronze to-bronzeLight transition-transform duration-300" style="transform-origin:left;transform:scaleX(0)"></div>
               </div>
               <div class="flex items-center justify-between border-b border-white/10 pb-3.5 mb-4">
                 <span data-i18n="calendarLabel" class="type-meta text-bronze">Памятны каляндар</span>
@@ -932,7 +932,7 @@
             </div>
 
             <div id="archive-stage-frame" role="button" aria-haspopup="dialog" tabindex="0" class="relative z-10 w-full min-h-[340px] sm:min-h-[460px] lg:min-h-[540px] flex items-center justify-center p-5 sm:p-8 pt-14 sm:pt-14 cursor-zoom-in">
-              <img decoding="async" id="archive-main-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" class="max-h-[64vh] max-w-full w-auto h-auto object-contain transition-transform duration-700 group-hover:scale-[1.015] shadow-2xl shadow-black/80" />
+              <img decoding="async" fetchpriority="high" id="archive-main-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" class="max-h-[64vh] max-w-full w-auto h-auto object-contain transition-transform duration-700 group-hover:scale-[1.015] shadow-2xl shadow-black/80" />
             </div>
 
             <button type="button" id="archive-zoom-btn" class="type-action absolute bottom-4 right-4 z-20 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian/85 backdrop-blur border border-bronze/50 text-bronzeLight opacity-85 group-hover:opacity-100 hover:bg-bronze hover:text-obsidian transition-all">
@@ -1262,7 +1262,7 @@
 
   <!-- Keep the fallback after the script so it only appears if startup fails. -->
   <script src="museum-data.js?v=c3faff98ec"></script>
-  <script src="museum.js?v=84b028854b"></script>
+  <script src="museum.js?v=6fce0a214d"></script>
   <section id="static-info" lang="be">
     <h1>Музей Партызанскай славы</h1>
     <p>Гімназія № 14 г. Мінска, вул. Васняцова, 10</p>

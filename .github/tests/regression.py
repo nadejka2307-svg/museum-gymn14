@@ -19,7 +19,10 @@ def check_search(page, base):
         for word in ("Васнецова", "Васняцова", "контакты", "экскурсия", "запіс"):
             field.fill(word)
             expect(visit).to_have_count(1)
-        for word in ("Будай", "Свинцом и словом", "19.06.1942", "1942-06-19", "Ребрин"):
+        for word in ("С. А. Рыжак", "С.А.Рыжак", "Рыжак С.А."):
+            field.fill(word)
+            expect(page.locator("#search-option-0")).to_have_attribute("data-search-id", "hero-ryzhak")
+        for word in ("Будай", "Свинцом и словом", "19.06.1942", "1942-06-19", "Ребрин", "Будник Ребрин"):
             field.fill(word)
             expect(event).to_have_count(1)
         event.click()
@@ -84,23 +87,73 @@ def check_map(page, base):
     print("OK Ссылки на точки карты, возврат, язык, размер текста от 100 до 200%")
 
 
-def check_vitrine(page, base):
+def check_recovery(page, base):
+    # Оборвать только первую загрузку слоя. Второй вход должен восстановить карту.
+    page.route("**/chronicle-utm-data.js*", lambda route: route.abort(), times=1)
+    page.goto(base + "?lang=ru#/chronicle/1944-06")
+    error = page.locator("#atlas-error")
+    expect(error).to_be_visible()
+    page.goto(base + "#/about")
+    expect(page.locator("#about")).to_be_visible()
+    page.go_back()
+    expect(page.locator("#geo-vectors")).to_have_attribute("data-ready", "yes")
+    expect(error).to_be_hidden()
+    expect(page.locator("#atlas-height")).to_contain_text("≈")
+    rail = page.locator("#geo-styles .geo-rail")
+    expect(rail).to_have_css("stroke-width", "1.4px")
+    page.locator("#bmap-zoom-in").click()
+    expect(rail).to_have_css("stroke-width", "2.8px")
+    page.locator("#bmap-zoom-reset").click()
+    expect(rail).to_have_css("stroke-width", "1.4px")
+    print("OK Повторная загрузка карты и толщина железной дороги")
+
+
+def check_chronicle_viewer(page, base):
+    page.goto(base + "#/chronicle/1941")
+    page.locator("#chron-gallery [data-media-idx]").first.click()
+    modal = page.locator("#lightbox-modal")
+    scan = page.locator("#lightbox-img")
+    page.locator("#lb-next-btn").click()
+    page.locator("#lb-side-back").click()
+    expect(scan).to_have_attribute("src", "assets/archive_plakat13_back.jpg")
+    page.locator("#lb-zoom-in").click()
+    level = page.locator("#lb-zoom-level")
+    expect(level).to_have_text("140%")
+    page.locator("#lightbox-stage").dispatch_event("wheel", {"deltaX": 60, "deltaY": 0})
+    expect(level).to_have_text("140%")
+    page.go_back()
+    expect(modal).to_be_hidden()
+    page.go_forward()
+    expect(modal).to_be_visible()
+    expect(scan).to_have_attribute("src", "assets/archive_plakat13_back.jpg")
+    page.keyboard.press("Escape")
+    expect(modal).to_be_hidden()
+    expect(page.locator("#chron-story")).to_have_attribute("data-event", "1941")
+    print("OK Горизонтальная прокрутка, возврат и повторное открытие оборота скана")
+
+
+def check_shelves(page, base):
     requests = []
     page.on("request", lambda req: requests.append(urlsplit(req.url).path.rsplit("/",1)[-1]))
-    page.goto(base + "?lang=ru#/vitrine")
-    image = page.locator("#vitrine-main-img")
-    image.evaluate("el=>el.decode()")
-    page.wait_for_load_state("networkidle")
-    assert "hero_bg_dugout.jpg" not in requests
-    first = image.get_attribute("src").split("/")[-1]
-    assert set(f for f in requests if f.startswith("vitrine_")) == {first}, requests
-    for idx in [0, 1, -1]:
-        target = page.locator("#vitrine-shelf-grid img").nth(idx)
-        target.scroll_into_view_if_needed()
-        expect(target).to_have_attribute("src")
-        target.evaluate("el=>el.decode()")
-    page.locator("[data-vit-id]").last.click()
-    assert image.get_attribute("src") != "assets/" + first
+    for view, route in [("vitrine", "vitrine"), ("archive", "archive/arc-plakat-13/back")]:
+        requests.clear()
+        page.goto(base + "?lang=ru#/" + route)
+        image = page.locator(f"#{view}-main-img")
+        image.evaluate("el=>el.decode()")
+        page.wait_for_load_state("networkidle")
+        assert "hero_bg_dugout.jpg" not in requests
+        assert "chronicle-utm-data.js" not in requests
+        first = image.get_attribute("src").split("/")[-1]
+        assert {f for f in requests if f.startswith(view + "_")} == {first}, requests
+        cards = page.locator(f"#{view}-shelf-grid button")
+        for idx in [0, 1, -1]:
+            cards.nth(idx).scroll_into_view_if_needed()
+            target = cards.nth(idx).locator("img")
+            expect(target).to_have_attribute("src")
+            target.evaluate("el=>el.decode()")
+        cards.last.click()
+        expect(cards.last).to_have_attribute("aria-current", "true")
+        assert image.get_attribute("src") != "assets/" + first
     page.goto(base + "#/")
     expect(page.locator("#hero-bg-img")).to_have_attribute("src","assets/hero_bg_dugout.jpg")
     print("OK Выбранный оригинал, загрузка при прокрутке и возврат на главную")
@@ -145,7 +198,9 @@ def run(browser,base):
     try:
         check_search(p,base)
         check_map(p,base)
-        check_vitrine(p,base)
+        check_recovery(p,base)
+        check_chronicle_viewer(p,base)
+        check_shelves(p,base)
         check_reading(p,base)
     finally:
         context.close()
