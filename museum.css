@@ -2137,8 +2137,9 @@ html:has(#atlas-dialog[open]) {overflow:hidden;}
 .geo-casing {stroke:#ac7144;stroke-width:2.65;}
 .geo-road {stroke:#ad805e;stroke-width:1;opacity:.88;}
 .geo-lane {stroke:#967e60;stroke-width:.9;stroke-dasharray:3 1.8;}
-.geo-rail {stroke:#483b32;stroke-width:2.8;stroke-linecap:butt;}
-.geo-ties {stroke:#fff8df;stroke-width:1.45;stroke-dasharray:5 4;stroke-linecap:butt;}
+#brigade-svg-map {--rail-scale:.5;}
+.geo-rail {stroke:#483b32;stroke-width:calc(2.8px * var(--rail-scale,1));stroke-linecap:butt;}
+.geo-ties {stroke:#fff8df;stroke-width:calc(1.45px * var(--rail-scale,1));stroke-dasharray:5 4;stroke-linecap:butt;}
 .geo-bridge {stroke:#473427;stroke-width:2.6;}
 .geo-water,.geo-lakes,.geo-creek {stroke:#4589a2;}
 .geo-water {stroke-width:var(--branch-width,.9px);}
@@ -2150,8 +2151,8 @@ html:has(#atlas-dialog[open]) {overflow:hidden;}
 .overview-branch {stroke:#72969c;stroke-width:var(--branch-width,.7px);}
 .geo-lakes {fill:#92c5cf;fill-rule:evenodd;stroke-width:.89;}
 .geo-creek {stroke-width:.67;opacity:.76;}
-.geo-route-border {stroke:#fff6cc;stroke-width:7;}
-.geo-route {stroke:#ac2621;stroke-width:4;}
+.geo-route-border {stroke:#fff6cc;stroke-width:calc(7px * var(--rail-scale,1));}
+.geo-route {stroke:#ac2621;stroke-width:calc(4px * var(--rail-scale,1));}
 .geo-sub {stroke:#476d75;stroke-opacity:.22;stroke-width:.6;}
 .geo-grid {stroke:#355e6b;stroke-opacity:.28;stroke-width:.7;}
 #brigade-svg-map:not(.geo-detailed) :is(.geo-lane,.geo-creek),

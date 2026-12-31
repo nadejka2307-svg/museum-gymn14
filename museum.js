@@ -5531,8 +5531,12 @@
         bMapEl.dataset.zoomed=String(s>1);
         bMapEl.setAttribute('viewBox',`${mapVbX.toFixed(2)} ${mapVbY.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`);
         queueMapPaint();
-        if (previousScale !== mapScale) sizeMapLabels();
-        else placeCallouts(bMapEl);
+        if (previousScale !== mapScale) {
+          // Widen the railway from half width at 1× to full width at 1.5×.
+          bMapEl.style.setProperty('--rail-scale', String(Math.min(1, mapScale - .5)));
+          mapEl('geo-vectors').cached = null;
+          sizeMapLabels();
+        } else placeCallouts(bMapEl);
         if (bMapViewport) bMapViewport.classList.toggle('bmap-zoomed',canDrag());
         if (bMapZoomResetBtn) {
           bMapZoomResetBtn.classList.toggle('hidden', mapScale === 1);
