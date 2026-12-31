@@ -2560,20 +2560,15 @@
     el => [el.getAttribute('property').slice(3), el]));
 
   // Also keep metadata current on history traversal, closing a biography or changing language.
-  function updateMaterialLink(route) {
+  function updatePageMetadata(route) {
     const lang = currentLang;
     const dict = I18N[lang];
     const info = materialInfo(lang, route.page, route.id);
-    const link = document.getElementById(route.page + '-material');
-    if (link && info) {
-      link.href = info.path;
-      link.textContent = lang === 'be' ? 'Асобная старонка матэрыялу' : 'Отдельная страница материала';
-    }
     const detail = info && location.hash.startsWith('#/' + route.page + '/');
     if (route.page === 'chronicle') {
       document.title = (detail ? info.title : dict.chronicleHeading) + ' — ' + dict.brandTitle;
     }
-    canonical.href = detail ? publicHome + info.path : publicHome;
+    canonical.href = detail ? publicHome + info.card : publicHome;
     const description = detail ? info.description : lang === 'be' ? homeDescription
       : 'Музей Партизанской славы Гимназии № 14 г. Минска. Экспозиция, архив документов, Стена памяти, историческая карта и запись на экскурсию.';
     summary.content = description;
@@ -2694,7 +2689,7 @@
       if (push && location.hash !== hash) location.hash = hash;
     }
     renderedHref = location.href;
-    updateMaterialLink(route);
+    updatePageMetadata(route);
   }
 
   function updateActiveNavStyles() {
@@ -3707,7 +3702,6 @@
           ` : ''}
 
           ${relatedRecords('memorial', h.id)}
-          <a id="memorial-material" class="material-link"></a>
 
           <div class="pt-4 mt-auto border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
             <span class="font-mono text-[11px] text-ash/80">${escapeHtml(h.sourceLabel)}</span>
@@ -3719,7 +3713,7 @@
         </div>
       </div>
     `;
-    updateMaterialLink(currentRoute());
+    updatePageMetadata(currentRoute());
     heroModalBody.scrollTop = 0;
     const innerScroll = heroModalBody.querySelector('.hero-fs-content');
     if (innerScroll) innerScroll.scrollTop = 0;
@@ -4176,7 +4170,7 @@
     if (lightboxShelf === 'chronicle') populateChronicleLightbox();
     if (activePage === 'memorial') renderMemorialPage();
     if (activeHeroModalId && !document.getElementById('hero-detail-modal').classList.contains('hidden')) renderHeroModal(activeHeroModalId);
-    if (renderedHref) updateMaterialLink(currentRoute());
+    if (renderedHref) updatePageMetadata(currentRoute());
     observeMuseumDetails();
   }
 
@@ -5186,6 +5180,12 @@
     if (requested === 'ru' || requested === 'be') {
       initialLang = requested;
       entry.searchParams.delete('lang');
+      // Sitemap entries use the same cards as the hash router, without URL fragments.
+      const card = entry.searchParams.get('card');
+      if (card && /^(archive|vitrine|memorial|chronicle)\/[a-z0-9-]+$/.test(card)) {
+        if (!entry.hash) entry.hash = '#/' + card;
+        entry.searchParams.delete('card');
+      }
       try { history.replaceState(history.state, '', entry); } catch {}
     }
     setLanguage(initialLang);

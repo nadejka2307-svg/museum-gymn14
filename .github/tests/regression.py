@@ -159,25 +159,30 @@ def check_shelves(page, base):
     print("OK Выбранный оригинал, загрузка при прокрутке и возврат на главную")
 
 
-def check_reading(page, base):
+def check_material_routes(page, base):
     urls = [e.text for e in ElementTree.parse("sitemap.xml").iterfind(".//{*}loc")]
     assert len(set(urls)) == len(urls) == 1 + len(list(Path("materials").glob("*/*.html")))
-    for lang, route, slug in [("ru","vitrine","vit-nagrady"), ("be","archive","arc-plakat-13"),
+    assert all("/materials/" not in url and "#" not in url for url in urls)
+    headings = {"archive": "#archive-item-title", "memorial": "#hero-modal-name",
+                "chronicle": "#timeline-title", "vitrine": "#vitrine-item-title"}
+    for lang, route, slug in [("ru","archive","arc-plakat-13"), ("be","archive","arc-plakat-13"),
+                              ("ru","vitrine","vit-nagrady"),
                               ("ru","memorial","hero-ryzhak"), ("be","chronicle","1942-06")]:
         part = route + "/" + slug
         path = "materials/" + lang + "/" + ("chronicle-" if route=="chronicle" else "") + slug + ".html"
-        page.goto(base + "?lang=" + lang + "#/" + part)
-        expect(page.locator("#"+route+"-material")).to_have_attribute("href",path)
-        page.goto(base+path)
-        expect(page.locator("h1")).to_be_visible()
-        assert page.locator("link[rel=canonical]").get_attribute("href") in urls
-        assert page.locator("h1").inner_text() in page.title()
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        assert page.locator("main p").first.evaluate("el => el.offsetWidth > innerWidth * .75")
-        page.locator("main .view").click()
-        expect(page).to_have_url(base + "#/" + part)
-        expect(page.locator("html")).to_have_attribute("lang",lang)
-    print("OK Постоянные страницы, языковые версии, карта сайта и старые адреса")
+        query = "?lang=" + lang + "&card=" + part
+        canonical = urls[0] + query
+        assert canonical in urls
+        for address in (path, query):
+            page.goto(base + address, wait_until="commit")
+            expect(page).to_have_url(base + "#/" + part)
+            expect(page.locator("html")).to_have_attribute("lang", lang)
+            expect(page.locator(headings[route])).to_be_visible()
+            assert page.evaluate("history.state.id") == slug
+            expect(page.locator("link[rel=canonical]")).to_have_attribute("href", canonical)
+            expect(page.locator(".material-link, a[href*='materials/']")).to_have_count(0)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    print("OK Старые ссылки и карта сайта открывают карточки на нужном языке")
 
 
 def run(browser,base):
@@ -201,7 +206,7 @@ def run(browser,base):
         check_recovery(p,base)
         check_chronicle_viewer(p,base)
         check_shelves(p,base)
-        check_reading(p,base)
+        check_material_routes(p,base)
     finally:
         context.close()
     assert not errors, errors

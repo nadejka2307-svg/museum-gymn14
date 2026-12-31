@@ -1876,9 +1876,6 @@ main p, .hero-fs-bio { text-wrap: pretty; }
 #timeline-places button:is([aria-pressed=true],:hover) { color: #f5d79b; }
 #timeline-body { color: #c1cbbf; margin-top: .5rem; line-height: 1.6; text-wrap: pretty; }
 #chron-gallery-heading { color: #cba769; margin: 1.22rem 0 .58rem; }
-.material-link {display:inline-block;color:#e3c387;font-size:.92rem;line-height:1.55;margin-top:.55rem;padding:.55rem 0;text-decoration:underline;text-underline-offset:.2em;}
-.material-link:hover {color:#f3ebd8;}
-.material-link:not([href]) {display:none;}
 #chron-reading {scroll-margin-top:7rem;}
 #chron-sources { margin-top: 1.15rem; border-top: 1px solid #c59b5747; }
 #chron-sources summary {

@@ -2846,7 +2846,7 @@ const MuseumData = (() => {
     ]
   };
 
-  // Stable, language-specific reading pages use the same titles and original files.
+  // The museum cards and legacy links share the same titles and original files.
   const materialGroups = {
     memorial: MEMORIAL_HEROES, archive: ARCHIVE_DOCS,
     vitrine: VITRINE_EXHIBITS, chronicle: TIMELINE_EVENTS
@@ -2874,7 +2874,8 @@ const MuseumData = (() => {
     }
     const cover = images[0] || {file:'assets/col_memorial_cover.jpg', label:I18N[lang].memorialHeading};
     const slug = page === 'chronicle' ? 'chronicle-' + id : id;
-    return {item, title, description, images, cover, path:`materials/${lang}/${slug}.html`};
+    return {title, description, images, cover, path:`materials/${lang}/${slug}.html`,
+      card:`?lang=${lang}&card=${page}/${id}`};
   }
 
   return {
