@@ -132,20 +132,57 @@ def check_recovery(page, base):
     print("OK Повторная загрузка карты и толщина железной дороги")
 
 
-def check_chronicle_viewer(page, base):
+def check_chronicle_links(page, base):
+    gallery = page.locator("#chron-gallery")
+    modal = page.locator("#lightbox-modal")
+    for lang in ("be", "ru"):
+        start = "#/chronicle/1941/dzerzhinsk"
+        page.goto(base + "?lang=" + lang + start)
+        expect(page.locator("html")).to_have_attribute("lang", lang)
+        expect(gallery.locator(".chron-portraits a")).to_have_count(2)
+        expect(gallery.locator(".chron-materials a")).to_have_count(3)
+        expect(gallery.locator("button, [aria-haspopup]")).to_have_count(0)
+        for person in ("zhukovets", "khmelevsky"):
+            href = f"#/memorial/hero-{person}"
+            link = gallery.locator(f'a[href="{href}"]')
+            expect(page.locator(f'#chron-references a[href="{href}"]')).to_have_count(1)
+            link.locator("img").tap()
+            expect(page).to_have_url(base + href)
+            expect(page.locator("#hero-modal-name")).to_be_visible()
+            expect(page.locator(".hero-fs-portrait img")).to_have_attribute("src", f"assets/hero_{person}.jpg")
+            expect(modal).to_be_hidden()
+            page.go_back()
+            expect(page).to_have_url(base + start)
+            expect(page.locator("#bmap-point-title")).to_have_attribute("data-event-place", "dzerzhinsk")
+            expect(link).to_be_focused()
+            expect(link).to_be_in_viewport()
+        for href, target in [("#/archive/arc-minsk-gov1", "#archive-main-img"),
+                             ("#/section/1", "#sec-1941-img"), ("#/about", "#about-panorama")]:
+            if href == "#/about":
+                page.goto(base + "#/chronicle/1983")
+            link = gallery.locator(f'a[href="{href}"]')
+            src = link.locator("img").get_attribute("src")
+            link.press("Enter")
+            expect(page).to_have_url(base + href)
+            expect(page.locator(target)).to_be_visible()
+            expect(page.locator(target)).to_have_attribute("src", src)
+            if href == "#/about":
+                expect(page.locator(target)).to_be_in_viewport()
+            expect(modal).to_be_hidden()
+            page.go_back()
+            expect(link).to_be_focused()
+    print("OK Портреты, фотографии, стенды и панорама открывают объекты с возвратом к карте")
+
+
+def check_linked_scan(page, base):
     page.goto(base + "#/chronicle/1941")
-    portraits = page.locator("#chron-gallery .chron-portraits button")
-    expect(portraits).to_have_count(2)
-    expect(page.locator("#chron-gallery .chron-materials button")).to_have_count(3)
-    portraits.first.click()
+    link = page.locator('#chron-gallery a[href="#/archive/arc-plakat-13"]')
+    link.locator("img").click()
     modal = page.locator("#lightbox-modal")
     scan = page.locator("#lightbox-img")
-    for person in ("zhukovets", "khmelevsky"):
-        expect(scan).to_have_attribute("src", f"assets/hero_{person}.jpg")
-        expect(page.locator(f'#chron-references a[href="#/memorial/hero-{person}"]')).to_have_count(1)
-        page.locator("#lb-next-btn").click()
-    expect(scan).to_have_attribute("src", "assets/archive_minsk_gov1.jpg")
-    page.locator("#lb-next-btn").click()
+    expect(page.locator("#archive-main-img")).to_have_attribute("src", "assets/archive_plakat13_front.jpg")
+    expect(modal).to_be_hidden()
+    page.locator("#archive-zoom-btn").click()
     page.locator("#lb-side-back").click()
     expect(scan).to_have_attribute("src", "assets/archive_plakat13_back.jpg")
     page.locator("#lb-zoom-in").click()
@@ -165,14 +202,14 @@ def check_chronicle_viewer(page, base):
     expect(level).to_have_text("140%")
     scan.dblclick()
     expect(level).to_have_text("100%")
-    page.go_back()
-    expect(modal).to_be_hidden()
-    page.go_forward()
-    expect(modal).to_be_visible()
-    expect(scan).to_have_attribute("src", "assets/archive_plakat13_back.jpg")
     page.keyboard.press("Escape")
     expect(modal).to_be_hidden()
+    page.go_back()
     expect(page.locator("#chron-story")).to_have_attribute("data-event", "1941")
+    expect(link).to_be_focused()
+    page.go_forward()
+    expect(page.locator("#archive-main-img")).to_have_attribute("src", "assets/archive_plakat13_back.jpg")
+    expect(modal).to_be_hidden()
     print("OK Горизонтальная прокрутка, возврат и повторное открытие оборота скана")
 
 
@@ -251,7 +288,8 @@ def run(browser,base):
         assert links.evaluate_all("els => els.every(el => el.getBoundingClientRect().height >= 44)")
         check_map(p,base)
         check_recovery(p,base)
-        check_chronicle_viewer(p,base)
+        check_chronicle_links(p,base)
+        check_linked_scan(p,base)
         check_shelves(p,base)
         check_material_routes(p,base)
     finally:

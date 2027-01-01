@@ -1794,7 +1794,7 @@
       teleshevichi: 'На карте отмечена деревня Телешевичи. Точное место боя в материалах музея не указано.',
       rail: 'На карте выделен современный железнодорожный путь между двумя станциями.',
       city: 'Отмечен город, где находится музей. План улиц на схеме не показан.',
-      enlarge: 'Увеличить', museum: 'Панорама музея', stand: 'Стенд', portrait: 'Портрет', photo: 'Фотография'
+      museum: 'Панорама музея', stand: 'Стенд', photo: 'Фотография'
     },
     be: {
       timeline: 'Падзеі па датах', places: 'Месцы падзеі', choose: 'Выбраць месца на карце',
@@ -1807,7 +1807,7 @@
       teleshevichi: 'На карце пазначана вёска Целяшэвічы. Дакладнае месца бою ў матэрыялах музея не пазначана.',
       rail: 'На карце вылучаны сучасны чыгуначны шлях паміж дзвюма станцыямі.',
       city: 'Адзначаны горад, дзе знаходзіцца музей. План вуліц на схеме не паказаны.',
-      enlarge: 'Павялічыць', museum: 'Панарама музея', stand: 'Стэнд', portrait: 'Партрэт', photo: 'Фотаздымак'
+      museum: 'Панарама музея', stand: 'Стэнд', photo: 'Фотаздымак'
     }
   };
 
@@ -2108,7 +2108,7 @@
         const [href, ru, be] = chronicleSources[key];
         return `<li><a href="${escapeHtml(href)}">${escapeHtml(currentLang === 'be' ? be : ru)} <span aria-hidden="true">→</span></a></li>`;
       }).join('');
-      renderChronicleMedia(ev, ui);
+      renderChronicleMedia(ev);
       if (direction) enterItem(story, `translateX(${direction * 13}px)`, 330);
     }
     for (const button of places.children) {
@@ -2121,8 +2121,7 @@
     saveSelection('chronicle');
   }
 
-  // Use the existing originals and descriptions, with an independent lightbox cursor.
-  // Opening a chronicle scan must not change the archive filter, scan side or wall history.
+  // Short captions fit the map cards. Each link uses the original object's stable ID.
   const chronicleCaptions = {
     'arc-minsk-gov1': ['Дом Правительства', 'Дом урада'],
     'arc-minsk-opera': ['Оперный театр', 'Оперны тэатр'],
@@ -2137,42 +2136,48 @@
     'hall-3': ['История бригады', 'Гісторыя брыгады'],
     'hall-4': ['Память ветеранов', 'Памяць ветэранаў']
   };
-  let chronicleMediaIndex = 0;
-  let chronicleSide = 'front';
 
   function chronicleItem(id) {
     const ui = chronicleUi[currentLang];
+    const dict = I18N[currentLang];
     const caption = chronicleCaptions[id]?.[currentLang === 'ru' ? 0 : 1];
     if (id.startsWith('arc-')) {
       const doc = ARCHIVE_DOCS[currentLang].find(item => item.id === id);
-      return { ...doc, caption, detail: doc.period };
+      return {
+        caption, detail: doc.period, image: doc.image,
+        href: exhibitHash('archive', id), title: dict.archiveHeading + ' · ' + doc.title
+      };
     }
     if (id.startsWith('hero-')) {
       const person = MEMORIAL_HEROES[currentLang].find(item => item.id === id);
       const [surname, first, middle] = person.name.split(' ');
       return {
-        caption: `${first[0]}. ${middle[0]}. ${surname}`, detail: ui.portrait,
-        title: person.name, image: person.photo, desc: person.shortDesc, code: person.code, catLabel: ui.portrait
+        caption: `${first[0]}. ${middle[0]}. ${surname}`, image: person.photo,
+        href: exhibitHash('memorial', id), title: dict.searchGroupMemorial + ' · ' + person.name
       };
     }
     if (id.startsWith('hall-')) {
-      const i = Number(id.slice(5)) - 1;
-      const hall = HALLS[currentLang][i];
-      return { ...hall, caption, detail: ui.stand, catLabel: hall.meta, desc: hall.text };
+      const number = Number(id.slice(5));
+      const hall = HALLS[currentLang][number - 1];
+      return {
+        caption, detail: ui.stand, image: hall.image,
+        href: exhibitHash('section', number), title: dict.navExpo + ' · ' + hall.title
+      };
     }
     const panorama = document.getElementById('about-panorama');
-    return { caption: ui.museum, title: panorama.alt, detail: ui.photo, catLabel: ui.photo,
-      image: panorama.getAttribute('src'), desc: I18N[currentLang].galleryTitle, code: I18N[currentLang].brandSub };
+    return {
+      caption: ui.museum, detail: ui.photo, image: panorama.getAttribute('src'),
+      href: exhibitHash('about'), title: dict.navAbout + ' · ' + panorama.alt
+    };
   }
 
   // Dimensions are read at build time, including EXIF orientation. Frame size
   // is reserved even before a lazy image has loaded.
   const chronicleSizes = {"assets/archive_minsk_gov1.jpg":[1024,659],"assets/archive_plakat13_front.jpg":[722,1024],"assets/museum_stand_1941.png":[1448,1086],"assets/hero_ryzhak.jpg":[404,600],"assets/hero_zhukovets.jpg":[692,1023],"assets/hero_khmelevsky.jpg":[764,1024],"assets/museum_stand_brigade.jpg":[1024,341],"assets/hero_yaroslavtsev.jpg":[649,1024],"assets/hero_smirnov.jpg":[300,428],"assets/hero_makeev.jpg":[676,1024],"assets/hero_gulevich.jpg":[737,1024],"assets/hero_murashov.jpg":[674,1024],"assets/hero_karpov.jpg":[709,1024],"assets/archive_cert_bobrov.jpg":[1024,687],"assets/archive_cert_gaspanov.jpg":[1024,716],"assets/archive_resolution_1943.jpg":[741,1024],"assets/hero_mikhailichenko.jpg":[724,1024],"assets/museum_stand_partisan.jpg":[1024,512],"assets/archive_minsk_opera.jpg":[1024,693],"assets/archive_minsk_gov_emblem.jpg":[1024,682],"assets/museum_about_panorama.png":[2172,724],"assets/archive_leaflet_vileyka.jpg":[792,1024],"assets/museum_stand_veterans.jpg":[1024,512]};
-  function renderChronicleMedia(ev,ui){
-    const gallery=document.getElementById('chron-gallery');
-    const {media, portraitCount} = ev;
+  function renderChronicleMedia({ media, portraitCount }) {
+    const gallery = document.getElementById('chron-gallery');
     gallery.dataset.count = String(media.length);
-    const buttons = media.map((id,i) => {
+    const links = media.map((id, i) => {
       const item = chronicleItem(id);
       const isPortrait = i < portraitCount;
       const [w,h]=chronicleSizes[item.image]||[];
@@ -2180,59 +2185,21 @@
       const caption=readingText(item.caption).replace(/^([А-ЯЁІЎ]\.\s[А-ЯЁІЎ]\.)\s/u,'$1 ');
       const shape = isPortrait ? 'portrait' : ratio > 2.35 ? 'panorama' : 'photo';
       const size=w&&h?`width="${w}" height="${h}"`:'';
-      return `<button type="button" class="chron-image" data-media-idx="${i}" data-shape="${shape}"
-        style="--ratio:${ratio||1}" aria-haspopup="dialog" aria-description="${escapeHtml(ui.enlarge+' · '+item.title)}">
+      return `<a class="chron-image" href="${escapeHtml(item.href)}" title="${escapeHtml(item.title)}"
+        data-shape="${shape}" style="--ratio:${ratio||1}">
         <span class="chron-frame"><img src="${escapeHtml(item.image)}" alt="" decoding="async" loading="lazy" ${size}></span>
         <span class="chron-credit">
           <span>${escapeHtml(caption)}</span>
           <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-            <circle cx="10" cy="10" r="6.75"/><path d="m15 15 5 5M7 10h6m-3-3v6"/>
+            <path d="M4 12h16m-7-7 7 7-7 7"/>
           </svg>
         </span>
         ${isPortrait ? '' : `<small>${escapeHtml(readingText(item.detail))}</small>`}
-      </button>`;
+      </a>`;
     });
     const row = (kind, items) => items.length ? `<div class="chron-${kind}">${items.join('')}</div>` : '';
-    gallery.innerHTML = row('portraits', buttons.slice(0, portraitCount))
-      + row('materials', buttons.slice(portraitCount));
-  }
-
-  function openChronicleLightbox(button, saved = null) {
-    button.focus({ preventScroll: true });
-    chronicleMediaIndex = Number(button.dataset.mediaIdx);
-    chronicleSide = saved?.chronicleSide === 'back' ? 'back' : 'front';
-    openLightboxId = null;
-    lightboxShelf = 'chronicle';
-    populateChronicleLightbox(!saved);
-    openModal('lightbox-modal');
-  }
-
-  function populateChronicleLightbox(push = false) {
-    const list = chronicleRecords[activeTimelineIdx].media;
-    const media = list[chronicleMediaIndex];
-    const item = chronicleItem(media);
-    const back = item.backImage && chronicleSide === 'back';
-    // One history entry for the viewer, even when browsing several scans.
-    if (push || history.state?.chronicleViewer) {
-      const state = { ...currentRoute(), chronicleViewer: media, chronicleSide };
-      try {
-        if (push) history.pushState(state, '', location.href);
-        else history.replaceState(state, '', location.href);
-      } catch { /* Local file history may be disabled. */ }
-    }
-    const dict = I18N[currentLang];
-    const sideSuffix = item.backImage ? ' · ' + (back ? dict.archiveSideBack : dict.archiveSideFront) : '';
-    const image = document.getElementById('lightbox-img');
-    image.src = back ? item.backImage : item.image;
-    image.alt = item.title + sideSuffix;
-    document.getElementById('lightbox-code').textContent = item.code + ' · ' + item.detail + sideSuffix;
-    document.getElementById('lightbox-cat').textContent = item.catLabel;
-    document.getElementById('lightbox-title').textContent = readingText(item.title, true);
-    document.getElementById('lightbox-desc').textContent = readingText(item.desc);
-    setLightboxNavVisible(list.length > 1, `${chronicleMediaIndex + 1} / ${list.length}`);
-    syncLightboxSideToggle(Boolean(item.backImage), chronicleSide);
-    resetLightboxZoom();
-    showLightboxControls();
+    gallery.innerHTML = row('portraits', links.slice(0, portraitCount))
+      + row('materials', links.slice(portraitCount));
   }
 
   function renderCollections() {
@@ -2680,6 +2647,7 @@
     const unchanged = location.hash === hash || (!location.hash && hash === '#/');
     try {
       if (unchanged && history.state?.readingLink) route.readingLink = history.state.readingLink;
+      if (unchanged && route.page === 'about' && history.state?.panorama) route.panorama = true;
       if (unchanged && applyingRoute && route.page === 'archive' && history.state?.scanZoom) {
         route.scanZoom = history.state.scanZoom;
       }
@@ -3239,7 +3207,7 @@
       counterEl.classList.toggle('hidden', !show);
       if (counterText) counterEl.textContent = counterText;
     }
-    if (!show || !['archive', 'chronicle'].includes(lightboxShelf)) {
+    if (!show || lightboxShelf !== 'archive') {
       const lbSide = document.getElementById('lb-side-toggle');
       if (lbSide) { lbSide.classList.add('hidden'); lbSide.classList.remove('flex'); }
     }
@@ -3250,7 +3218,7 @@
     const btnF = document.getElementById('lb-side-front');
     const btnB = document.getElementById('lb-side-back');
     if (!wrap || !btnF || !btnB) return;
-    if (hasBack && ['archive', 'chronicle'].includes(lightboxShelf)) {
+    if (hasBack && lightboxShelf === 'archive') {
       const dict = I18N[currentLang];
       wrap.classList.remove('hidden');
       wrap.classList.add('flex');
@@ -3307,13 +3275,6 @@
   }
 
   function stepShelfLightbox(delta) {
-    if (lightboxShelf === 'chronicle') {
-      const count = chronicleRecords[activeTimelineIdx].media.length;
-      chronicleMediaIndex = (chronicleMediaIndex + delta + count) % count;
-      chronicleSide = 'front';
-      populateChronicleLightbox();
-      return;
-    }
     if (!lightboxShelf || !stepShelfItem(lightboxShelf, delta)) return;
     if (lightboxShelf === 'archive') populateArchiveLightbox();
     else populateVitrineLightbox();
@@ -4167,7 +4128,6 @@
     if (lightboxShelf === 'vitrine') populateVitrineLightbox();
     if (activePage === 'archive') renderArchivePage();
     if (lightboxShelf === 'archive') populateArchiveLightbox();
-    if (lightboxShelf === 'chronicle') populateChronicleLightbox();
     if (activePage === 'memorial') renderMemorialPage();
     if (activeHeroModalId && !document.getElementById('hero-detail-modal').classList.contains('hidden')) renderHeroModal(activeHeroModalId);
     if (renderedHref) updatePageMetadata(currentRoute());
@@ -4222,9 +4182,7 @@
   function closeModal(id, keepFocus) {
     const el = document.getElementById(id);
     if (!el || el.classList.contains('hidden')) return;
-    if (id === 'lightbox-modal' && !keepFocus && (
-      (lightboxShelf === 'archive' && history.state?.scanZoom) ||
-      (lightboxShelf === 'chronicle' && history.state?.chronicleViewer))) {
+    if (id === 'lightbox-modal' && !keepFocus && lightboxShelf === 'archive' && history.state?.scanZoom) {
       history.back();
       return;
     }
@@ -4292,7 +4250,7 @@
     const zInBtn = document.getElementById('lb-zoom-in');
     const zOutBtn = document.getElementById('lb-zoom-out');
     if (!img || !stage) return;
-    const archive = lightboxShelf === 'archive' || lightboxShelf === 'chronicle';
+    const archive = lightboxShelf === 'archive';
     const bounds = archive ? stage.getBoundingClientRect() : null;
     // Always measure from the source, never from the previous zoom level.
     const fit = archive && img.naturalWidth && img.naturalHeight
@@ -4305,7 +4263,7 @@
       const baseW = fit ? img.naturalWidth * fit : img.offsetWidth || stage.clientWidth;
       const baseH = fit ? img.naturalHeight * fit : img.offsetHeight || stage.clientHeight;
       // Allow the edges of a linked scan to move clear of the floating controls.
-      const edge = lightboxShelf === 'chronicle' || (archive && archiveReturnTarget.type === 'memorial')
+      const edge = archive && archiveReturnTarget.type === 'memorial'
         ? document.getElementById('lb-zoom-toolbar').offsetHeight + 24 : 0;
       const maxX = Math.max(0, (baseW * lbZoom.scale - (bounds?.width ?? stage.clientWidth)) / 2 + edge);
       const maxY = Math.max(0, (baseH * lbZoom.scale - (bounds?.height ?? stage.clientHeight)) / 2 + edge);
@@ -5152,6 +5110,7 @@
   // =========================================================================
   function init() {
     initBookingForm();
+    const readingLinks = 'a.record-link, #chron-gallery a.chron-image';
     for (const page of ['vitrine', 'archive']) {
       const image = document.getElementById(`${page}-main-img`);
       const ready = () => loadShelf(page);
@@ -5159,17 +5118,20 @@
       image.addEventListener('error', ready);
     }
     document.addEventListener('click', (event) => {
-      const link = event.target.closest('a.record-link');
+      const link = event.target.closest(readingLinks);
       if (link && event.button === 0 && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
         const origin = currentRoute();
         try {
           history.replaceState({ ...origin, readingLink: link.hash }, '', location.href);
-          if (origin.page !== 'memorial') return;
-          const pair = documentPeople.find(([doc, person]) =>
-            person === origin.id && link.hash === exhibitHash('archive', doc));
-          if (!pair) return;
           // Keep the public link unchanged and store the source only in this tab.
-          history.pushState({ page: 'archive', id: pair[0], returnTarget: { type: 'memorial', id: origin.id } }, '', link.hash);
+          if (origin.page === 'chronicle' && link.hash === exhibitHash('about')) {
+            history.pushState({ page: 'about', panorama: true }, '', link.hash);
+          } else if (origin.page === 'memorial') {
+            const pair = documentPeople.find(([doc, person]) =>
+              person === origin.id && link.hash === exhibitHash('archive', doc));
+            if (!pair) return;
+            history.pushState({ page: 'archive', id: pair[0], returnTarget: { type: 'memorial', id: origin.id } }, '', link.hash);
+          } else return;
         } catch { return; } // Fall back to the native link.
         event.preventDefault();
         restoreRoute();
@@ -5432,16 +5394,6 @@
       // Back from the enlarged scan restores the document without rebuilding
       // it, keeping the scroll position, focus and any page turned in the viewer.
       const saved = history.state;
-      if (saved?.chronicleViewer && renderedHref === location.href && activePage === 'chronicle' &&
-          saved.id === chronicleRecords[activeTimelineIdx].id) {
-        const index = chronicleRecords[activeTimelineIdx].media.indexOf(saved.chronicleViewer);
-        const button = document.querySelector(`#chron-gallery [data-media-idx="${index}"]`);
-        if (button) return openChronicleLightbox(button, saved);
-      }
-      if (lightboxShelf === 'chronicle' && !saved?.chronicleViewer && renderedHref === location.href) {
-        closeModal('lightbox-modal');
-        return;
-      }
       if (lightboxShelf === 'archive' && archiveReturnTarget.type === 'memorial' && !saved?.scanZoom &&
           saved?.page === 'archive' && saved.returnTarget?.id === archiveReturnTarget.id) {
         closeModal('lightbox-modal');
@@ -5449,12 +5401,15 @@
         saveSelection('archive');
         return;
       }
-      const target = history.state?.readingLink;
+      const target = saved?.readingLink;
       const href = location.href;
       handleRouteFromHash();
+      if (saved?.panorama && activePage === 'about') {
+        document.getElementById('about-panorama').scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
       if (target) requestAnimationFrame(() => {
         if (location.href !== href) return;
-        const link = [...document.querySelectorAll('a.record-link')].find(el =>
+        const link = [...document.querySelectorAll(readingLinks)].find(el =>
           el.hash === target && el.getClientRects().length && !el.closest('[inert]'));
         if (link) {
           link.focus({ preventScroll: true });
@@ -5499,10 +5454,6 @@
     document.getElementById('bmap-other-years').addEventListener('click', e => {
       const btn = e.target.closest('[data-other-date]');
       if (btn) selectEvent(Number(btn.dataset.otherDate), activeMapPointId);
-    });
-    document.getElementById('chron-gallery').addEventListener('click', e => {
-      const btn = e.target.closest('[data-media-idx]');
-      if (btn) openChronicleLightbox(btn);
     });
     const bMapEl = document.getElementById('brigade-svg-map');
     if (bMapEl) {
@@ -6096,11 +6047,6 @@
     });
     document.getElementById('lb-side-front').addEventListener('click', (e) => {
       e.stopPropagation();
-      if (lightboxShelf === 'chronicle') {
-        chronicleSide = 'front';
-        populateChronicleLightbox();
-        return;
-      }
       if (lightboxShelf !== 'archive') return;
       activeArchiveSide = 'front';
       renderArchivePage();
@@ -6109,11 +6055,6 @@
     });
     document.getElementById('lb-side-back').addEventListener('click', (e) => {
       e.stopPropagation();
-      if (lightboxShelf === 'chronicle') {
-        chronicleSide = 'back';
-        populateChronicleLightbox();
-        return;
-      }
       if (lightboxShelf !== 'archive') return;
       activeArchiveSide = 'back';
       renderArchivePage();
@@ -6129,7 +6070,7 @@
     // Text scaling and mobile browser controls can resize the stage alone.
     if (typeof ResizeObserver === 'function') {
       new ResizeObserver(() => {
-        if (lightboxShelf === 'archive' || lightboxShelf === 'chronicle') clampPan();
+        if (lightboxShelf === 'archive') clampPan();
       }).observe(lbStage);
     }
     document.getElementById('lightbox-img').addEventListener('load', clampPan);

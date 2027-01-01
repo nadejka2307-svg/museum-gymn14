@@ -2314,13 +2314,13 @@ html:has(#atlas-dialog[open]) {overflow:hidden;}
 }
 #chron-gallery .chron-image {
  display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:0;
- text-align:start;cursor:zoom-in;outline-offset:5px;overflow-wrap:anywhere;
+ text-align:start;color:inherit;text-decoration:none;cursor:pointer;outline-offset:5px;overflow-wrap:anywhere;
 }
 #chron-gallery .chron-frame {
  display:block;width:100%;margin:0 0 .45rem;
  box-shadow:0 0 0 1px #cbb68c46,0 .22rem .7rem #060c0930;
 }
-/* Preserve faces and the headings of vertical scans. The viewer uses the full original. */
+/* Preserve faces and the headings of vertical scans. */
 #chron-gallery .chron-frame img {
  display:block;width:100%;height:100%;object-fit:cover;object-position:center top;
 }

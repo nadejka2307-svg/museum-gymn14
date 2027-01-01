@@ -856,7 +856,7 @@ const MuseumData = (() => {
       }
     }
   ].map(record => {
-    // Share the same reading order with keyboard navigation and the enlarged viewer.
+    // Keep keyboard navigation in the same order as the two rows of links.
     const portraits = [], materials = [];
     for (const id of record.media) {
       if (id.startsWith('hero-')) portraits.push(id);
