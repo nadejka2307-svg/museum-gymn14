@@ -1880,26 +1880,6 @@ main p, .hero-fs-bio { text-wrap: pretty; }
 #timeline-body { color: #c1cbbf; margin-top: .5rem; line-height: 1.6; text-wrap: pretty; }
 #chron-gallery-heading { color: #cba769; margin: 1.22rem 0 .58rem; }
 #chron-reading {scroll-margin-top:7rem;}
-#chron-sources { margin-top: 1.15rem; border-top: 1px solid #c59b5747; }
-#chron-sources summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-block: .67rem;
-  gap: 1rem;
-  min-height: 2.85rem;
-  font-size: .92rem;
-  color: #e3c387;
-}
-#chron-sources summary::-webkit-details-marker { display: none; }
-#chron-sources summary::after { content: "+"; font: 1.42rem/1 var(--sans); }
-#chron-sources[open] summary::after { content: "−"; }
-#chron-evidence { color: #c1cbbf; }
-#chron-references { margin-top: .5rem; }
-#chron-references a { display: inline-block; padding-block: .37rem; color: #e3c387; text-decoration: underline; text-underline-offset: .22em; font-size: .91rem; line-height: 1.55; }
-#chron-references a:hover { color: #f3ebd8; }
 @media (max-width: 62rem) {
   .chron-intro { gap: .5rem; }
   .chron-spread { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }

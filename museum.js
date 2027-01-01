@@ -1785,7 +1785,7 @@
   const chronicleUi = {
     ru: {
       timeline: 'События по датам', places: 'Места события', choose: 'Выбрать место на карте',
-      gallery: 'Из фондов музея', refs: 'Источники и пояснения', near: 'События здесь',
+      gallery: 'Из фондов музея', near: 'События здесь',
       diagram: 'Точки обозначают современные ориентиры, связанные с событием.',
       area: 'Отмечены центры районов. Точный путь отряда неизвестен.',
       regions: 'Показаны райцентры на территории действия бригады.',
@@ -1798,7 +1798,7 @@
     },
     be: {
       timeline: 'Падзеі па датах', places: 'Месцы падзеі', choose: 'Выбраць месца на карце',
-      gallery: 'З фондаў музея', refs: 'Крыніцы і тлумачэнні', near: 'Падзеі тут',
+      gallery: 'З фондаў музея', near: 'Падзеі тут',
       diagram: 'Пункты абазначаюць сучасныя арыенціры, звязаныя з падзеяй.',
       area: 'Адзначаны цэнтры раёнаў. Дакладны шлях атрада невядомы.',
       regions: 'Паказаны райцэнтры на тэрыторыі дзеяння брыгады.',
@@ -1956,7 +1956,6 @@
       .map(place => new Option(place[currentLang], place.id)));
     svg.dataset.language = currentLang;
     document.getElementById('chron-gallery-heading').textContent = ui.gallery;
-    document.getElementById('chron-sources-label').textContent = ui.refs;
     document.getElementById('timeline-places').setAttribute('aria-label', ui.places);
 
     atlasDrawing(svg);
@@ -1976,7 +1975,6 @@
     resetBrigadeMapZoom?.();
     activeMapPointId = null;
     activeTimelineIdx = DEFAULT_TIMELINE_IDX;
-    document.getElementById('chron-sources').open = false;
     if (document.getElementById('chronicle').contains(document.activeElement)) document.activeElement.blur();
   }
 
@@ -2103,11 +2101,6 @@
         <button type="button" data-event-place="${id}" aria-controls="brigade-svg-map">
           ${escapeHtml(placeById.get(id)[currentLang])}
         </button>`).join('');
-      document.getElementById('chron-evidence').textContent = readingText(ev.note);
-      document.getElementById('chron-references').innerHTML = ev.sources.map(key => {
-        const [href, ru, be] = chronicleSources[key];
-        return `<li><a href="${escapeHtml(href)}">${escapeHtml(currentLang === 'be' ? be : ru)} <span aria-hidden="true">→</span></a></li>`;
-      }).join('');
       renderChronicleMedia(ev);
       if (direction) enterItem(story, `translateX(${direction * 13}px)`, 330);
     }
@@ -2137,19 +2130,19 @@
     'hall-4': ['Память ветеранов', 'Памяць ветэранаў']
   };
 
-  function chronicleItem(id) {
-    const ui = chronicleUi[currentLang];
-    const dict = I18N[currentLang];
-    const caption = chronicleCaptions[id]?.[currentLang === 'ru' ? 0 : 1];
+  function chronicleItem(id, lang = currentLang) {
+    const ui = chronicleUi[lang];
+    const dict = I18N[lang];
+    const caption = chronicleCaptions[id]?.[lang === 'ru' ? 0 : 1];
     if (id.startsWith('arc-')) {
-      const doc = ARCHIVE_DOCS[currentLang].find(item => item.id === id);
+      const doc = ARCHIVE_DOCS[lang].find(item => item.id === id);
       return {
         caption, detail: doc.period, image: doc.image,
         href: exhibitHash('archive', id), title: dict.archiveHeading + ' · ' + doc.title
       };
     }
     if (id.startsWith('hero-')) {
-      const person = MEMORIAL_HEROES[currentLang].find(item => item.id === id);
+      const person = MEMORIAL_HEROES[lang].find(item => item.id === id);
       const [surname, first, middle] = person.name.split(' ');
       return {
         caption: `${first[0]}. ${middle[0]}. ${surname}`, image: person.photo,
@@ -2158,7 +2151,7 @@
     }
     if (id.startsWith('hall-')) {
       const number = Number(id.slice(5));
-      const hall = HALLS[currentLang][number - 1];
+      const hall = HALLS[lang][number - 1];
       return {
         caption, detail: ui.stand, image: hall.image,
         href: exhibitHash('section', number), title: dict.navExpo + ' · ' + hall.title
@@ -4418,8 +4411,8 @@
         getMemorialCatalog(lang).unitNames.get(m.id) || []]);
     addGroup('chronicle', TIMELINE_EVENTS, dict.searchGroupChronicle,
       (t) => [t.year, t.title, t.date],
-      (t, lang) => [t.body, t.short, t.places.map(id => placeById.get(id)[lang]), t.note,
-        t.memoir, t.credit, t.sources.map(key => chronicleSources[key].slice(1).join(' '))]);
+      (t, lang) => [t.body, t.short, t.places.map(id => placeById.get(id)[lang]),
+        t.memoir, t.credit, t.media.map(id => chronicleItem(id, lang).caption)]);
     addGroup('dugout', DUGOUT_HOTSPOTS, dict.navDugoutFull,
       (h) => [h.index, h.title, h.desc],
       (h) => [h.fact]);

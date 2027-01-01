@@ -142,10 +142,11 @@ def check_chronicle_links(page, base):
         expect(gallery.locator(".chron-portraits a")).to_have_count(2)
         expect(gallery.locator(".chron-materials a")).to_have_count(3)
         expect(gallery.locator("button, [aria-haspopup]")).to_have_count(0)
+        expect(page.locator("#chron-sources, #chron-evidence, #chron-references")).to_have_count(0)
         for person in ("zhukovets", "khmelevsky"):
             href = f"#/memorial/hero-{person}"
             link = gallery.locator(f'a[href="{href}"]')
-            expect(page.locator(f'#chron-references a[href="{href}"]')).to_have_count(1)
+            expect(link).to_have_count(1)
             link.locator("img").tap()
             expect(page).to_have_url(base + href)
             expect(page.locator("#hero-modal-name")).to_be_visible()
