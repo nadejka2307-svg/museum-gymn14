@@ -21,10 +21,10 @@
   <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts.css?v=5f07e57206" />
   <link rel="stylesheet" href="utilities.css?v=ecf2d03ca3" />
-  <link rel="stylesheet" href="museum.css?v=0e42d21d58" />
+  <link rel="stylesheet" href="museum.css?v=fde81db0d8" />
   <link rel="stylesheet" href="exposition.css?v=532c36407a" />
   <link rel="preload" as="script" href="museum-data.js?v=e0d79bee6b" />
-  <link rel="preload" as="script" href="museum.js?v=9b63b84eb8" />
+  <link rel="preload" as="script" href="museum.js?v=39f68c01ed" />
 </head>
 <body class="bg-obsidian text-parchment selection:bg-bronze selection:text-obsidian">
   <a id="skip-link" href="#main-content">Да асноўнага зместу</a>
@@ -918,20 +918,20 @@
             <span class="pointer-events-none absolute bottom-3.5 left-3.5 w-4 h-4 border-b-2 border-l-2 border-bronze/65 z-20"></span>
             <span class="pointer-events-none absolute bottom-3.5 right-3.5 w-4 h-4 border-b-2 border-r-2 border-bronze/65 z-20"></span>
 
-            <!-- Front / Back Side Switcher for Double-Sided Newspapers -->
-            <div id="archive-side-toggle" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-20 items-center gap-1 p-1 rounded-full bg-obsidian/90 backdrop-blur-md border border-bronze/45 shadow-xl max-w-[calc(100%-2rem)]">
-              <button type="button" id="archive-side-front" class="type-filter px-3 py-1 rounded-full transition-all"></button>
-              <button type="button" id="archive-side-back" class="type-filter px-3 py-1 rounded-full transition-all"></button>
+            <div class="archive-tools">
+              <div id="archive-side-toggle" class="hidden items-center gap-1 p-1 rounded-full bg-obsidian/90 backdrop-blur-md border border-bronze/45 shadow-xl">
+                <button type="button" id="archive-side-front" class="type-filter px-3 py-1 rounded-full transition-all"></button>
+                <button type="button" id="archive-side-back" class="type-filter px-3 py-1 rounded-full transition-all"></button>
+              </div>
+              <button type="button" id="archive-zoom-btn" class="type-action inline-flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian/85 backdrop-blur border border-bronze/50 text-bronzeLight opacity-85 group-hover:opacity-100 hover:bg-bronze hover:text-obsidian transition-all">
+                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg>
+                <span id="archive-zoom-label"></span>
+              </button>
             </div>
 
             <div id="archive-stage-frame" role="button" aria-haspopup="dialog" tabindex="0" class="relative z-10 w-full min-h-[340px] sm:min-h-[460px] lg:min-h-[540px] flex items-center justify-center p-5 sm:p-8 pt-14 sm:pt-14 cursor-zoom-in">
               <img decoding="async" fetchpriority="high" id="archive-main-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" class="max-h-[64vh] max-w-full w-auto h-auto object-contain transition-transform duration-700 group-hover:scale-[1.015] shadow-2xl shadow-black/80" />
             </div>
-
-            <button type="button" id="archive-zoom-btn" class="type-action absolute bottom-4 right-4 z-20 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian/85 backdrop-blur border border-bronze/50 text-bronzeLight opacity-85 group-hover:opacity-100 hover:bg-bronze hover:text-obsidian transition-all">
-              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg>
-              <span id="archive-zoom-label"></span>
-            </button>
           </div>
 
           <!-- Curatorial Archival Passport Panel -->
@@ -1094,7 +1094,7 @@
 
         <div>
           <label for="book-phone" data-i18n="formPhoneLabel" class="type-note font-medium block text-ash mb-1.5">Кантактны тэлефон</label>
-          <input type="tel" id="book-phone" required maxlength="28" autocomplete="tel" placeholder="+375 (29) 000-00-00" class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-base sm:text-sm text-parchment placeholder:text-ash/50 focus:border-bronze focus:outline-none" />
+          <input type="tel" id="book-phone" required maxlength="28" autocomplete="tel" placeholder="+375 (29) 123-45-67" class="w-full rounded-xl bg-obsidian border border-white/15 px-4 py-3 text-base sm:text-sm text-parchment placeholder:text-ash/50 focus:border-bronze focus:outline-none" />
         </div>
 
         <label class="flex gap-3 items-start cursor-pointer text-sm text-parchment">
@@ -1252,7 +1252,7 @@
 
   <!-- Keep the fallback after the script so it only appears if startup fails. -->
   <script src="museum-data.js?v=e0d79bee6b"></script>
-  <script src="museum.js?v=9b63b84eb8"></script>
+  <script src="museum.js?v=39f68c01ed"></script>
   <section id="static-info" lang="be">
     <h1>Музей Партызанскай славы</h1>
     <p>Гімназія № 14 г. Мінска, вул. Васняцова, 10</p>

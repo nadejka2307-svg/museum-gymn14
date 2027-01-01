@@ -9,6 +9,7 @@ def check_no_copy_controls(page):
 
 
 def check_extra_links(page, base, lang):
+    base += "?lang=" + lang
     find = page.locator
     events = "1941 1942-04 1942-05 1942-06 1942-11 1943-05 1943-10 1944-05 1944-06 1944 1983 2005".split()
     for view, attr, ids in [
@@ -68,6 +69,7 @@ def check_extra_links(page, base, lang):
 
 def check_catalog(page, base, lang):
     """Обходим опубликованные карточки, включая обе стороны сканов."""
+    base += "?lang=" + lang
     total = 0
     for view, key, minimum in [("vitrine", "vit", 15), ("archive", "arc", 12), ("memorial", "hero", 23)]:
         page.goto(base + "#/" + view)
@@ -186,6 +188,7 @@ def check_related_filters(page, base, lang):
 
 
 def check_links(page, base, lang):
+    base += "?lang=" + lang
     find = page.locator
 
     def direct(path):

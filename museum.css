@@ -1239,13 +1239,24 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   #lightbox-stage #lb-zoom-toolbar { bottom: 8px; padding-block: 4px; }
   #lightbox-stage #lb-zoom-toolbar button { min-height: 40px; height: auto; }
 }
-#archive-side-toggle { position: relative; top: auto; margin-top: 1rem; }
-#archive-stage-frame { padding-block: 1rem; min-height: auto; }
-#archive-zoom-btn {
+/* Keep zoom within reach before and after a large scan loads. */
+.archive-tools {
   position: relative;
-  inset: auto;
-  align-self: center;
-  margin-bottom: .75rem;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: .625rem;
+  padding: .75rem 1rem 0;
+}
+#archive-side-toggle, #archive-zoom-btn { max-width: 100%; }
+#archive-stage-frame { padding-block: 1rem; min-height: auto; }
+#archive-main-img {
+  --scan-max-height: 64vh;
+  max-height: var(--scan-max-height);
+  width: min(100%, var(--scan-width), calc(var(--scan-max-height) * var(--scan-ratio)));
+  aspect-ratio: var(--scan-ratio);
 }
 #vitrine-page-view .space-y-3 .font-mono { flex-shrink: 0; }
 #archive-zoom-btn, #vitrine-zoom-btn { min-height: 2.5rem; }
@@ -1354,7 +1365,7 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   #archive-zoom-btn { padding-inline: .65rem; letter-spacing: .02em; }
   #archive-shelf-hint, #vitrine-shelf-hint { padding-left: .8rem; }
   #archive-item-code, #vitrine-item-code { letter-spacing: .075em; }
-  #archive-side-toggle { max-width: calc(100% - 1.5rem); }
+  .archive-tools { padding-inline: .75rem; }
   #archive-side-toggle button { padding-inline: .5rem; }
   #sec-quick-nav { gap: .25rem; }
   #sec-quick-nav button { width: 2.25rem; height: 2.25rem; }
@@ -1518,7 +1529,7 @@ main p, .hero-fs-bio { text-wrap: pretty; }
 #archive-page-view.from-memorial .archive-heading-row > :last-child { width: auto; flex: none; }
 #archive-page-view.from-memorial .archive-heading-row + div { margin-top: 1rem; }
 #archive-page-view.from-memorial #archive-main-img {
-  max-height: min(64vh, max(8rem, 100dvh - 20rem));
+  --scan-max-height: min(64vh, max(8rem, 100dvh - 20rem));
 }
 @media (max-height: 500px) {
   #archive-page-view.from-memorial > .fullbleed-container { padding-top: .25rem; }
@@ -1526,8 +1537,8 @@ main p, .hero-fs-bio { text-wrap: pretty; }
   #archive-page-view.from-memorial .archive-heading-row + div { margin-top: 0; }
   #archive-page-view.from-memorial > .sticky .fullbleed-container { padding-block: .125rem; }
   #archive-page-view.from-memorial #archive-stage-frame { padding-block: .25rem; }
-  #archive-page-view.from-memorial #archive-main-img { max-height: max(5rem, 100dvh - 12rem); }
-  #archive-page-view.from-memorial #archive-zoom-btn { margin-bottom: .25rem; }
+  #archive-page-view.from-memorial #archive-main-img { --scan-max-height: max(5rem, 100dvh - 12rem); }
+  #archive-page-view.from-memorial .archive-tools { padding-top: .25rem; }
 }
 
 /* Key facts in the four exhibition halls. */

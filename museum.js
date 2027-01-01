@@ -2,7 +2,7 @@
   'use strict';
 
   const {
-    materialInfo,
+    materialInfo, materialGroups,
     I18N, MEMORABLE_DATES, HALLS, DUGOUT_HOTSPOTS,
     chronicleSources, chronicleRecords, TIMELINE_EVENTS, COLLECTIONS,
     VITRINE_EXHIBITS, ARCHIVE_DOCS, MEMORIAL_HEROES, SECTION_PAGES
@@ -2164,16 +2164,46 @@
     };
   }
 
-  // Dimensions are read at build time, including EXIF orientation. Frame size
-  // is reserved even before a lazy image has loaded.
-  const chronicleSizes = {"assets/archive_minsk_gov1.jpg":[1024,659],"assets/archive_plakat13_front.jpg":[722,1024],"assets/museum_stand_1941.png":[1448,1086],"assets/hero_ryzhak.jpg":[404,600],"assets/hero_zhukovets.jpg":[692,1023],"assets/hero_khmelevsky.jpg":[764,1024],"assets/museum_stand_brigade.jpg":[1024,341],"assets/hero_yaroslavtsev.jpg":[649,1024],"assets/hero_smirnov.jpg":[300,428],"assets/hero_makeev.jpg":[676,1024],"assets/hero_gulevich.jpg":[737,1024],"assets/hero_murashov.jpg":[674,1024],"assets/hero_karpov.jpg":[709,1024],"assets/archive_cert_bobrov.jpg":[1024,687],"assets/archive_cert_gaspanov.jpg":[1024,716],"assets/archive_resolution_1943.jpg":[741,1024],"assets/hero_mikhailichenko.jpg":[724,1024],"assets/museum_stand_partisan.jpg":[1024,512],"assets/archive_minsk_opera.jpg":[1024,693],"assets/archive_minsk_gov_emblem.jpg":[1024,682],"assets/museum_about_panorama.png":[2172,724],"assets/archive_leaflet_vileyka.jpg":[792,1024],"assets/museum_stand_veterans.jpg":[1024,512]};
+  // Original pixel sizes shared by the map and archive, including the backs of scans.
+  const mediaSizes = {
+    'assets/archive_cert_bobrov.jpg': [1024, 687],
+    'assets/archive_cert_gaspanov.jpg': [1024, 716],
+    'assets/archive_leaflet_ural.jpg': [778, 1024],
+    'assets/archive_leaflet_vileyka.jpg': [792, 1024],
+    'assets/archive_minsk_building.jpg': [1024, 678],
+    'assets/archive_minsk_gov1.jpg': [1024, 659],
+    'assets/archive_minsk_gov2.jpg': [1024, 986],
+    'assets/archive_minsk_gov_emblem.jpg': [1024, 682],
+    'assets/archive_minsk_opera.jpg': [1024, 693],
+    'assets/archive_plakat13_back.jpg': [720, 1024],
+    'assets/archive_plakat13_front.jpg': [722, 1024],
+    'assets/archive_plakat58_back.jpg': [730, 1024],
+    'assets/archive_plakat58_front.jpg': [731, 1024],
+    'assets/archive_resolution_1943.jpg': [741, 1024],
+    'assets/hero_gulevich.jpg': [737, 1024],
+    'assets/hero_karpov.jpg': [709, 1024],
+    'assets/hero_khmelevsky.jpg': [764, 1024],
+    'assets/hero_makeev.jpg': [676, 1024],
+    'assets/hero_mikhailichenko.jpg': [724, 1024],
+    'assets/hero_murashov.jpg': [674, 1024],
+    'assets/hero_ryzhak.jpg': [404, 600],
+    'assets/hero_smirnov.jpg': [300, 428],
+    'assets/hero_yaroslavtsev.jpg': [649, 1024],
+    'assets/hero_zhukovets.jpg': [692, 1023],
+    'assets/museum_about_panorama.png': [2172, 724],
+    'assets/museum_stand_1941.png': [1448, 1086],
+    'assets/museum_stand_brigade.jpg': [1024, 341],
+    'assets/museum_stand_partisan.jpg': [1024, 512],
+    'assets/museum_stand_veterans.jpg': [1024, 512]
+  };
+
   function renderChronicleMedia({ media, portraitCount }) {
     const gallery = document.getElementById('chron-gallery');
     gallery.dataset.count = String(media.length);
     const links = media.map((id, i) => {
       const item = chronicleItem(id);
       const isPortrait = i < portraitCount;
-      const [w,h]=chronicleSizes[item.image]||[];
+      const [w,h]=mediaSizes[item.image]||[];
       const ratio=w/h;
       const caption=readingText(item.caption).replace(/^([А-ЯЁІЎ]\.\s[А-ЯЁІЎ]\.)\s/u,'$1 ');
       const shape = isPortrait ? 'portrait' : ratio > 2.35 ? 'panorama' : 'photo';
@@ -2541,7 +2571,7 @@
     for (const [name, value] of Object.entries(tags)) openGraph.get(name).content = value;
   }
 
-  // Stable links are independent of the current language, sort order and filters.
+  // Stable item IDs are independent of language, sort order and filters.
   function exhibitHash(page, id, side) {
     const path = id ? '/' + encodeURIComponent(id) : '';
     return '#/' + page + path + (page === 'archive' && side === 'back' ? '/back' : '');
@@ -2629,6 +2659,17 @@
     writeRoute(route, false, true);
   }
 
+  // A copied card must open in the displayed language, even without localStorage.
+  // Keep fragments unchanged so side, map point and native links still work.
+  function routeAddress(page, hash) {
+    const url = new URL(location.href);
+    url.hash = hash;
+    if (materialGroups[page] || url.searchParams.has('lang')) {
+      url.searchParams.set('lang', currentLang);
+    }
+    return url.href;
+  }
+
   function writeRoute(route, push, includeItem) {
     let hash = route.page === 'hero' ? '#/' : '#/' + route.page;
     if (route.page === 'section') hash += '/' + (route.sectionIdx + 1);
@@ -2644,8 +2685,9 @@
       if (unchanged && applyingRoute && route.page === 'archive' && history.state?.scanZoom) {
         route.scanZoom = history.state.scanZoom;
       }
-      if (push && !unchanged) history.pushState(route, '', hash);
-      else history.replaceState(route, '', unchanged ? location.href : hash);
+      const address = routeAddress(route.page, unchanged ? location.hash : hash);
+      if (push && !unchanged) history.pushState(route, '', address);
+      else history.replaceState(route, '', address);
     } catch {
       if (push && location.hash !== hash) location.hash = hash;
     }
@@ -3018,7 +3060,14 @@
         enterItem(img, 'translateY(14px) scale(.967)', 490);
       }
     };
-    img.src = side === 'back' && item.backImage ? item.backImage : item.image;
+    const src = side === 'back' && item.backImage ? item.backImage : item.image;
+    if (side) {
+      // Reserve the selected side even while the browser is showing the previous scan.
+      const size = mediaSizes[src];
+      img.style.setProperty('--scan-width', size ? size[0] + 'px' : '');
+      img.style.setProperty('--scan-ratio', size ? String(size[0] / size[1]) : '');
+    }
+    img.src = src;
   }
 
   function showCollectionPage(page, render) {
@@ -4123,7 +4172,16 @@
     if (lightboxShelf === 'archive') populateArchiveLightbox();
     if (activePage === 'memorial') renderMemorialPage();
     if (activeHeroModalId && !document.getElementById('hero-detail-modal').classList.contains('hidden')) renderHeroModal(activeHeroModalId);
-    if (renderedHref) updatePageMetadata(currentRoute());
+    if (renderedHref) {
+      const address = routeAddress(activePage, location.hash);
+      if (address !== location.href) {
+        try {
+          history.replaceState(history.state, '', address);
+          renderedHref = location.href;
+        } catch { /* The language switch also works without writable history. */ }
+      }
+      updatePageMetadata(currentRoute());
+    }
     observeMuseumDetails();
   }
 
@@ -4427,6 +4485,20 @@
     const visitText = normalizeSearchText(contact.join(' '));
     results.push({type:'visit', id:'visit', idx:0, group:dict.navVisit, code:dict.addrLabel,
       title:dict.visitHeading, sub:dict.addrVal, headings:visitText, haystack:visitText});
+    // Section names are destinations in their own right, in either language.
+    const pages = [
+      ['chronicle', 'chronicleHeading', 'navChronicle', dict.chronicleSub],
+      ['memorial', 'searchGroupMemorial', 'memorialHeading', dict.memorialHeading],
+      ['collections', 'navCollections', 'collectionsHeading', dict.collectionsIntro]
+    ];
+    for (const [id, titleKey, aliasKey, sub] of pages) {
+      const names = [dict, I18N[altLang]];
+      const headings = normalizeSearchText(names.map(d => d[titleKey]).join(' '));
+      const aliases = names.map(d => d[aliasKey]).join(' ').replace(/<\/?em>/g, '');
+      results.push({type:'page', id, idx:0, code:'', title:dict[titleKey], sub,
+        group:currentLang === 'be' ? 'Раздзел музея' : 'Раздел музея',
+        headings, haystack:headings + ' ' + normalizeSearchText(aliases)});
+    }
     searchIndexCache[currentLang] = results;
     return results;
   }
@@ -4435,14 +4507,17 @@
     const index = buildMuseumSearchIndex();
     if (!query) return index;
     const terms = query.split(' ');
+    const pages = [];
     const headings = [];
     const details = [];
     // Prioritize exact heading phrases and keep catalog order within each group.
     for (const item of index) {
-      if (item.headings.includes(query)) headings.push(item);
-      else if (matchesTerms(item.haystack, terms)) details.push(item);
+      if (item.headings.includes(query)) {
+        if (item.type === 'page') pages.push(item);
+        else headings.push(item);
+      } else if (matchesTerms(item.haystack, terms)) details.push(item);
     }
-    return headings.concat(details);
+    return pages.concat(headings, details);
   }
 
   function setSearchOptionSelected(option, selected) {
@@ -4986,8 +5061,11 @@
   function validBookingPhone(phone) {
     if (!/^\+?[\d\s()-]+$/.test(phone)) return false;
     const number = phone.replace(/[\s()-]/g, '');
-    if (number.startsWith('+375')) return /^\+375\d{9}$/.test(number);
-    return /^(?:\+[1-9]\d{6,14}|\d{7,15})$/.test(number);
+    // A missing plus must not bypass the Belarusian country-code check.
+    if (/^\+?375/.test(number)) {
+      return /^\+?375[1-9]\d{8}$/.test(number) && !number.endsWith('0000000');
+    }
+    return /[1-9]/.test(number) && /^(?:\+[1-9]\d{6,14}|\d{7,15})$/.test(number);
   }
 
   function initBookingForm() {
@@ -5141,14 +5219,13 @@
     const requested = entry.searchParams.get('lang');
     if (requested === 'ru' || requested === 'be') {
       initialLang = requested;
-      entry.searchParams.delete('lang');
       // Sitemap entries use the same cards as the hash router, without URL fragments.
       const card = entry.searchParams.get('card');
       if (card && /^(archive|vitrine|memorial|chronicle)\/[a-z0-9-]+$/.test(card)) {
         if (!entry.hash) entry.hash = '#/' + card;
         entry.searchParams.delete('card');
+        try { history.replaceState(history.state, '', entry); } catch {}
       }
-      try { history.replaceState(history.state, '', entry); } catch {}
     }
     setLanguage(initialLang);
     document.body.classList.add('app-ready');
@@ -5208,7 +5285,10 @@
       const sIdx = Number(btn.getAttribute('data-search-idx'));
       const query = normalizeSearchText(searchInputEl.value);
       closeModal('museum-search-modal');
-      if (sType === 'vitrine' && sId) {
+      if (sType === 'page') {
+        if (sId === 'memorial') openMemorialPage(true);
+        else openPage(sId, true);
+      } else if (sType === 'vitrine' && sId) {
         openVitrinePage(true, null, sId);
       } else if (sType === 'archive' && sId) {
         openArchivePage(true, null, sId);
@@ -5395,8 +5475,8 @@
         return;
       }
       const target = saved?.readingLink;
-      const href = location.href;
       handleRouteFromHash();
+      const href = location.href;
       if (saved?.panorama && activePage === 'about') {
         document.getElementById('about-panorama').scrollIntoView({ block: 'center', behavior: 'instant' });
       }

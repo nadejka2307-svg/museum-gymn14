@@ -14,6 +14,29 @@ def check_search(page, base):
         page.goto(base + "?lang=" + lang + "#/chronicle")
         expect(page.locator("html")).to_have_attribute("lang", lang)
         page.locator("#open-museum-search").click()
+        for term, route, selector in [
+            ("Живая историческая карта", "chronicle", "#chronicle"),
+            ("Сцяна памяці", "memorial", "#memorial-page-view"),
+            ("Коллекции", "collections", "#collections"),
+            ("Жывая гістарычная карта", "chronicle", "#chronicle"),
+            ("Стена памяти", "memorial", "#memorial-page-view"),
+            ("Калекцыі", "collections", "#collections"),
+        ]:
+            field.fill(term)
+            first = page.locator("#search-option-0")
+            expect(first).to_have_attribute("data-search-type", "page")
+            expect(first).to_have_attribute("data-search-id", route)
+            if lang == "ru":
+                field.press("Enter")
+            else:
+                first.tap()
+            expect(page).to_have_url(base + "?lang=" + lang + "#/" + route)
+            expect(page.locator(selector)).to_be_visible()
+            expect(page.locator("html")).to_have_attribute("lang", lang)
+            page.locator("#open-museum-search").click()
+        field.fill("карта")
+        expect(page.locator("#search-option-0")).to_have_attribute("data-search-id", "chronicle")
+        expect(page.locator('[data-search-type="dugout"][data-search-id="table"]')).to_have_count(1)
         event = page.locator('[data-search-type="chronicle"][data-search-id="1942-06"]')
         visit = page.locator('[data-search-type="visit"]')
         for word in ("Васнецова", "Васняцова", "контакты", "экскурсия", "запіс"):
@@ -32,17 +55,18 @@ def check_search(page, base):
         field.fill("Васняцова")
         visit.click()
         expect(page.locator("#visit")).to_be_visible()
-    print("OK Поиск по воспоминаниям, библиографии, датам и адресам")
+    print("OK Поиск разделов на обоих языках, воспоминаний, библиографии, дат и адресов")
 
 
 def check_map(page, base):
-    page.goto(base + "#/chronicle/1944-06")
+    page.goto(base + "?lang=ru#/chronicle/1944-06")
     select = page.locator("#bmap-point-select")
     expect(select).to_have_value("kolosovo")
     select.select_option("negoreloe")
-    link = base + "#/chronicle/1944-06/negoreloe"
-    expect(page).to_have_url(link)
+    point = "#/chronicle/1944-06/negoreloe"
+    expect(page).to_have_url(base + "?lang=ru" + point)
     page.locator("#lang-be").click()
+    link = base + "?lang=be" + point
     expect(select).to_have_value("negoreloe")
     expect(page).to_have_url(link)
     page.goto(base + "#/visit")
@@ -54,10 +78,10 @@ def check_map(page, base):
         expect(tab.locator("#bmap-point-select")).to_have_value("negoreloe")
         tab.goto(base + "#/chronicle/1944-06/minsk")
         expect(tab.locator("#bmap-point-select")).to_have_value("kolosovo")
-        expect(tab).to_have_url(base + "#/chronicle/1944-06")
+        expect(tab).to_have_url(base + "?lang=be#/chronicle/1944-06")
         tab.goto(base + "#/chronicle")
         tab.locator("#bmap-point-select").select_option("dzerzhinsk")
-        expect(tab).to_have_url(base + "#/chronicle/1941/dzerzhinsk")
+        expect(tab).to_have_url(base + "?lang=be#/chronicle/1941/dzerzhinsk")
     finally:
         tab.close()
 
@@ -113,11 +137,12 @@ def check_map(page, base):
 
 def check_recovery(page, base):
     # Оборвать только первую загрузку слоя. Второй вход должен восстановить карту.
+    page.goto("about:blank")  # При том же языке смена фрагмента не перезагружает карту.
     page.route("**/chronicle-utm-data.js*", lambda route: route.abort(), times=1)
     page.goto(base + "?lang=ru#/chronicle/1944-06")
     error = page.locator("#atlas-error")
     expect(error).to_be_visible()
-    page.goto(base + "#/about")
+    page.goto(base + "?lang=ru#/about")
     expect(page.locator("#about")).to_be_visible()
     page.go_back()
     expect(page.locator("#geo-vectors")).to_have_attribute("data-ready", "yes")
@@ -137,7 +162,8 @@ def check_chronicle_links(page, base):
     modal = page.locator("#lightbox-modal")
     for lang in ("be", "ru"):
         start = "#/chronicle/1941/dzerzhinsk"
-        page.goto(base + "?lang=" + lang + start)
+        localized = base + "?lang=" + lang
+        page.goto(localized + start)
         expect(page.locator("html")).to_have_attribute("lang", lang)
         expect(gallery.locator(".chron-portraits a")).to_have_count(2)
         expect(gallery.locator(".chron-materials a")).to_have_count(3)
@@ -148,12 +174,12 @@ def check_chronicle_links(page, base):
             link = gallery.locator(f'a[href="{href}"]')
             expect(link).to_have_count(1)
             link.locator("img").tap()
-            expect(page).to_have_url(base + href)
+            expect(page).to_have_url(localized + href)
             expect(page.locator("#hero-modal-name")).to_be_visible()
             expect(page.locator(".hero-fs-portrait img")).to_have_attribute("src", f"assets/hero_{person}.jpg")
             expect(modal).to_be_hidden()
             page.go_back()
-            expect(page).to_have_url(base + start)
+            expect(page).to_have_url(localized + start)
             expect(page.locator("#bmap-point-title")).to_have_attribute("data-event-place", "dzerzhinsk")
             expect(link).to_be_focused()
             expect(link).to_be_in_viewport()
@@ -164,7 +190,7 @@ def check_chronicle_links(page, base):
             link = gallery.locator(f'a[href="{href}"]')
             src = link.locator("img").get_attribute("src")
             link.press("Enter")
-            expect(page).to_have_url(base + href)
+            expect(page).to_have_url(localized + href)
             expect(page.locator(target)).to_be_visible()
             expect(page.locator(target)).to_have_attribute("src", src)
             if href == "#/about":
@@ -218,6 +244,7 @@ def check_shelves(page, base):
     requests = []
     page.on("request", lambda req: requests.append(urlsplit(req.url).path.rsplit("/",1)[-1]))
     for view, route in [("vitrine", "vitrine"), ("archive", "archive/arc-plakat-13/back")]:
+        page.goto("about:blank")
         requests.clear()
         page.goto(base + "?lang=ru#/" + route)
         image = page.locator(f"#{view}-main-img")
@@ -241,6 +268,53 @@ def check_shelves(page, base):
     print("OK Выбранный оригинал, загрузка при прокрутке и возврат на главную")
 
 
+def check_delayed_scan(page, base):
+    size = page.viewport_size
+    page.set_viewport_size(dict(width=412, height=839))
+    page.goto("about:blank")
+    pending = []
+    page.route("**/archive_plakat13_front.jpg", lambda route: pending.append(route), times=1)
+    page.goto(base + "?lang=ru#/archive/arc-plakat-13", wait_until="domcontentloaded")
+    scan = page.locator("#archive-main-img")
+    zoom = page.locator("#archive-zoom-btn")
+    page.evaluate("document.fonts.ready")
+    expect(zoom).to_be_in_viewport(ratio=1)
+    assert pending
+    try:
+        assert scan.evaluate("img => !img.complete")
+        before = zoom.bounding_box(), scan.bounding_box()
+    finally:
+        pending[0].continue_()
+    scan.evaluate("img => img.decode()")
+    expect(zoom).to_be_in_viewport(ratio=1)
+    for original, loaded in zip(before, (zoom.bounding_box(), scan.bounding_box())):
+        assert all(abs(original[k] - loaded[k]) < 1 for k in ("y", "width", "height")), (original, loaded)
+    page.set_viewport_size(size)
+    print("OK При задержке скана кнопка и размеры изображения остаются на месте")
+
+
+def check_shared_language(page, base):
+    for lang, other in [("ru", "be"), ("be", "ru")]:
+        page.goto(base + "?lang=" + other + "&card=archive/arc-plakat-13")
+        page.locator("#archive-side-back").click()
+        page.locator("#lang-" + lang).click()
+        copied = page.url
+        assert copied == base + "?lang=" + lang + "#/archive/arc-plakat-13/back", copied
+        # Ссылка важнее ранее выбранного языка получателя.
+        page.evaluate("other => localStorage.setItem('gymn14_museum_lang', other)", other)
+        tab = page.context.new_page()
+        try:
+            tab.goto(copied)
+            expect(tab.locator("html")).to_have_attribute("lang", lang)
+            expect(tab.locator("#archive-main-img")).to_have_attribute("src", "assets/archive_plakat13_back.jpg")
+        finally:
+            tab.close()
+        page.goto(base + "#/memorial/hero-bobrov")
+        expect(page).to_have_url(base + "?lang=" + lang + "#/memorial/hero-bobrov")
+        expect(page.locator("#hero-modal-name")).to_be_visible()
+    print("OK Пересылка карточки сохраняет выбранный язык, документ и сторону скана")
+
+
 def check_material_routes(page, base):
     urls = [e.text for e in ElementTree.parse("sitemap.xml").iterfind(".//{*}loc")]
     assert len(set(urls)) == len(urls) == 1 + len(list(Path("materials").glob("*/*.html")))
@@ -257,7 +331,7 @@ def check_material_routes(page, base):
         assert canonical in urls
         for address in (path, query):
             page.goto(base + address, wait_until="commit")
-            expect(page).to_have_url(base + "#/" + part)
+            expect(page).to_have_url(base + "?lang=" + lang + "#/" + part)
             expect(page.locator("html")).to_have_attribute("lang", lang)
             expect(page.locator(headings[route])).to_be_visible()
             assert page.evaluate("history.state.id") == slug
@@ -283,6 +357,8 @@ def run(browser,base):
     p = context.new_page()
     p.set_default_timeout(10000)
     try:
+        check_delayed_scan(p,base)
+        check_shared_language(p,base)
         check_search(p,base)
         links = p.locator("footer a")
         expect(links).to_have_count(3)

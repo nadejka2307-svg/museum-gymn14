@@ -19,7 +19,7 @@ EMAIL = "gymn14@minskedu.gov.by"
 ENDPOINT = "https://formsubmit.co/ajax/" + EMAIL
 OLD_KEY = "gymn14_museum_bookings"
 NAME = "Тест & Пример"
-PHONE = "+375 (29) 000-00-00"
+PHONE = "+375 (29) 123-45-67"
 
 
 class LocalSite:
@@ -120,7 +120,14 @@ def check_booking(page, site):
     expect(find("#booking-email")).to_have_attribute("href", "mailto:" + EMAIL)
     privacy.locator("summary").click()
     fill()
-    for value in ("+ 375 29 123 45 67", "+48 123 456 789", "123-45-67"):
+    for value in ("37529123456", "3752912345678", "000-00-00", "+375 (29) 000-00-00"):
+        phone.fill(value)
+        submit.click()
+        expect(draft).to_be_hidden()
+        assert phone.evaluate("el => el.validity.customError && !!el.validationMessage")
+        assert not site.posts
+    for value in ("+ 375 29 123 45 67", "375291234567", "375 (17) 123-45-67",
+                  "8 (029) 123-45-67", "+48 123 456 789", "123-45-67"):
         phone.fill(value)
         submit.click()
         expect(draft).to_be_visible()
@@ -166,6 +173,11 @@ def check_booking(page, site):
         ("name", "     ", NAME),
         ("phone", "абвгд", PHONE),
         ("phone", "+375123456", PHONE),
+        ("phone", "37529123456", PHONE),
+        ("phone", "375 (29) 123-45-678", PHONE),
+        ("phone", "0000000", PHONE),
+        ("phone", "375000000000", PHONE),
+        ("phone", "+375 29 000 00 00", PHONE),
         ("phone", "+ 375 29 123 45 6", PHONE),
         ("phone", "+ 375 29 123 45 678", PHONE),
         ("phone", "+(375) 29 123 45 6", PHONE),
