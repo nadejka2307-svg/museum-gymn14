@@ -64,6 +64,17 @@ def check_map(page, base):
     tools = page.locator(".atlas-tools")
     for lang in ("be", "ru"):
         page.locator("#lang-" + lang).click()
+        for place, pair in (("naliboki", "bolshevik suvorov"), ("dzerzhinsk", "stalin ryzhak")):
+            area = page.locator(f'[data-shared="{pair}"]')
+            assert area.evaluate("""(area, id) => {
+                const marker = document.querySelector('[data-map-id="'+id+'"] .map-symbol');
+                const m = marker.transform.baseVal[0].matrix;
+                const point = new DOMPoint(m.e, m.f);
+                const box = area.getBBox();
+                return Math.hypot(box.x + box.width/2 - point.x, box.y + box.height/2 - point.y) < .01
+                    && area.isPointInFill(point) && area.dataset.shared.split(' ').every(unit =>
+                        document.querySelector('[data-unit="'+unit+'"] .district-line').isPointInFill(point));
+            }""", place), (lang, place, pair)
         for w in (320, 390, 768):
             page.set_viewport_size(dict(width=w, height=844))
             for zoom in (100, 125, 150, 175, 200):
@@ -79,6 +90,19 @@ def check_map(page, base):
                 expect(page.locator("#atlas-districts")).to_have_accessible_name(
                     "Отряды" if lang == "ru" else "Атрады")
         page.evaluate("document.documentElement.style.fontSize=''")
+        page.set_viewport_size(dict(width=844, height=320))
+        page.locator("#atlas-expand").tap()
+        expect(page.locator("#atlas-dialog")).to_be_visible()
+        assert page.locator("#atlas-sat span").evaluate("""el => {
+            const text = document.createRange();
+            text.selectNodeContents(el);
+            return text.getClientRects().length === 1 && el.scrollWidth <= el.clientWidth + 1;
+        }"""), lang
+        for mode in ("sat", "geo"):
+            page.locator("#atlas-" + mode).tap()
+            expect(page.locator("#atlas-sheet")).to_have_attribute("data-mode", mode)
+        page.locator("#atlas-expand").tap()
+        expect(page.locator("#atlas-dialog")).to_be_hidden()
     page.set_viewport_size(dict(width=390,height=844))
     page.locator("#atlas-expand").click()
     expect(page.locator("#atlas-dialog")).to_be_visible()
@@ -119,8 +143,20 @@ def check_chronicle_viewer(page, base):
     page.locator("#lb-zoom-in").click()
     level = page.locator("#lb-zoom-level")
     expect(level).to_have_text("140%")
+    toolbar = page.locator("#lb-zoom-toolbar")
+    box = page.locator("#lightbox-stage").bounding_box()
+    x, y = box["x"] + box["width"]/2, box["y"] + box["height"]/2
+    # Разные точки исключают двойное нажатие, которое меняет масштаб.
+    for press in (page.touchscreen.tap, page.mouse.click):
+        press(x - 36, y)
+        expect(toolbar).to_have_css("pointer-events", "none")
+        press(x + 36, y)
+        expect(toolbar).not_to_have_css("pointer-events", "none")
+        expect(level).to_have_text("140%")
     page.locator("#lightbox-stage").dispatch_event("wheel", {"deltaX": 60, "deltaY": 0})
     expect(level).to_have_text("140%")
+    scan.dblclick()
+    expect(level).to_have_text("100%")
     page.go_back()
     expect(modal).to_be_hidden()
     page.go_forward()
@@ -202,6 +238,9 @@ def run(browser,base):
     p.set_default_timeout(10000)
     try:
         check_search(p,base)
+        links = p.locator("footer a")
+        expect(links).to_have_count(3)
+        assert links.evaluate_all("els => els.every(el => el.getBoundingClientRect().height >= 44)")
         check_map(p,base)
         check_recovery(p,base)
         check_chronicle_viewer(p,base)
