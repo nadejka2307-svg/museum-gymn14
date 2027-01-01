@@ -134,9 +134,17 @@ def check_recovery(page, base):
 
 def check_chronicle_viewer(page, base):
     page.goto(base + "#/chronicle/1941")
-    page.locator("#chron-gallery [data-media-idx]").first.click()
+    portraits = page.locator("#chron-gallery .chron-portraits button")
+    expect(portraits).to_have_count(2)
+    expect(page.locator("#chron-gallery .chron-materials button")).to_have_count(3)
+    portraits.first.click()
     modal = page.locator("#lightbox-modal")
     scan = page.locator("#lightbox-img")
+    for person in ("zhukovets", "khmelevsky"):
+        expect(scan).to_have_attribute("src", f"assets/hero_{person}.jpg")
+        expect(page.locator(f'#chron-references a[href="#/memorial/hero-{person}"]')).to_have_count(1)
+        page.locator("#lb-next-btn").click()
+    expect(scan).to_have_attribute("src", "assets/archive_minsk_gov1.jpg")
     page.locator("#lb-next-btn").click()
     page.locator("#lb-side-back").click()
     expect(scan).to_have_attribute("src", "assets/archive_plakat13_back.jpg")

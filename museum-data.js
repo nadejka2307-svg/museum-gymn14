@@ -678,7 +678,8 @@ const MuseumData = (() => {
   const chronicleRecords = [
     {
       id: '1941', year: '1941', places: ['minsk', 'dzerzhinsk'],
-      media: ['arc-minsk-gov1', 'arc-plakat-13', 'hall-1'], sources: ['gov', 'zhukovets', 'khmelevsky'],
+      media: ['hero-zhukovets', 'hero-khmelevsky', 'arc-minsk-gov1', 'arc-plakat-13', 'hall-1'],
+      coverId: 'arc-minsk-gov1', sources: ['gov', 'zhukovets', 'khmelevsky'],
       ru: {
         short: 'Начало войны', date: 'Июнь — август 1941 года', title: 'Первые очаги сопротивления',
         body: 'В июне немецкие войска заняли Минск и Дзержинск. В Дзержинске первая подпольная группа возникла в артели «Красный штамповщик». В конце августа представители местных групп создали антифашистский комитет «Смерть фашизму».',
@@ -2872,7 +2873,8 @@ const MuseumData = (() => {
         if (entry) addImage(entry.photo || entry.image, entry.name || entry.title);
       }
     }
-    const cover = images[0] || {file:'assets/col_memorial_cover.jpg', label:I18N[lang].memorialHeading};
+    const coverIndex = item.coverId ? item.media.indexOf(item.coverId) : 0;
+    const cover = images[coverIndex] || images[0] || {file:'assets/col_memorial_cover.jpg', label:I18N[lang].memorialHeading};
     const slug = page === 'chronicle' ? 'chronicle-' + id : id;
     return {title, description, images, cover, path:`materials/${lang}/${slug}.html`,
       card:`?lang=${lang}&card=${page}/${id}`};
