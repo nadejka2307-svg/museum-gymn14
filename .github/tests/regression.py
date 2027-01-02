@@ -87,8 +87,14 @@ def check_map(page, base):
         tab.close()
 
     tools = page.locator(".atlas-tools")
+    modes = tools.locator("[data-atlas-mode]")
+    districts = page.locator("#districts .district-line")
+    expect(tools.locator("#atlas-districts")).to_have_count(0)
+    expect(modes).to_have_count(3)
     for lang in ("be", "ru"):
         page.locator("#lang-" + lang).click()
+        expect(districts).to_have_count(5)
+        expect(page.locator("#districts")).to_be_visible()
         for place, pair in (("naliboki", "bolshevik suvorov"), ("dzerzhinsk", "stalin ryzhak")):
             area = page.locator(f'[data-shared="{pair}"]')
             assert area.evaluate("""(area, id) => {
@@ -100,7 +106,7 @@ def check_map(page, base):
                     && area.isPointInFill(point) && area.dataset.shared.split(' ').every(unit =>
                         document.querySelector('[data-unit="'+unit+'"] .district-line').isPointInFill(point));
             }""", place), (lang, place, pair)
-        for w in (320, 390, 768):
+        for w in (320, 390, 768, 1366):
             page.set_viewport_size(dict(width=w, height=844))
             for zoom in (100, 125, 150, 175, 200):
                 page.evaluate("z => document.documentElement.style.fontSize=z+'%'", zoom)
@@ -112,8 +118,11 @@ def check_map(page, base):
                         b.scrollWidth>b.clientWidth+1;
                 }).map(b=>b.id)""")
                 assert not failed, (lang,w,zoom,failed)
-                expect(page.locator("#atlas-districts")).to_have_accessible_name(
-                    "Отряды" if lang == "ru" else "Атрады")
+                assert modes.evaluate_all("""buttons => {
+                    const boxes = buttons.map(b => b.getBoundingClientRect());
+                    return boxes.every((a,i) => boxes.slice(i+1).every(b =>
+                        Math.max(b.left-a.right,a.left-b.right,b.top-a.bottom,a.top-b.bottom) >= 4));
+                }"""), (lang, w, zoom)
         page.evaluate("document.documentElement.style.fontSize=''")
         page.set_viewport_size(dict(width=844, height=320))
         page.locator("#atlas-expand").tap()
@@ -123,9 +132,12 @@ def check_map(page, base):
             text.selectNodeContents(el);
             return text.getClientRects().length === 1 && el.scrollWidth <= el.clientWidth + 1;
         }"""), lang
-        for mode in ("sat", "geo"):
+        for mode in ("sat", "archive", "geo"):
             page.locator("#atlas-" + mode).tap()
             expect(page.locator("#atlas-sheet")).to_have_attribute("data-mode", mode)
+            expect(tools.locator('[data-atlas-mode][aria-pressed="true"]')).to_have_id("atlas-" + mode)
+            expect(districts).to_have_count(5 if mode == "geo" else 0)
+        expect(page.locator("#districts")).to_be_visible()
         page.locator("#atlas-expand").tap()
         expect(page.locator("#atlas-dialog")).to_be_hidden()
     page.set_viewport_size(dict(width=390,height=844))

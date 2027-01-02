@@ -21,10 +21,10 @@
   <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts.css?v=5f07e57206" />
   <link rel="stylesheet" href="utilities.css?v=ecf2d03ca3" />
-  <link rel="stylesheet" href="museum.css?v=66620ba3c8" />
+  <link rel="stylesheet" href="museum.css?v=e769fc75c8" />
   <link rel="stylesheet" href="exposition.css?v=532c36407a" />
   <link rel="preload" as="script" href="museum-data.js?v=e0d79bee6b" />
-  <link rel="preload" as="script" href="museum.js?v=2652493697" />
+  <link rel="preload" as="script" href="museum.js?v=372f07502d" />
 </head>
 <body class="bg-obsidian text-parchment selection:bg-bronze selection:text-obsidian">
   <a id="skip-link" href="#main-content">Да асноўнага зместу</a>
@@ -428,11 +428,11 @@
             <div id="atlas-anchor">
               <div id="atlas-sheet">
                 <div class="atlas-tools">
-                  <div class="atlas-bases" role="group"><button type="button" id="atlas-geo" data-atlas-mode="geo" aria-pressed="true" aria-controls="brigade-svg-map"><svg viewBox="0 0 24 24"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2ZM9 3v16m6-14v16"/></svg><span></span></button><button type="button" id="atlas-sat" data-atlas-mode="sat" aria-pressed="false" aria-controls="brigade-svg-map"><svg viewBox="0 0 24 24"><path d="M3 7V3h4m10 0h4v4M3 17v4h4m10 0h4v-4M6 15l4-5 3 4 2-2 3 4H6ZM15 7h.1"/></svg><span></span></button><button type="button" id="atlas-archive" data-atlas-mode="archive" aria-pressed="false" aria-controls="brigade-svg-map"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM2 3h20v4H2ZM9 11h6"/></svg><span></span></button></div>
-                  <button type="button" id="atlas-districts" aria-pressed="true" aria-controls="districts district-labels">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8Z" /><path d="m2 12 10 5 10-5M2 16l10 5 10-5"/></svg>
-                    <span class="area-full"></span><span class="area-short"></span>
-                  </button>
+                  <div class="atlas-bases" role="group">
+                    <button type="button" id="atlas-geo" data-atlas-mode="geo" aria-pressed="true" aria-controls="brigade-svg-map"><svg viewBox="0 0 24 24"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2ZM9 3v16m6-14v16"/></svg><span></span></button>
+                    <button type="button" id="atlas-sat" data-atlas-mode="sat" aria-pressed="false" aria-controls="brigade-svg-map"><svg viewBox="0 0 24 24"><path d="M3 7V3h4m10 0h4v4M3 17v4h4m10 0h4v-4M6 15l4-5 3 4 2-2 3 4H6ZM15 7h.1"/></svg><span></span></button>
+                    <button type="button" id="atlas-archive" data-atlas-mode="archive" aria-pressed="false" aria-controls="brigade-svg-map"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM2 3h20v4H2ZM9 11h6"/></svg><span></span></button>
+                  </div>
                   <button type="button" id="atlas-expand" aria-haspopup="dialog" aria-controls="atlas-dialog">
                     <svg viewBox="0 0 24 24"><path class="atlas-open-icon" d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><path class="atlas-close-icon" d="M5 5l14 14M5 19 19 5"/></svg><span></span>
                   </button>
@@ -1251,7 +1251,7 @@
 
   <!-- Keep the fallback after the script so it only appears if startup fails. -->
   <script src="museum-data.js?v=e0d79bee6b"></script>
-  <script src="museum.js?v=2652493697"></script>
+  <script src="museum.js?v=372f07502d"></script>
   <section id="static-info" lang="be">
     <h1>Музей Партызанскай славы</h1>
     <p>Гімназія № 14 г. Мінска, вул. Васняцова, 10</p>
