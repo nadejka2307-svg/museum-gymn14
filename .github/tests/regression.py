@@ -170,6 +170,56 @@ def check_recovery(page, base):
     print("OK Повторная загрузка карты и толщина железной дороги")
 
 
+def check_map_view(page, base):
+    page.goto(base + "?lang=ru#/chronicle/1941")
+    svg = page.locator("#brigade-svg-map")
+    expect(page.locator("#geo-vectors")).to_have_attribute("data-ready", "yes")
+    page.evaluate("document.fonts.ready")
+    # Увеличить участок вдали от выбранного Минска до среднего уровня карты РККА.
+    svg.evaluate("""el => {
+        const r = el.getBoundingClientRect();
+        const factor = 3.7 * el.viewBox.baseVal.width / r.width;
+        el.dispatchEvent(new WheelEvent('wheel', {bubbles:true, cancelable:true, ctrlKey:true,
+            deltaY:-100 * Math.log(factor), clientX:r.left+r.width*.32, clientY:r.top+r.height*.4}));
+    }""")
+    view = svg.get_attribute("viewBox")
+    expect(svg).to_have_attribute("data-zoomed", "true")
+    for lang in ("be", "ru"):
+        page.locator("#lang-" + lang).click()
+        expect(page).to_have_url(base + "?lang=" + lang + "#/chronicle/1941")
+        expect(svg).to_have_attribute("viewBox", view)
+    page.locator("#bmap-legend > summary").click()
+    for _ in range(2):
+        page.locator("#atlas-relief").click()
+        expect(svg).to_have_attribute("viewBox", view)
+    page.locator("#bmap-legend > summary").click()
+    announce = page.locator("#chron-announce").evaluate_handle("el => el.firstChild")
+    tiles = page.locator("#geo-tiles image")
+    for mode, source in (("sat", "sentinel/"), ("archive", "rkka/mid-"), ("geo", "land/")):
+        page.locator("#atlas-" + mode).click()
+        expect(svg).to_have_attribute("viewBox", view)
+        expect(svg.locator('[data-map-id][aria-pressed="true"]')).to_have_attribute("data-map-id", "minsk")
+        expect(page.locator(f'#geo-tiles image[href^="assets/chronicle-{source}"]').first).to_be_attached()
+        assert announce.evaluate("node => node.isConnected"), "Повторное объявление того же события"
+    announce.dispose()
+    link = page.locator('#chron-gallery a[href="#/archive/arc-plakat-13"]')
+    link.click()
+    for revisit in (False, True):
+        if revisit:
+            page.go_forward()
+        expect(page.locator("#archive-main-img")).to_be_visible()
+        page.go_back()
+        expect(link).to_be_focused()
+        expect(svg).to_have_attribute("viewBox", view)
+        expect(page).to_have_url(base + "?lang=ru#/chronicle/1941")
+    page.locator("#bmap-point-select").select_option("dzerzhinsk")
+    expect(svg).not_to_have_attribute("viewBox", view)
+    expect(page).to_have_url(base + "?lang=ru#/chronicle/1941/dzerzhinsk")
+    page.locator("#bmap-zoom-reset").click()
+    expect(tiles).to_have_count(0)
+    print("OK Масштаб, центр карты и фрагменты трёх слоёв при смене языка и возврате из архива")
+
+
 def check_chronicle_links(page, base):
     gallery = page.locator("#chron-gallery")
     modal = page.locator("#lightbox-modal")
@@ -335,20 +385,56 @@ def check_delayed_scan(page, base):
     page.goto(base + "?lang=ru#/archive/arc-plakat-13", wait_until="domcontentloaded")
     scan = page.locator("#archive-main-img")
     zoom = page.locator("#archive-zoom-btn")
-    page.evaluate("document.fonts.ready")
-    expect(zoom).to_be_in_viewport(ratio=1)
-    assert pending
     try:
+        expect(zoom).to_be_in_viewport(ratio=1)
+        # В WebKit fonts.ready может ждать и загрузку намеренно задержанного скана.
+        page.evaluate("""async () => {
+            await new Promise(requestAnimationFrame);
+            await Promise.all([...document.fonts].filter(f => f.status === 'loading').map(f => f.loaded));
+        }""")
+        assert pending
+        page.evaluate("window.dispatchEvent(new Event('online'))")
         assert scan.evaluate("img => !img.complete")
         before = zoom.bounding_box(), scan.bounding_box()
     finally:
-        pending[0].continue_()
+        for request in pending:
+            request.continue_()
     scan.evaluate("img => img.decode()")
     expect(zoom).to_be_in_viewport(ratio=1)
     for original, loaded in zip(before, (zoom.bounding_box(), scan.bounding_box())):
         assert all(abs(original[k] - loaded[k]) < 1 for k in ("y", "width", "height")), (original, loaded)
     page.set_viewport_size(size)
     print("OK При задержке скана кнопка и размеры изображения остаются на месте")
+
+
+def check_failed_image(page, base):
+    for section, item, filename in (("archive", "arc-plakat-13/back", "archive_plakat13_back.jpg"),
+                                    ("vitrine", "vit-bayonet", "vitrine_bayonet.jpg")):
+        page.goto("about:blank")
+        pattern = "**/" + filename
+        page.route(pattern, lambda route: route.abort())
+        page.goto(base + f"?lang=ru#/{section}/{item}")
+        image = page.locator(f"#{section}-main-img")
+        expect(image).to_have_attribute("src", "assets/" + filename)
+        assert image.evaluate("img => img.complete && !img.naturalWidth")
+        if section == "archive":
+            page.locator("#archive-zoom-btn").click()
+            viewer = page.locator("#lightbox-img")
+            expect(viewer).to_have_js_property("complete", True)
+            assert viewer.evaluate("img => !img.naturalWidth")
+            page.unroute(pattern)
+            page.evaluate("window.dispatchEvent(new Event('online'))")
+            viewer.evaluate("img => img.decode()")
+            expect(viewer).to_have_attribute("src", "assets/" + filename)
+            page.go_back()
+        else:
+            page.unroute(pattern)
+            page.goto(base + "?lang=ru#/visit")
+            page.go_back()
+        expect(image).to_be_visible()
+        image.evaluate("img => img.decode()")
+        expect(image).to_have_attribute("src", "assets/" + filename)
+    print("OK Повторная загрузка оборота скана, увеличенного изображения и экспоната после сбоя")
 
 
 def check_shared_language(page, base):
@@ -416,6 +502,7 @@ def run(browser,base):
     p.set_default_timeout(10000)
     try:
         check_delayed_scan(p,base)
+        check_failed_image(p,base)
         check_shared_language(p,base)
         check_search(p,base)
         links = p.locator("footer a")
@@ -423,6 +510,7 @@ def run(browser,base):
         assert links.evaluate_all("els => els.every(el => el.getBoundingClientRect().height >= 44)")
         check_map(p,base)
         check_recovery(p,base)
+        check_map_view(p,base)
         check_chronicle_links(p,base)
         check_linked_scan(p,base)
         check_shelves(p,base)

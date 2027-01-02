@@ -1003,10 +1003,9 @@
     atlas.savedRelief[old]=atlas.relief;
     atlas.mode=mode;
     atlas.relief=atlas.savedRelief[mode];
-    const svg=mapEl('brigade-svg-map');
-    svg.removeAttribute('data-language');
-    atlas.switching=true;
-    try {renderTimeline();} finally {atlas.switching=false;}
+    // A new base replaces the markers, but the date, story and URL are unchanged.
+    atlasDrawing(mapEl('brigade-svg-map'));
+    syncMapSelection(TIMELINE_EVENTS[currentLang][activeTimelineIdx]);
   }
   function setOpacity(v){
     const toggled=Boolean(atlas.alpha)!==Boolean(v);
@@ -1214,25 +1213,30 @@
     const count=land?8:mid?5:10;
     const w=1000/count,h=820/count, edge=archive?(mid?2:1)/11:satellite ? .08 : .125;
     const folder=satellite?'sentinel':land?'land':'rkka';
-    const keep=new Set();
-    if(width>(satellite?2250:land?3200:2050)){
-      const minX=Math.max(0,Math.floor(view.x/w)), minY=Math.max(0,Math.floor(view.y/h));
-      const maxX=Math.min(count,Math.ceil((view.x+view.width)/w)), maxY=Math.min(count,Math.ceil((view.y+view.height)/h));
-      for(let i=minX;i<maxX;i++)for(let j=minY;j<maxY;j++){
-        const id=(mid?'mid-':'')+i+'-'+j;keep.add(id);
-        if(target.querySelector('[data-tile="'+id+'"]'))continue;
-        const tile=document.createElementNS('http://www.w3.org/2000/svg','image');
-        tile.setAttribute('x',i*w-edge);tile.setAttribute('y',j*h-edge);
-        tile.setAttribute('width',w+2*edge);tile.setAttribute('height',h+2*edge);
-        tile.setAttribute('preserveAspectRatio','none');
-        tile.setAttribute('data-tile',id);
-        tile.setAttribute('href','assets/chronicle-'+folder+'/'+id+'.webp');
-        tile.addEventListener('error',()=>setMapError(tile, true));
-        target.append(tile);
-      }
+    const detailed = width > (satellite ? 2250 : land ? 3200 : 2050);
+    const minX = Math.max(0, Math.floor(view.x / w)), minY = Math.max(0, Math.floor(view.y / h));
+    const maxX = detailed ? Math.min(count, Math.ceil((view.x + view.width) / w)) : 0;
+    const maxY = detailed ? Math.min(count, Math.ceil((view.y + view.height) / h)) : 0;
+    // Panning within the same tiles needs no DOM queries. A new base owns a new group.
+    const range = detailed ? [count, minX, minY, maxX, maxY].join('/') : '';
+    if (target.cached === range) return;
+    target.cached = range;
+    const obsolete = new Map(Array.from(target.children, tile => [tile.dataset.tile, tile]));
+    for (let i = minX; i < maxX; i++) for (let j = minY; j < maxY; j++) {
+      const id = (mid ? 'mid-' : '') + i + '-' + j;
+      if (obsolete.delete(id)) continue;
+      const tile = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+      tile.setAttribute('x', i*w-edge);
+      tile.setAttribute('y', j*h-edge);
+      tile.setAttribute('width', w+2*edge);
+      tile.setAttribute('height', h+2*edge);
+      tile.setAttribute('preserveAspectRatio', 'none');
+      tile.setAttribute('data-tile', id);
+      tile.setAttribute('href', 'assets/chronicle-'+folder+'/'+id+'.webp');
+      tile.addEventListener('error', () => setMapError(tile, true));
+      target.append(tile);
     }
-    for(const tile of [...target.children]){
-      if(keep.has(tile.dataset.tile))continue;
+    for (const tile of obsolete.values()) {
       if(tile.hasAttribute('data-load-error'))setMapError(tile, false);
       tile.remove();
     }
@@ -1308,14 +1312,14 @@
     const density=Math.min(2,Math.max(1.15,devicePixelRatio||1));
     const vpx=width/1000,w=view.width,h=view.height;
     const cache=canvas.cached;
-    if(cache && cache.width===width && cache.synoptic===synoptic && view.x>=cache.x-.0001 && view.y>=cache.y-.0001 &&
+    if(cache && cache.width===width && cache.density===density && cache.synoptic===synoptic && view.x>=cache.x-.0001 && view.y>=cache.y-.0001 &&
        view.x+w<=cache.x+cache.w+.0001 && view.y+h<=cache.y+cache.h+.0001){
       canvas.style.transform=`translate(${(cache.x-view.x)*vpx}px,${(cache.y-view.y)*vpx}px)`;
       return;
     }
     const x=Math.max(0,view.x-w*.32),y=Math.max(0,view.y-h*.32);
     const tw=Math.min(1000-x,view.x+w*1.32-x),th=Math.min(atlas.height-y,view.y+h*1.32-y);
-    canvas.cached={x,y,w:tw,h:th,width,synoptic};
+    canvas.cached={x,y,w:tw,h:th,width,synoptic,density};
     const px=tw*vpx,py=th*vpx,dpr=Math.min(density,3500/px,3100/py);
     canvas.width=Math.ceil(px*dpr);canvas.height=Math.ceil(py*dpr);
     canvas.style.width=px+'px';canvas.style.height=py+'px';
@@ -1690,17 +1694,17 @@
     });
     sheet.querySelectorAll('[data-atlas-mode]').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.atlasMode)));
     function changeMix(n){
+      const wasVisible = Boolean(atlas.alpha);
       setOpacity(n);
-      const src=mapEl('atlas-copyright');
-      if(!src.querySelector('[data-osm]')&&n)updateAtlas();
-      queueMapPaint();
+      // Only crossing zero changes labels and attribution. Other values are CSS opacity.
+      if (!atlas.events && wasVisible !== Boolean(n)) updateAtlas();
     }
     get('atlas-opacity').addEventListener('input',e=>changeMix(Number(e.target.value)));
     get('atlas-overlay').addEventListener('click',()=>changeMix(atlas.alpha?0:atlas.lastMix[atlas.mode] || 75));
     for(const key of ['events','relief']){
       get('atlas-'+key).addEventListener('click',()=>{
         atlas[key]=!atlas[key];
-        if(atlas.events){showMapPoint?.(activeMapPointId)}
+        if (key === 'events' && atlas.events) showMapPoint?.(activeMapPointId);
         updateAtlas();
       });
     }
@@ -1969,6 +1973,7 @@
       updateAtlas();
     }
     renderTimeline(direction);
+    showMapPoint?.(activeMapPointId);
   }
 
   function selectMapNode(id) {
@@ -2035,27 +2040,8 @@
     if (!ev.places.includes(activeMapPointId)) activeMapPointId = ev.places[0];
     const place = placeById.get(activeMapPointId);
     renderBrigadeMap();
-    const map = document.getElementById('brigade-svg-map');
-    map.classList.toggle('show-rail', Boolean(ev.rail));
-    map.classList.toggle('show-june',ev.id==='1942-06');
-    map.classList.toggle('to-lake',ev.id==='1942-05');
-    map.classList.toggle('naliboki-may',ev.id==='1943-05');
-    map.querySelectorAll('[data-map-id]').forEach(node => {
-      const active = node.dataset.mapId === activeMapPointId;
-      node.classList.toggle('active', active);
-      node.classList.toggle('related', !active && ev.places.includes(node.dataset.mapId));
-      node.setAttribute('aria-pressed', String(active));
-    });
-    showPlaceInfo();
-    showMapPoint?.(activeMapPointId);
-    queueMapPaint();
+    syncMapSelection(ev);
     document.getElementById('bmap-point-select').value = activeMapPointId;
-    const mapNote = {
-      '1942-05': ui.battle, '1942-06': ui.june, '1942-11': ui.area, '1943-10': ui.regions,
-      '1944-05': ui.teleshevichi, '1944-06': ui.rail, '1983': ui.city, '2005': ui.city
-    };
-    document.getElementById('bmap-note').textContent = (mapNote[ev.id] || ui.diagram) +
-      (ev.id==='1942-05' && atlas.mode==='geo'?' '+plateLanguage[currentLang].move:'');
     const atPlace = byPlace.get(place.id);
     const nearby = document.getElementById('bmap-other-years');
     document.getElementById('bmap-other-title').textContent = ui.near + ' · ' + place[currentLang];
@@ -2092,6 +2078,29 @@
     }
     document.getElementById('chron-announce').textContent = [ev.date, ev.title, place[currentLang]].join('. ');
     saveSelection('chronicle');
+  }
+
+  function syncMapSelection(ev) {
+    const ui = chronicleUi[currentLang];
+    const map = mapEl('brigade-svg-map');
+    map.classList.toggle('show-rail', Boolean(ev.rail));
+    map.classList.toggle('show-june', ev.id === '1942-06');
+    map.classList.toggle('to-lake', ev.id === '1942-05');
+    map.classList.toggle('naliboki-may', ev.id === '1943-05');
+    map.querySelectorAll('[data-map-id]').forEach(node => {
+      const active = node.dataset.mapId === activeMapPointId;
+      node.classList.toggle('active', active);
+      node.classList.toggle('related', !active && ev.places.includes(node.dataset.mapId));
+      node.setAttribute('aria-pressed', String(active));
+    });
+    showPlaceInfo();
+    queueMapPaint();
+    const mapNote = {
+      '1942-05': ui.battle, '1942-06': ui.june, '1942-11': ui.area, '1943-10': ui.regions,
+      '1944-05': ui.teleshevichi, '1944-06': ui.rail, '1983': ui.city, '2005': ui.city
+    };
+    mapEl('bmap-note').textContent = (mapNote[ev.id] || ui.diagram) +
+      (ev.id === '1942-05' && atlas.mode === 'geo' ? ' ' + plateLanguage[currentLang].move : '');
   }
 
   // Short captions fit the map cards. Each link uses the original object's stable ID.
@@ -2660,7 +2669,10 @@
     }
     const unchanged = location.hash === hash || (!location.hash && hash === '#/');
     try {
-      if (unchanged && history.state?.readingLink) route.readingLink = history.state.readingLink;
+      if (unchanged && history.state?.readingLink) {
+        route.readingLink = history.state.readingLink;
+        if (route.page === 'chronicle' && history.state.mapView) route.mapView = history.state.mapView;
+      }
       if (unchanged && route.page === 'about' && history.state?.panorama) route.panorama = true;
       if (unchanged && applyingRoute && route.page === 'archive' && history.state?.scanZoom) {
         route.scanZoom = history.state.scanZoom;
@@ -2897,6 +2909,7 @@
       activeTimelineIdx = selectedIndex ?? DEFAULT_TIMELINE_IDX;
       activeMapPointId = options.place;
       renderTimeline(); // validates the requested point against this event's places
+      showMapPoint?.(activeMapPointId);
       const reading = document.querySelector('#chron-reading details');
       if (reading && options.reading) reading.open = true;
     }
@@ -3023,10 +3036,22 @@
     return currentLang === 'be' ? `Да раздзела ${secNum}` : `К разделу ${secNum}`;
   }
 
+  // Retry only a failed file. An in-flight image can also have zero natural width.
+  function retryStageImage(img) {
+    const src = img.getAttribute('src');
+    if (!src || !img.complete || img.naturalWidth) return;
+    // WebKit can reuse the previous load error if the same src is assigned directly.
+    img.removeAttribute('src');
+    img.src = src;
+  }
+
   // Wait for the selected file before turning it. A newer selection replaces the handler.
   function showStageImage(img, item, side = '') {
     const sameItem = img.dataset.curId === item.id;
-    if (sameItem && (img.dataset.curSide || '') === side) return;
+    if (sameItem && (img.dataset.curSide || '') === side) {
+      retryStageImage(img);
+      return;
+    }
     itemMotions.get(img)?.cancel();
     img.dataset.curId = item.id;
     img.dataset.curSide = side;
@@ -4023,6 +4048,7 @@
   }
 
   function setLanguage(lang) {
+    if (renderedHref && lang === currentLang) return;
     stopRoomTransition();
     currentLang = lang;
     document.documentElement.lang = lang;
@@ -5157,16 +5183,24 @@
   function init() {
     initBookingForm();
     const readingLinks = 'a.record-link, #chron-gallery a.chron-image';
+    let captureMapView, restoreMapView;
     for (const page of ['vitrine', 'archive']) {
       const image = document.getElementById(`${page}-main-img`);
       const ready = () => loadShelf(page);
       image.addEventListener('load', ready);
       image.addEventListener('error', ready);
     }
+    window.addEventListener('online', () => {
+      if (activePage === 'archive' || activePage === 'vitrine') {
+        retryStageImage(document.getElementById(`${activePage}-main-img`));
+      }
+      if (getOpenModalEl()?.id === 'lightbox-modal') retryStageImage(document.getElementById('lightbox-img'));
+    });
     document.addEventListener('click', (event) => {
       const link = event.target.closest(readingLinks);
       if (link && event.button === 0 && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
         const origin = currentRoute();
+        if (origin.page === 'chronicle') origin.mapView = captureMapView?.();
         try {
           history.replaceState({ ...origin, readingLink: link.hash }, '', location.href);
           // Keep the public link unchanged and store the source only in this tab.
@@ -5451,6 +5485,7 @@
       }
       const target = saved?.readingLink;
       handleRouteFromHash();
+      if (target && activePage === 'chronicle' && saved.mapView) restoreMapView?.(saved.mapView);
       const href = location.href;
       if (saved?.panorama && activePage === 'about') {
         document.getElementById('about-panorama').scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -5516,6 +5551,12 @@
       const bMapZoomOutBtn = document.getElementById('bmap-zoom-out');
       const bMapZoomLabel = document.getElementById('bmap-zoom-label');
       let mapScale = 1, mapVbX = 0, mapVbY = 0;
+      // Save a centre in map coordinates so Back also works after device rotation.
+      captureMapView = () => ({
+        scale: mapScale,
+        x: mapVbX + MAP_VB_W / (2 * mapScale),
+        y: mapVbY + MAP_VB_H / (2 * mapScale)
+      });
       let panStartX = 0, panStartY = 0, panStartVbX = 0, panStartVbY = 0;
       let isMouseDragging = false, suppressNextMapClick = false;
 
@@ -5540,16 +5581,13 @@
         // Fit the event points and the five district outlines, with room for labels.
         const span=Math.min(1000,820*ratio,Math.max(790,648*ratio));
         const depth=Math.min(820,span/ratio);
-        const centerX=mapVbX+MAP_VB_W/(2*mapScale);
-        const centerY=mapVbY+MAP_VB_H/(2*mapScale);
         const changed=Math.abs(span-MAP_VB_W)>.1 || Math.abs(depth-MAP_VB_H)>.1;
         mapWidth=width;
         if(changed){
+          const view = captureMapView();
           MAP_VB_W=span;
           MAP_VB_H=depth;
-          const x=mapScale>1?centerX:500;
-          const y=mapScale>1?centerY:410;
-          applyMapViewBox(mapScale,x-span/(2*mapScale),y-depth/(2*mapScale));
+          restoreMapView(view);
         }
         if(bMapViewport)bMapViewport.classList.toggle('bmap-zoomed',canDrag());
         keepDateVisible();
@@ -5593,6 +5631,11 @@
         if (bMapZoomLabel) bMapZoomLabel.textContent = `${mapScale.toFixed(1)}×`;
       };
 
+      restoreMapView = ({ scale, x, y }) => {
+        if (![scale, x, y].every(Number.isFinite) || scale < 1 || scale > MAP_MAX_SCALE) return;
+        applyMapViewBox(scale, x - MAP_VB_W / (2 * scale), y - MAP_VB_H / (2 * scale));
+      };
+
       const zoomMapAt = (nextScale, fx = 0.5, fy = 0.5) => {
         const clamped = Math.max(1, Math.min(MAP_MAX_SCALE, nextScale));
         const curW = MAP_VB_W / mapScale, curH = MAP_VB_H / mapScale;
@@ -5607,7 +5650,6 @@
       };
       // At high zoom the next keyboard target can lie outside the current viewBox.
       showMapPoint = (id) => {
-        if(atlas.switching)return;
         if (!canDrag()) return;
         const pt = placeById.get(id);
         if (!pt) return;
