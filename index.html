@@ -21,10 +21,10 @@
   <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts.css?v=5f07e57206" />
   <link rel="stylesheet" href="utilities.css?v=ecf2d03ca3" />
-  <link rel="stylesheet" href="museum.css?v=fde81db0d8" />
+  <link rel="stylesheet" href="museum.css?v=66620ba3c8" />
   <link rel="stylesheet" href="exposition.css?v=532c36407a" />
   <link rel="preload" as="script" href="museum-data.js?v=e0d79bee6b" />
-  <link rel="preload" as="script" href="museum.js?v=39f68c01ed" />
+  <link rel="preload" as="script" href="museum.js?v=2652493697" />
 </head>
 <body class="bg-obsidian text-parchment selection:bg-bronze selection:text-obsidian">
   <a id="skip-link" href="#main-content">Да асноўнага зместу</a>
@@ -1122,41 +1122,40 @@
 
   <!-- MODAL: ARCHIVE LIGHTBOX WITH INTERACTIVE ZOOM & PAN -->
   <div id="lightbox-modal" class="fixed inset-0 z-[85] hidden items-center justify-center p-2 sm:p-4 bg-obsidian/95 backdrop-blur-lg" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
-    <div class="w-full max-w-[96vw] sm:max-w-[92vw] 2xl:max-w-[1800px] rounded-2xl border border-bronze/35 bg-[#080C0A] overflow-hidden shadow-2xl relative h-[88dvh] sm:h-[92dvh] flex flex-col">
+    <div id="lightbox-viewer" class="w-full max-w-[96vw] sm:max-w-[92vw] 2xl:max-w-[1800px] rounded-2xl border border-bronze/35 bg-[#080C0A] overflow-hidden shadow-2xl relative h-[88dvh] sm:h-[92dvh] flex flex-col">
       <button type="button" id="close-lightbox" class="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-obsidian/85 border border-white/25 flex items-center justify-center text-parchment hover:border-bronze hover:text-bronzeLight transition-colors" aria-label="Закрыць прагляд">
         <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
       </button>
 
-      <!-- Interactive Zoom & Pan Viewport (Full Image Only, No Visible Caption) -->
-      <div id="lightbox-stage" class="relative bg-[#080C0A] flex-1 w-full h-full overflow-hidden flex items-center justify-center select-none cursor-pointer touch-none">
-        <!-- Prev / Next Close-Up Exhibit Buttons (shown when browsing Vitrine exhibits) -->
-        <button type="button" id="lb-prev-btn" class="lb-overlay-ctrl hidden absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-obsidian/85 backdrop-blur border border-bronze/50 items-center justify-center text-parchment hover:bg-bronze hover:text-obsidian shadow-xl" aria-label="Папярэдні экспанат">
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="m15 18-6-6 6-6"></path></svg>
-        </button>
-        <button type="button" id="lb-next-btn" class="lb-overlay-ctrl hidden absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-obsidian/85 backdrop-blur border border-bronze/50 items-center justify-center text-parchment hover:bg-bronze hover:text-obsidian shadow-xl" aria-label="Наступны экспанат">
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="m9 18 6-6-6-6"></path></svg>
-        </button>
-        <span id="lb-vitrine-counter" class="lb-overlay-ctrl hidden absolute top-4 left-4 z-20 px-3 py-1 rounded-full bg-obsidian/85 backdrop-blur border border-bronze/40 font-mono text-xs text-bronzeLight"></span>
-        <div id="lb-side-toggle" class="lb-overlay-ctrl hidden absolute top-4 left-1/2 -translate-x-1/2 z-20 items-center gap-1 p-1 rounded-full bg-obsidian/90 backdrop-blur-md border border-bronze/45 shadow-xl max-w-[calc(100%-7.5rem)]">
-          <button type="button" id="lb-side-front" class="type-filter px-3 py-1 rounded-full transition-all"></button>
-          <button type="button" id="lb-side-back" class="type-filter px-3 py-1 rounded-full transition-all"></button>
-        </div>
+      <!-- Prev / Next Close-Up Exhibit Buttons -->
+      <button type="button" id="lb-prev-btn" class="lb-overlay-ctrl hidden absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-obsidian/85 backdrop-blur border border-bronze/50 items-center justify-center text-parchment hover:bg-bronze hover:text-obsidian shadow-xl" aria-label="Папярэдні экспанат">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="m15 18-6-6 6-6"></path></svg>
+      </button>
+      <button type="button" id="lb-next-btn" class="lb-overlay-ctrl hidden absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-obsidian/85 backdrop-blur border border-bronze/50 items-center justify-center text-parchment hover:bg-bronze hover:text-obsidian shadow-xl" aria-label="Наступны экспанат">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="m9 18 6-6-6-6"></path></svg>
+      </button>
+      <span id="lb-vitrine-counter" class="lb-overlay-ctrl hidden absolute top-4 left-4 z-20 px-3 py-1 rounded-full bg-obsidian/85 backdrop-blur border border-bronze/40 font-mono text-xs text-bronzeLight"></span>
+      <div id="lb-side-toggle" class="lb-overlay-ctrl hidden absolute top-4 left-1/2 -translate-x-1/2 z-20 items-center gap-1 p-1 rounded-full bg-obsidian/90 backdrop-blur-md border border-bronze/45 shadow-xl max-w-[calc(100%-7.5rem)]">
+        <button type="button" id="lb-side-front" class="type-filter px-3 py-1 rounded-full transition-all"></button>
+        <button type="button" id="lb-side-back" class="type-filter px-3 py-1 rounded-full transition-all"></button>
+      </div>
 
+      <div id="lightbox-stage" class="relative flex-1 w-full overflow-hidden flex items-center justify-center select-none cursor-pointer touch-none">
         <img decoding="async" id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" draggable="false" class="max-w-full max-h-full object-contain origin-center transition-transform duration-150 ease-out will-change-transform" />
+      </div>
 
-        <!-- Floating Zoom Controls Toolbar -->
-        <div id="lb-zoom-toolbar" class="lb-overlay-ctrl absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-obsidian/88 backdrop-blur-md border border-bronze/40 shadow-xl max-w-[calc(100%-1.5rem)]">
-          <button type="button" id="lb-zoom-out" class="w-8 h-8 flex items-center justify-center text-parchment hover:text-bronzeLight hover:bg-white/5 transition-colors font-mono text-base" aria-label="Паменшыць маштаб">−</button>
-          <span id="lb-zoom-level" class="min-w-[52px] text-center font-mono text-xs text-bronzeLight">100%</span>
-          <button type="button" id="lb-zoom-in" class="w-8 h-8 flex items-center justify-center text-parchment hover:text-bronzeLight hover:bg-white/5 transition-colors font-mono text-base" aria-label="Павялічыць маштаб">+</button>
-          <span class="w-px h-4 bg-white/15 mx-1"></span>
-          <button type="button" id="lb-zoom-reset" data-i18n="lbFit" class="px-2 h-8 font-sans text-xs font-medium text-parchment hover:text-bronzeLight transition-colors">Упісаць у акно</button>
-          <span id="lb-zoom-hint" class="pl-2 ml-1 border-l border-white/15 font-sans text-xs text-ash">
-            <span data-i18n="lbZoomHint">Двайны пстрык або кола мышы — змяніць маштаб</span>
-            <span data-i18n="lbClickHint">Адзін пстрык — схаваць панэль</span>
-            <span data-i18n="lbPanHint">Перацягвайце выяву мышшу</span>
-          </span>
-        </div>
+      <!-- Zoom controls -->
+      <div id="lb-zoom-toolbar" class="lb-overlay-ctrl absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full bg-obsidian/88 backdrop-blur-md border border-bronze/40 shadow-xl max-w-[calc(100%-1.5rem)]">
+        <button type="button" id="lb-zoom-out" class="w-8 h-8 flex items-center justify-center text-parchment hover:text-bronzeLight hover:bg-white/5 transition-colors font-mono text-base" aria-label="Паменшыць маштаб">−</button>
+        <span id="lb-zoom-level" class="min-w-[52px] text-center font-mono text-xs text-bronzeLight">100%</span>
+        <button type="button" id="lb-zoom-in" class="w-8 h-8 flex items-center justify-center text-parchment hover:text-bronzeLight hover:bg-white/5 transition-colors font-mono text-base" aria-label="Павялічыць маштаб">+</button>
+        <span class="w-px h-4 bg-white/15 mx-1"></span>
+        <button type="button" id="lb-zoom-reset" data-i18n="lbFit" class="px-2 h-8 font-sans text-xs font-medium text-parchment hover:text-bronzeLight transition-colors">Упісаць у акно</button>
+        <span id="lb-zoom-hint" class="pl-2 ml-1 border-l border-white/15 font-sans text-xs text-ash">
+          <span data-i18n="lbZoomHint">Двайны пстрык або кола мышы — змяніць маштаб</span>
+          <span data-i18n="lbClickHint">Адзін пстрык — схаваць панэль</span>
+          <span data-i18n="lbPanHint">Перацягвайце выяву мышшу</span>
+        </span>
       </div>
 
       <div class="sr-only" aria-live="polite">
@@ -1252,7 +1251,7 @@
 
   <!-- Keep the fallback after the script so it only appears if startup fails. -->
   <script src="museum-data.js?v=e0d79bee6b"></script>
-  <script src="museum.js?v=39f68c01ed"></script>
+  <script src="museum.js?v=2652493697"></script>
   <section id="static-info" lang="be">
     <h1>Музей Партызанскай славы</h1>
     <p>Гімназія № 14 г. Мінска, вул. Васняцова, 10</p>

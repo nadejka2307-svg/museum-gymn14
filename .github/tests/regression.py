@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from playwright.sync_api import expect, sync_playwright
+from links import check_scan_size
 from preflight import serve
 
 
@@ -201,6 +202,32 @@ def check_chronicle_links(page, base):
     print("OK Портреты, фотографии, стенды и панорама открывают объекты с возвратом к карте")
 
 
+def check_poster_layout(page, percent):
+    """Ни одна кнопка не заслоняет область чтения, в том числе после поворота."""
+    check_scan_size(page, percent)
+    problems = page.locator("#lightbox-stage").evaluate("""stage => {
+        const area = stage.getBoundingClientRect();
+        const issues = [];
+        if (area.width < 125 || area.height < 125) issues.push('viewport');
+        if (!['hidden', 'clip'].includes(getComputedStyle(stage).overflow)) issues.push('overflow');
+        for (const el of document.querySelectorAll('#lightbox-modal .lb-overlay-ctrl, #close-lightbox')) {
+            if (!el.getClientRects().length) continue;
+            const r = el.getBoundingClientRect();
+            if (el.scrollWidth > el.clientWidth + 1) issues.push(el.id);
+            if (r.left < area.right && r.right > area.left && r.top < area.bottom && r.bottom > area.top)
+                issues.push(el.id);
+        }
+        for (const button of document.querySelectorAll('#lightbox-modal button')) {
+            if (!button.getClientRects().length) continue;
+            const r = button.getBoundingClientRect();
+            if (!button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)))
+                issues.push(button.id);
+        }
+        return issues;
+    }""")
+    assert not problems, (page.viewport_size, percent, problems)
+
+
 def check_linked_scan(page, base):
     page.goto(base + "#/chronicle/1941")
     link = page.locator('#chron-gallery a[href="#/archive/arc-plakat-13"]')
@@ -210,11 +237,22 @@ def check_linked_scan(page, base):
     expect(page.locator("#archive-main-img")).to_have_attribute("src", "assets/archive_plakat13_front.jpg")
     expect(modal).to_be_hidden()
     page.locator("#archive-zoom-btn").click()
+    initial = page.viewport_size
+    for w, h in [(1366, 768), (834, 1194), (390, 664), (320, 568), (844, 320)]:
+        page.set_viewport_size(dict(width=w, height=h))
+        check_poster_layout(page, 100)
+    page.evaluate("document.documentElement.style.fontSize = '200%'")
+    for w, h in [(520, 320), (768, 1024)]:
+        page.set_viewport_size(dict(width=w, height=h))
+        check_poster_layout(page, 100)
+    page.evaluate("document.documentElement.style.removeProperty('font-size')")
+    page.set_viewport_size(initial)
     page.locator("#lb-side-back").click()
     expect(scan).to_have_attribute("src", "assets/archive_plakat13_back.jpg")
     page.locator("#lb-zoom-in").click()
     level = page.locator("#lb-zoom-level")
     expect(level).to_have_text("140%")
+    check_poster_layout(page, 140)
     toolbar = page.locator("#lb-zoom-toolbar")
     box = page.locator("#lightbox-stage").bounding_box()
     x, y = box["x"] + box["width"]/2, box["y"] + box["height"]/2
@@ -229,6 +267,14 @@ def check_linked_scan(page, base):
     expect(level).to_have_text("140%")
     scan.dblclick()
     expect(level).to_have_text("100%")
+    # Сначала возвращаемся к выбранной стороне документа, затем к событию.
+    page.go_back()
+    expect(modal).to_be_hidden()
+    expect(page.locator("#archive-zoom-btn")).to_be_focused()
+    expect(page.locator("#archive-main-img")).to_have_attribute("src", "assets/archive_plakat13_back.jpg")
+    page.go_forward()
+    expect(modal).to_be_visible()
+    expect(scan).to_have_attribute("src", "assets/archive_plakat13_back.jpg")
     page.keyboard.press("Escape")
     expect(modal).to_be_hidden()
     page.go_back()

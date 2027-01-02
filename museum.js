@@ -3009,7 +3009,7 @@
       activeArchiveSide = selected?.backImage && showBack ? 'back' : 'front';
       const fromWall = source?.type === 'memorial' && linkedHeroes.has(source.id);
       openArchivePage(false, fromWall ? source : returnTarget);
-      if (fromWall && state.scanZoom) openArchiveDocLightbox(state.scanZoom);
+      if (state.scanZoom) openArchiveDocLightbox(state.scanZoom);
     } else if (page === 'memorial') {
       memorialLinked = state.linked === true && (!selected || linkedHeroes.has(selected.id));
       openMemorialPage(false, returnTarget, selected?.id);
@@ -3249,10 +3249,7 @@
       counterEl.classList.toggle('hidden', !show);
       if (counterText) counterEl.textContent = counterText;
     }
-    if (!show || lightboxShelf !== 'archive') {
-      const lbSide = document.getElementById('lb-side-toggle');
-      if (lbSide) { lbSide.classList.add('hidden'); lbSide.classList.remove('flex'); }
-    }
+    if (!show || lightboxShelf !== 'archive') syncLightboxSideToggle(false);
   }
 
   function syncLightboxSideToggle(hasBack, side = activeArchiveSide) {
@@ -3260,7 +3257,9 @@
     const btnF = document.getElementById('lb-side-front');
     const btnB = document.getElementById('lb-side-back');
     if (!wrap || !btnF || !btnB) return;
-    if (hasBack && lightboxShelf === 'archive') {
+    const twoSided = hasBack && lightboxShelf === 'archive';
+    document.getElementById('lightbox-viewer').classList.toggle('lb-poster', twoSided);
+    if (twoSided) {
       const dict = I18N[currentLang];
       wrap.classList.remove('hidden');
       wrap.classList.add('flex');
@@ -3294,7 +3293,6 @@
     document.getElementById('lightbox-title').textContent = readingText(current.title, true);
     document.getElementById('lightbox-desc').textContent = readingText(current.desc);
     setLightboxNavVisible(items.length > 1, `${idx + 1} / ${items.length}`);
-    syncLightboxSideToggle(false);
     resetLightboxZoom();
   }
 
@@ -3499,8 +3497,8 @@
   }
 
   function openArchiveDocLightbox(opener = 'frame') {
-    const fromWall = archiveReturnTarget.type === 'memorial';
-    if (fromWall && !history.state?.scanZoom) {
+    // Keep one viewer entry even when the reader turns the scan or changes issues.
+    if (!history.state?.scanZoom) {
       try { history.pushState({ ...currentRoute(), scanZoom: opener }, '', location.href); }
       catch { /* The close button still works without browser history. */ }
     }
@@ -3509,11 +3507,9 @@
     openModal('lightbox-modal');
     // Measure the visible stage even when the scan was already cached.
     applyLightboxTransform(true);
-    if (fromWall) {
-      // Older history entries used the initial zoom (4) to identify the button.
-      const button = opener === 'button' || opener === 4;
-      lastFocusedEl = document.getElementById(button ? 'archive-zoom-btn' : 'archive-stage-frame');
-    }
+    // Older history entries used the initial zoom (4) to identify the button.
+    const button = opener === 'button' || opener === 4;
+    lastFocusedEl = document.getElementById(button ? 'archive-zoom-btn' : 'archive-stage-frame');
   }
 
   let activeHeroModalId = null;
@@ -4266,8 +4262,6 @@
       lightboxShelf = null;
       setLightboxNavVisible(false);
       resetLightboxZoom();
-      const st = document.getElementById('lightbox-stage');
-      if (st) st.classList.remove('lb-controls-hidden');
     }
     if (!isAnyModalOpen()) {
       document.body.style.overflow = '';
@@ -4297,10 +4291,11 @@
   function applyLightboxTransform(instant) {
     const img = document.getElementById('lightbox-img');
     const stage = document.getElementById('lightbox-stage');
+    const viewer = document.getElementById('lightbox-viewer');
     const label = document.getElementById('lb-zoom-level');
     const zInBtn = document.getElementById('lb-zoom-in');
     const zOutBtn = document.getElementById('lb-zoom-out');
-    if (!img || !stage) return;
+    if (!img || !stage || !viewer) return;
     const archive = lightboxShelf === 'archive';
     const bounds = archive ? stage.getBoundingClientRect() : null;
     // Always measure from the source, never from the previous zoom level.
@@ -4314,7 +4309,7 @@
       const baseW = fit ? img.naturalWidth * fit : img.offsetWidth || stage.clientWidth;
       const baseH = fit ? img.naturalHeight * fit : img.offsetHeight || stage.clientHeight;
       // Allow the edges of a linked scan to move clear of the floating controls.
-      const edge = archive && archiveReturnTarget.type === 'memorial'
+      const edge = archive && archiveReturnTarget.type === 'memorial' && !viewer.classList.contains('lb-poster')
         ? document.getElementById('lb-zoom-toolbar').offsetHeight + 24 : 0;
       const maxX = Math.max(0, (baseW * lbZoom.scale - (bounds?.width ?? stage.clientWidth)) / 2 + edge);
       const maxY = Math.max(0, (baseH * lbZoom.scale - (bounds?.height ?? stage.clientHeight)) / 2 + edge);
@@ -4343,7 +4338,7 @@
     if (zInBtn) zInBtn.setAttribute('aria-disabled', String(lbZoom.scale >= 8));
     if (zOutBtn) zOutBtn.classList.toggle('opacity-40', lbZoom.scale <= 1);
     if (zInBtn) zInBtn.classList.toggle('opacity-40', lbZoom.scale >= 8);
-    stage.classList.toggle('lb-zoomed', lbZoom.scale > 1);
+    viewer.classList.toggle('lb-zoomed', lbZoom.scale > 1);
     stage.style.cursor = lbZoom.scale > 1 ? (lbZoom.pan?.moved ? 'grabbing' : 'grab') : '';
   }
 
@@ -4374,7 +4369,7 @@
 
   // Keep navigation available while reading. A tap can hide it to reveal the image.
   function showLightboxControls() {
-    document.getElementById('lightbox-stage').classList.remove('lb-controls-hidden');
+    document.getElementById('lightbox-viewer').classList.remove('lb-controls-hidden');
   }
 
   function resetLightboxZoom() {
@@ -5467,11 +5462,11 @@
       // Back from the enlarged scan restores the document without rebuilding
       // it, keeping the scroll position, focus and any page turned in the viewer.
       const saved = history.state;
-      if (lightboxShelf === 'archive' && archiveReturnTarget.type === 'memorial' && !saved?.scanZoom &&
-          saved?.page === 'archive' && saved.returnTarget?.id === archiveReturnTarget.id) {
+      if (lightboxShelf === 'archive' && saved?.page === 'archive' && !saved.scanZoom &&
+          saved.returnTarget?.type === archiveReturnTarget.type && saved.returnTarget?.id === archiveReturnTarget.id) {
         closeModal('lightbox-modal');
         renderedHref = location.href;
-        saveSelection('archive');
+        if (saved.id !== activeArchiveId || saved.side !== activeArchiveSide) saveSelection('archive');
         return;
       }
       const target = saved?.readingLink;
@@ -6136,6 +6131,7 @@
     });
 
     const lbStage = document.getElementById('lightbox-stage');
+    const lbViewer = document.getElementById('lightbox-viewer');
     const clampPan = () => {
       if (getOpenModalEl()?.id === 'lightbox-modal') applyLightboxTransform(true);
     };
@@ -6147,14 +6143,14 @@
       }).observe(lbStage);
     }
     document.getElementById('lightbox-img').addEventListener('load', clampPan);
-    lbStage.addEventListener('focusin', showLightboxControls);
+    lbViewer.addEventListener('focusin', showLightboxControls);
     let lbSuppressClickUntil = 0;
     lbStage.addEventListener('pointerdown', (e) => {
       if (e.isPrimary) lbSuppressClickUntil = 0;
     });
-    lbStage.addEventListener('click', (e) => {
-      if (performance.now() < lbSuppressClickUntil || e.target.closest('.lb-overlay-ctrl')) return;
-      lbStage.classList.toggle('lb-controls-hidden');
+    lbStage.addEventListener('click', () => {
+      if (performance.now() < lbSuppressClickUntil) return;
+      lbViewer.classList.toggle('lb-controls-hidden');
     });
 
     lbStage.addEventListener('wheel', (e) => {
@@ -6165,7 +6161,6 @@
     }, { passive: false });
 
     lbStage.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.lb-overlay-ctrl')) return;
       lbSuppressClickUntil = performance.now() + 320;
       if (lbZoom.scale > 1.05) {
         zoomLightboxTo(1, null, null, false);
@@ -6187,7 +6182,7 @@
       if (!pan.moved) {
         if (Math.hypot(dx, dy) < 5) return false;
         pan.moved = true;
-        lbStage.classList.add('lb-controls-hidden');
+        lbViewer.classList.add('lb-controls-hidden');
       }
       lbZoom.tx = pan.tx + dx;
       lbZoom.ty = pan.ty + dy;
@@ -6195,7 +6190,7 @@
       return true;
     }
     lbStage.addEventListener('mousedown', (e) => {
-      if (e.button !== 0 || e.target.closest('.lb-overlay-ctrl') || lbZoom.scale <= 1) return;
+      if (e.button !== 0 || lbZoom.scale <= 1) return;
       beginPan(e);
     });
     window.addEventListener('mousemove', movePan, { passive: true });
@@ -6219,7 +6214,6 @@
     let touchSwipeStartY = 0;
     let touchSwipeTracking = false;
     lbStage.addEventListener('touchstart', (e) => {
-      if (e.target.closest('.lb-overlay-ctrl')) return;
       if (e.touches.length === 2) {
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
@@ -6242,7 +6236,7 @@
     lbStage.addEventListener('touchmove', (e) => {
       if (e.touches.length === 2 && pinchStartDist > 0) {
         e.preventDefault();
-        lbStage.classList.add('lb-controls-hidden');
+        lbViewer.classList.add('lb-controls-hidden');
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         const dist = Math.hypot(dx, dy);
